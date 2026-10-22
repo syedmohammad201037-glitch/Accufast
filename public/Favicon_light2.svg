@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 130" width="520" height="130">
+  <defs>
+    <linearGradient id="blueGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="barGradLight" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+    <filter id="shadowLight" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#2563EB" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Icon Squircle -->
+  <rect x="15" y="15" width="100" height="100" rx="26" fill="url(#blueGradLight)" filter="url(#shadowLight)"/>
+  
+  <!-- Icon Emblem: Stylized A + Growth Bars -->
+  <!-- Left leg of A / growth bar 1 -->
+  <rect x="38" y="55" width="12" height="40" rx="6" fill="#93C5FD"/>
+  <!-- Middle bar / growth bar 2 -->
+  <rect x="58" y="40" width="12" height="55" rx="6" fill="#BFDBFE"/>
+  <!-- Right bar / growth bar 3 -->
+  <rect x="78" y="28" width="12" height="67" rx="6" fill="#FFFFFF"/>
+  <!-- Crossbar linking A -->
+  <path d="M 40 68 L 88 68" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Brand Typography -->
+  <text x="140" y="82" font-family="-apple-system, BlinkMacSystemFont, "Montserrat", "Segoe UI", Roboto, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5" fill="#0F172A">ACCU<tspan fill="#2563EB" font-weight="800">FAST</tspan></text>
+  <text x="142" y="104" font-family="-apple-system, BlinkMacSystemFont, "Montserrat", "Segoe UI", Roboto, sans-serif" font-size="14" font-weight="600" letter-spacing="4" fill="#64748B">COMMERCE &amp; LEDGER</text>
+</svg>

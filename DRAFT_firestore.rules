@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isMemberOfTenant(tenantId) {
+      return isSignedIn() && getUserData().tenantId == tenantId;
+    }
+
+    function isAdminOfTenant(tenantId) {
+      return isMemberOfTenant(tenantId) && getUserData().role == 'admin';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'tenantId']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.role in ['admin', 'manager', 'employee'] &&
+             data.tenantId is string;
+    }
+
+    function isValidAccount(data) {
+      return data.keys().hasAll(['name', 'code', 'type', 'balance']) &&
+             data.keys().size() >= 4 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.code is string && data.code.size() <= 20 &&
+             data.type in ['asset', 'liability', 'equity', 'income', 'expense'] &&
+             data.balance is number;
+    }
+
+    function isValidJournalEntry(data) {
+      return data.keys().hasAll(['date', 'lines']) &&
+             data.lines is list && data.lines.size() >= 2 &&
+             data.lines.size() <= 50;
+             // Comprehensive line validation would use a loop if rules allowed, but we validate double entry in app logic too.
+    }
+
+    // --- Rules ---
+
+    // 1. Users
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || getUserData().tenantId == existing().tenantId);
+      allow list: if isSignedIn() && resource.data.tenantId == getUserData().tenantId;
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(userId) && isValidUser(incoming()) && request.auth.uid == userId;
+      allow update: if isSignedIn() && isAdminOfTenant(existing().tenantId) && isValidUser(incoming()) && 
+                    incoming().tenantId == existing().tenantId;
+    }
+
+    // 2. Tenants
+    match /tenants/{tenantId} {
+      allow get: if isMemberOfTenant(tenantId) && isValidId(tenantId);
+      allow update: if isAdminOfTenant(tenantId) && isValidId(tenantId);
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(tenantId);
+    }
+
+    // 3. Accounts (Sub-collection)
+    match /tenants/{tenantId}/accounts/{accountId} {
+      allow read: if isMemberOfTenant(tenantId) && isValidId(accountId);
+      allow create: if isMemberOfTenant(tenantId) && isValidId(accountId) && isValidAccount(incoming());
+      allow update: if isMemberOfTenant(tenantId) && isValidAccount(incoming()) &&
+                    incoming().code == existing().code && // code immutable
+                    incoming().type == existing().type; // type immutable
+      allow delete: if isAdminOfTenant(tenantId) && !existing().isSystem;
+    }
+
+    // 4. Journal Entries
+    match /tenants/{tenantId}/journalEntries/{entryId} {
+      allow read: if isMemberOfTenant(tenantId) && isValidId(entryId);
+      allow create: if isMemberOfTenant(tenantId) && isValidId(entryId) && isValidJournalEntry(incoming());
+      // Updates and deletes are usually restricted in accounting.
+      allow update, delete: if false; 
+    }
+
+    // 5. Products
+    match /tenants/{tenantId}/products/{productId} {
+      allow read: if isMemberOfTenant(tenantId) && isValidId(productId);
+      allow write: if isMemberOfTenant(tenantId) && isValidId(productId);
+    }
+
+    // 6. Sales
+    match /tenants/{tenantId}/sales/{saleId} {
+      allow read: if isMemberOfTenant(tenantId) && isValidId(saleId);
+      allow create: if isMemberOfTenant(tenantId) && isValidId(saleId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ACCU FAST",
+  "description": "Universal Modular Business ERP: Multi-Industry support (Retail, Manufacturing, Services, Restaurant, Real Estate, Health, etc.), Dynamic Module Activation, Real-time Accounting Ledger, and Universal Bulk Importer.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

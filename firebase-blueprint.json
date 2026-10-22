@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "account": {
+      "title": "Account",
+      "description": "Chart of Accounts entry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "type": { "enum": ["asset", "liability", "equity", "income", "expense"] },
+        "balance": { "type": "number" },
+        "deleted": { "type": "boolean" },
+        "isSystem": { "type": "boolean" }
+      },
+      "required": ["name", "code", "type"]
+    },
+    "journalEntry": {
+      "title": "Journal Entry",
+      "description": "Financial double-entry record",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "reference": { "type": "string" },
+        "status": { "enum": ["draft", "posted", "voided"] },
+        "approvalStatus": { "enum": ["pending", "approved", "rejected"] },
+        "lines": { "type": "array" },
+        "isVoided": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" }
+      },
+      "required": ["description", "status", "lines"]
+    },
+    "product": {
+      "title": "Product",
+      "description": "Inventory item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "barcode": { "type": "string" },
+        "category": { "type": "string" },
+        "price": { "type": "number" },
+        "cost": { "type": "number" },
+        "stockLevel": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["name", "price", "cost"]
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Customer or Supplier profile",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "type": { "enum": ["customer", "supplier"] },
+        "balance": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["name", "type"]
+    },
+    "sale": {
+      "title": "Sale",
+      "description": "Invoiced sale record",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "paymentStatus": { "type": "string" },
+        "items": { "type": "array" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "user": {
+      "title": "User",
+      "description": "App User profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "tenantId": { "type": "string" }
+      },
+      "required": ["uid", "name", "email", "role", "tenantId"]
+    },
+    "expense": {
+      "title": "Expense",
+      "description": "Expense records for track",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "payee": { "type": "string" }
+      },
+      "required": ["amount", "category", "date"]
+    },
+    "salesInquiry": {
+      "title": "Sales Inquiry",
+      "description": "Visitor contact/sales inquiry submission from landing page",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "companyName": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "enum": ["pending", "answered"] },
+        "answer": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "answeredAt": { "type": "string" },
+        "answeredBy": { "type": "string" }
+      },
+      "required": ["name", "email", "message", "status"]
+    },
+    "department": {
+      "title": "Department",
+      "description": "Business department or cost center",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "description": { "type": "string" },
+        "manager": { "type": "string" },
+        "budgetLimit": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "isDeleted": { "type": "boolean" }
+      },
+      "required": ["name", "code"]
+    },
+    "budget": {
+      "title": "Budget",
+      "description": "Enterprise performance budget targets",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string" },
+        "period": { "type": "string" },
+        "budgetAmount": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["accountId", "period", "budgetAmount"]
+    },
+    "chatChannel": {
+      "title": "Chat Channel",
+      "description": "Store, department or direct message conversation channel",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "enum": ["channel", "direct"] },
+        "branchId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "type"]
+    },
+    "chatMessage": {
+      "title": "Chat Message",
+      "description": "Real-time communication message between store employees",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["conversationId", "senderId", "content"]
+    }
+  },
+  "firestore": {
+    "sales_inquiries/{inquiryId}": {
+      "schema": "salesInquiry",
+      "description": "Contact Sales inquiry submissions"
+    },
+    "users/{userId}": {
+      "schema": "user",
+      "description": "User profile records"
+    },
+    "tenants/{tenantId}/accounts/{accountId}": {
+      "schema": "account",
+      "description": "Ledger accounts"
+    },
+    "tenants/{tenantId}/journalEntries/{entryId}": {
+      "schema": "journalEntry",
+      "description": "Journal entries"
+    },
+    "tenants/{tenantId}/products/{productId}": {
+      "schema": "product",
+      "description": "Inventory products"
+    },
+    "tenants/{tenantId}/contacts/{contactId}": {
+      "schema": "contact",
+      "description": "Customers and Suppliers"
+    },
+    "tenants/{tenantId}/sales/{saleId}": {
+      "schema": "sale",
+      "description": "Sales invoices"
+    },
+    "tenants/{tenantId}/purchases/{purchaseId}": {
+      "schema": "sale",
+      "description": "Purchase bills"
+    },
+    "tenants/{tenantId}/expenses/{expenseId}": {
+      "schema": "expense",
+      "description": "Outflow expense items"
+    },
+    "tenants/{tenantId}/departments/{departmentId}": {
+      "schema": "department",
+      "description": "Corporate departments / cost centers"
+    },
+    "tenants/{tenantId}/budgets/{budgetId}": {
+      "schema": "budget",
+      "description": "Corporate target budget allocations"
+    },
+    "tenants/{tenantId}/chatChannels/{channelId}": {
+      "schema": "chatChannel",
+      "description": "Store and team chat conversation channels"
+    },
+    "tenants/{tenantId}/chatMessages/{messageId}": {
+      "schema": "chatMessage",
+      "description": "Messages sent between team members in channels or DMs"
+    }
+  }
+}

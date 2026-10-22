@@ -1,0 +1,602 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Global Safety Net (Pillar 1)
+    // ===============================================================
+    // Any collections outside explicit match rules default to DENY
+    
+    // ===============================================================
+    // Helper Functions & Security Guards
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function hasUserData() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Role helpers
+    function getUserRole() {
+      return hasUserData() ? getUserData().role : 'none';
+    }
+
+    function isApproved() {
+      return isAuthenticated() && (
+        !hasUserData() || 
+        !('approved' in getUserData()) || 
+        getUserData().approved == true
+      );
+    }
+
+    // Platform-wide switch (system/config.autoApprove) that lets invited members in without admin approval.
+    function platformAutoApprove() {
+      return exists(/databases/$(database)/documents/system/config) &&
+             get(/databases/$(database)/documents/system/config).data.get('autoApprove', false) == true;
+    }
+
+    // True when the tenant document exists and is owned by the caller.
+    function ownsTenantDoc(tenantId) {
+      return exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+             get(/databases/$(database)/documents/tenants/$(tenantId)).data.ownerId == request.auth.uid;
+    }
+
+    // The designated main-admin account. Email MUST be verified (Google sign-in is always verified),
+    // so nobody can claim it by registering an unverified email/password account.
+    function isMainAdminAccount() {
+      return isAuthenticated() &&
+             request.auth.token.get('email_verified', false) == true &&
+             request.auth.token.get('email', '') == 'designclub076@gmail.com';
+    }
+
+    // Ultimate authority: Firebase Custom Claims (never a mutable Firestore field)
+    function isGlobalAdmin() {
+      return isAuthenticated() && (
+        isMainAdminAccount() ||
+        request.auth.token.isGlobalAdmin == true ||
+        request.auth.token.superadmin == true ||
+        (request.auth.token.admin == true && request.auth.token.role == 'superadmin')
+      );
+    }
+
+    function isMemberOfTenant(tenantId) {
+      return isAuthenticated() && (
+        isGlobalAdmin() ||
+        (hasUserData() && getUserData().tenantId == tenantId) ||
+        // Fallback for newly created tenants before user doc is fully bound
+        (exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+         get(/databases/$(database)/documents/tenants/$(tenantId)).data.ownerId == request.auth.uid)
+      );
+    }
+
+    // Tenant RBAC hierarchy:
+    // OWNER: full management
+    function isTenantOwner(tenantId) {
+      return isAuthenticated() && isMemberOfTenant(tenantId) && (
+        isGlobalAdmin() ||
+        (hasUserData() && getUserData().role == 'owner') ||
+        (exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+         get(/databases/$(database)/documents/tenants/$(tenantId)).data.ownerId == request.auth.uid)
+      );
+    }
+
+    // ADMIN: operational management, financial operations (owner or admin)
+    function isTenantAdmin(tenantId) {
+      return isAuthenticated() && isMemberOfTenant(tenantId) && (
+        isTenantOwner(tenantId) ||
+        (hasUserData() && getUserData().role == 'admin')
+      );
+    }
+
+    // ACCOUNTANT: accounting, journals, invoices/bills, reports, customers/suppliers (owner, admin, or accountant)
+    function isTenantAccountant(tenantId) {
+      return isAuthenticated() && isMemberOfTenant(tenantId) && (
+        isTenantAdmin(tenantId) ||
+        (hasUserData() && getUserData().role == 'accountant')
+      );
+    }
+
+    // CASHIER: POS, sales, customer lookup, receipts/payments
+    function isTenantCashier(tenantId) {
+      return isAuthenticated() && isMemberOfTenant(tenantId) && isApproved() && (
+        isTenantAccountant(tenantId) ||
+        (hasUserData() && getUserData().role == 'cashier')
+      );
+    }
+
+    // General operational staff (cashier, accountant, admin, owner)
+    function isTenantMemberApproved(tenantId) {
+      return isMemberOfTenant(tenantId) && isApproved();
+    }
+
+    // ===============================================================
+    // Journal Entry Validation Blueprint (Pillar 2 & Requirement 2)
+    // ===============================================================
+    function isValidJournalEntry(entry) {
+      return entry.keys().hasAll(['description', 'lines']) &&
+             entry.description is string && entry.description.size() <= 1000 &&
+             entry.lines is list && entry.lines.size() >= 2 && entry.lines.size() <= 200 &&
+             (!('reference' in entry) || (entry.reference is string && entry.reference.size() <= 128)) &&
+             (!('status' in entry) || entry.status in ['draft', 'posted', 'voided']);
+    }
+
+    // ===============================================================
+    // Audit Log Validation Blueprint (Pillar 2 & Requirement 3)
+    // ===============================================================
+    function isValidAuditLog(log) {
+      return log.keys().hasAll(['action', 'userId']) &&
+             log.action is string && log.action.size() <= 128 &&
+             // Actor UID Integrity: cannot impersonate another actor
+             (log.userId == request.auth.uid || log.userId == 'system') &&
+             (!('userEmail' in log) || (log.userEmail is string && log.userEmail.size() <= 256)) &&
+             (!('userRole' in log) || (log.userRole is string && log.userRole.size() <= 64));
+    }
+
+    // ===============================================================
+    // 1. User Profiles (/users/{userId})
+    // ===============================================================
+    match /users/{userId} {
+      // Users can get their own doc or tenant admins can get docs of users in their tenant
+      allow get: if isAuthenticated() && isValidId(userId) && (
+        request.auth.uid == userId ||
+        isGlobalAdmin() ||
+        (hasUserData() && getUserData().role in ['owner', 'admin'] && getUserData().tenantId == resource.data.tenantId)
+      );
+      
+      // Strict list access: Only tenant admins within their tenant or global admin
+      allow list: if isAuthenticated() && (
+        isGlobalAdmin() ||
+        (hasUserData() && getUserData().role in ['owner', 'admin'] &&
+         resource.data.tenantId == getUserData().tenantId)
+      );
+
+      // On registration, user can create their own profile without elevating to superadmin or global admin
+      // Registration can NEVER grant access to somebody else's organisation:
+      //  (A) the founder of a brand-new tenant (tenant doc owned by caller, or not created yet) becomes owner
+      //  (B) an invited member joins as 'cashier' and stays pending (approved == false) until an admin approves,
+      //      unless the platform-wide auto-approve switch is on.
+      allow create: if isAuthenticated() && isValidId(userId) && request.auth.uid == userId && (
+        isGlobalAdmin() || (
+          request.resource.data.keys().hasOnly([
+            'uid', 'name', 'displayName', 'email', 'role', 'tenantId', 'createdAt',
+            'approved', 'status', 'allowedPages', 'photoURL', 'language'
+          ]) &&
+          (!('isGlobalAdmin' in request.resource.data) || request.resource.data.isGlobalAdmin == false) &&
+          request.resource.data.get('tenantId', '') is string &&
+          (
+            // (A) founder / owner of own organisation
+            (
+              request.resource.data.get('role', 'owner') == 'owner' &&
+              (!('tenantId' in request.resource.data) ||
+               !exists(/databases/$(database)/documents/tenants/$(request.resource.data.tenantId)) ||
+               ownsTenantDoc(request.resource.data.tenantId))
+            ) ||
+            // (B) invited member
+            (
+              request.resource.data.get('role', '') == 'cashier' &&
+              'tenantId' in request.resource.data &&
+              isValidId(request.resource.data.tenantId) &&
+              (
+                request.resource.data.get('approved', false) == false ||
+                platformAutoApprove()
+              )
+            )
+          )
+        )
+      );
+
+      // Updates:
+      // Case 1: Verified Global Admin via Custom Claims
+      // Case 2: Normal user editing safe profile fields only (cannot touch protected fields)
+      // Case 3: Tenant owner / admin managing a user within their own tenant
+      allow update: if isAuthenticated() && isValidId(userId) && (
+        // Case 1: Verified Global Admin
+        isGlobalAdmin() ||
+
+        // Case 2: Normal user updating safe profile fields ONLY
+        // Protected fields: role, tenantId, isGlobalAdmin, approved, status, allowedPages
+        (
+          request.auth.uid == userId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName', 'name', 'photoURL', 'phone', 'phoneNumber',
+            'bio', 'language', 'preferences', 'updatedAt', 'theme'
+          ]) &&
+          // Cannot alter tenant assignment
+          request.resource.data.tenantId == resource.data.tenantId &&
+          // Cannot modify any protected authorization fields
+          (!('role' in resource.data) || request.resource.data.role == resource.data.role) &&
+          (!('approved' in resource.data) || request.resource.data.approved == resource.data.approved) &&
+          (!('status' in resource.data) || request.resource.data.status == resource.data.status) &&
+          (!('allowedPages' in resource.data) || request.resource.data.allowedPages == resource.data.allowedPages) &&
+          (!('isGlobalAdmin' in request.resource.data) || request.resource.data.isGlobalAdmin == false)
+        ) ||
+
+        // Case 3: Tenant owner / admin managing a user within their own tenant
+        (
+          hasUserData() &&
+          getUserData().role in ['owner', 'admin'] &&
+          getUserData().tenantId == resource.data.tenantId &&
+          // Tenant Isolation: Cannot change tenantId
+          request.resource.data.tenantId == resource.data.tenantId &&
+          // Only an owner may modify another owner's profile
+          (resource.data.role != 'owner' || getUserData().role == 'owner' || request.auth.uid == userId) &&
+          // Cannot grant isGlobalAdmin
+          (!('isGlobalAdmin' in request.resource.data) || request.resource.data.isGlobalAdmin == false) &&
+          // Cannot promote any user to superadmin
+          (!('role' in request.resource.data) || request.resource.data.role != 'superadmin') &&
+          // An admin cannot promote themselves to owner or alter their own role
+          (request.auth.uid != userId || request.resource.data.role == resource.data.role) &&
+          // Only an existing owner can assign the owner role to another member
+          (!('role' in request.resource.data) || request.resource.data.role != 'owner' || getUserData().role == 'owner') &&
+          // Allowed fields that an owner/admin can modify on members of their tenant
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'role', 'approved', 'status', 'allowedPages', 'name', 'displayName',
+            'phone', 'phoneNumber', 'photoURL', 'branchId', 'notes', 'updatedAt'
+          ])
+        )
+      );
+
+      // Deletions: Only tenant owner for members of their tenant, or user deleting their own account, or global admin
+      allow delete: if isAuthenticated() && isValidId(userId) && (
+        isGlobalAdmin() ||
+        request.auth.uid == userId ||
+        (hasUserData() && getUserData().role == 'owner' && getUserData().tenantId == resource.data.tenantId)
+      );
+    }
+
+    // ===============================================================
+    // 2. Tenant Organizations (/tenants/{tenantId})
+    // ===============================================================
+    match /tenants/{tenantId} {
+      allow get: if isValidId(tenantId) && (
+        isMemberOfTenant(tenantId) || 
+        (isAuthenticated() && resource.data.ownerId == request.auth.uid)
+      );
+      
+      // Restrict list: Never expose all tenants globally to arbitrary users
+      allow list: if isAuthenticated() && (
+        isGlobalAdmin() ||
+        (resource.data.ownerId == request.auth.uid)
+      );
+
+      // Create: user becomes owner of the tenant
+      allow create: if isAuthenticated() && isValidId(tenantId) && (
+        isGlobalAdmin() ||
+        ('ownerId' in request.resource.data && request.resource.data.ownerId == request.auth.uid)
+      );
+
+      // Update: Only owner or tenant admin
+      allow update: if isValidId(tenantId) && (
+        (isAuthenticated() && resource.data.ownerId == request.auth.uid) ||
+        (isMemberOfTenant(tenantId) && isTenantAdmin(tenantId) &&
+         // Admins can never take over or reassign ownership
+         request.resource.data.ownerId == resource.data.ownerId)
+      );
+
+      // Invite-code directory: lets a new user resolve a code to a tenant WITHOUT being able to list tenants.
+      // (declared at top level below as /inviteCodes/{code})
+
+      // Delete: Only verified owner
+      allow delete: if isValidId(tenantId) && isAuthenticated() && resource.data.ownerId == request.auth.uid;
+
+      // =============================================================
+      // 3. Immutable Financial Ledgers & Audits
+      // =============================================================
+      
+      // Posted Journal Entries: Strictly immutable. ONLY authorized accounting roles can create.
+      match /journalEntries/{entryId} {
+        allow read: if isValidId(tenantId) && isValidId(entryId) && isTenantMemberApproved(tenantId);
+        // POS sales and payments post their journal entries on behalf of the cashier.
+        allow create: if isValidId(tenantId) && isValidId(entryId) && 
+                         isTenantCashier(tenantId) && 
+                         isApproved() &&
+                         isValidJournalEntry(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      // Audit Logs: Append-only compliance trail. Cannot impersonate another actor.
+      match /auditLogs/{logId} {
+        allow read: if isValidId(tenantId) && isValidId(logId) && isTenantMemberApproved(tenantId);
+        allow create: if isValidId(tenantId) && isValidId(logId) && 
+                         isTenantMemberApproved(tenantId) && 
+                         isValidAuditLog(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      // Accounts: Chart of Accounts Protection (Requirement 4)
+      // Normal cashiers and operational staff CANNOT alter accounts or system accounts.
+      match /accounts/{accountId} {
+        allow read: if isValidId(tenantId) && isValidId(accountId) && isTenantMemberApproved(tenantId);
+        allow create: if isValidId(tenantId) && isValidId(accountId) && 
+                         isTenantAccountant(tenantId) && 
+                         isApproved();
+        allow update: if isValidId(tenantId) && isValidId(accountId) && 
+                         isApproved() && (
+                           // Accountants/Admins/Owners can update accounts
+                           isTenantAccountant(tenantId) ||
+                           // Cashiers can only touch balance during transactions (via accounting engine balance sync)
+                           (isTenantCashier(tenantId) && 
+                            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'updatedAt']))
+                         ) &&
+                         // Cannot alter protected account properties if it is a system account
+                         (!('isSystem' in resource.data) || resource.data.isSystem != true || (
+                            request.resource.data.type == resource.data.type &&
+                            request.resource.data.code == resource.data.code &&
+                            request.resource.data.isSystem == resource.data.isSystem
+                         ));
+        allow delete: if isValidId(tenantId) && isValidId(accountId) && 
+                         isTenantAdmin(tenantId) && 
+                         isApproved() && (
+                           !('isSystem' in resource.data) || resource.data.isSystem != true
+                         );
+      }
+
+      // =============================================================
+      // 4. Financial Transaction Documents (Sales, Purchases, Payments, Expenses)
+      // Invoices, bills, payments, receipts, expenses must NEVER be physically deleted
+      // by arbitrary members; deletions restricted to admin/owner or denied in favor of voiding.
+      // =============================================================
+      match /sales/{saleId} {
+        allow read: if isValidId(tenantId) && isValidId(saleId) && isTenantMemberApproved(tenantId);
+        allow create: if isValidId(tenantId) && isValidId(saleId) && isTenantCashier(tenantId);
+        allow update: if isValidId(tenantId) && isValidId(saleId) && (
+          isTenantAccountant(tenantId) ||
+          // Cashiers may record payments / status changes but can never rewrite what was sold or for how much
+          (isTenantCashier(tenantId) &&
+           request.resource.data.get('totalAmount', null) == resource.data.get('totalAmount', null) &&
+           request.resource.data.get('items', null) == resource.data.get('items', null) &&
+           request.resource.data.get('invoiceNumber', null) == resource.data.get('invoiceNumber', null) &&
+           request.resource.data.get('customerId', null) == resource.data.get('customerId', null))
+        );
+        allow delete: if isValidId(tenantId) && isValidId(saleId) && isTenantAdmin(tenantId);
+      }
+
+      match /purchases/{purchaseId} {
+        allow read: if isValidId(tenantId) && isValidId(purchaseId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(purchaseId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(purchaseId) && isTenantAdmin(tenantId);
+      }
+
+      match /payments/{paymentId} {
+        allow read: if isValidId(tenantId) && isValidId(paymentId) && isTenantMemberApproved(tenantId);
+        allow create: if isValidId(tenantId) && isValidId(paymentId) && isTenantCashier(tenantId);
+        // Recorded payments are history: only accountants and above may correct them.
+        allow update: if isValidId(tenantId) && isValidId(paymentId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(paymentId) && isTenantAdmin(tenantId);
+      }
+
+      match /expenses/{expenseId} {
+        allow read: if isValidId(tenantId) && isValidId(expenseId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(expenseId) && isTenantCashier(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(expenseId) && isTenantAdmin(tenantId);
+      }
+
+      match /salesReturns/{returnId} {
+        allow read: if isValidId(tenantId) && isValidId(returnId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(returnId) && isTenantCashier(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(returnId) && isTenantAdmin(tenantId);
+      }
+
+      match /purchaseReturns/{returnId} {
+        allow read: if isValidId(tenantId) && isValidId(returnId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(returnId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(returnId) && isTenantAdmin(tenantId);
+      }
+
+      match /stockMovements/{movementId} {
+        allow read: if isValidId(tenantId) && isValidId(movementId) && isTenantMemberApproved(tenantId);
+        allow create: if isValidId(tenantId) && isValidId(movementId) && isTenantCashier(tenantId);
+        allow update, delete: if isValidId(tenantId) && isValidId(movementId) && isTenantAdmin(tenantId);
+      }
+
+      match /fixedAssets/{assetId} {
+        allow read: if isValidId(tenantId) && isValidId(assetId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(assetId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(assetId) && isTenantAdmin(tenantId);
+      }
+
+      // =============================================================
+      // 5. Protected HR & Payroll Collections (Cashiers DENIED)
+      // =============================================================
+      match /payroll_runs/{runId} {
+        allow read: if isValidId(tenantId) && isValidId(runId) && isTenantAccountant(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(runId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(runId) && isTenantAdmin(tenantId);
+      }
+
+      match /payroll/{docId} {
+        allow read: if isValidId(tenantId) && isValidId(docId) && isTenantAccountant(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(docId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(docId) && isTenantAdmin(tenantId);
+      }
+
+      match /employees/{employeeId} {
+        allow read: if isValidId(tenantId) && isValidId(employeeId) && isTenantMemberApproved(tenantId);
+        allow create, update, delete: if isValidId(tenantId) && isValidId(employeeId) && isTenantAdmin(tenantId);
+      }
+
+      match /attendance/{attId} {
+        allow read: if isValidId(tenantId) && isValidId(attId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(attId) && isTenantMemberApproved(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(attId) && isTenantAdmin(tenantId);
+      }
+
+      // =============================================================
+      // 6. Protected Budgets & Departments (Cashiers DENIED)
+      // =============================================================
+      match /budgets/{budgetId} {
+        allow read: if isValidId(tenantId) && isValidId(budgetId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(budgetId) && isTenantAccountant(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(budgetId) && isTenantAdmin(tenantId);
+      }
+
+      match /departments/{deptId} {
+        allow read: if isValidId(tenantId) && isValidId(deptId) && isTenantMemberApproved(tenantId);
+        allow create, update, delete: if isValidId(tenantId) && isValidId(deptId) && isTenantAdmin(tenantId);
+      }
+
+      // =============================================================
+      // 7. Core Operational Collections (Catalog, Contacts, Logistics, Operations)
+      // Read: All approved tenant members
+      // Write: Operational roles (Cashier allowed for POS/inventory/sales)
+      // Delete: Restricted to Admin/Owner
+      // =============================================================
+      match /products/{productId} {
+        allow read: if isValidId(tenantId) && isValidId(productId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(productId) && isTenantCashier(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(productId) && isTenantAdmin(tenantId);
+      }
+
+      match /contacts/{contactId} {
+        allow read: if isValidId(tenantId) && isValidId(contactId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(contactId) && isTenantCashier(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(contactId) && isTenantAdmin(tenantId);
+      }
+
+      match /warehouses/{warehouseId} {
+        allow read: if isValidId(tenantId) && isValidId(warehouseId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(warehouseId) && isTenantAdmin(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(warehouseId) && isTenantOwner(tenantId);
+      }
+
+      match /branches/{branchId} {
+        allow read: if isValidId(tenantId) && isValidId(branchId) && isTenantMemberApproved(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(branchId) && isTenantAdmin(tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(branchId) && isTenantOwner(tenantId);
+      }
+
+      // Support other explicitly known operational and industry collections
+      match /{operationalCollection}/{docId} {
+        // Everyone approved can read operational data - except secrets (API keys / webhooks), which are admin-only.
+        allow read: if operationalCollection in [
+          'categories', 'units', 'inventory', 'warehouse_transfers', 'stock_adjustments',
+          'serial_numbers', 'batch_records', 'product_variants', 'recurringInvoices',
+          'estimates', 'purchaseOrders', 'ledgerEntries', 'customFields', 'numberSequences',
+          'posSettings', 'invoiceTemplates', 'reports', 'dashboardSettings', 'notifications',
+          'presence', 'documents', 'approvals', 'projects', 'timesheets', 'contractors',
+          'restaurant_tables', 'restaurant_orders', 'boms', 'production_orders',
+          'gift_cards', 'controlled_medicine_register', 'medicine_substitutes', 'restaurant_riders', 'restaurant_delivery_areas',
+          'exercise_library', 'workout_plans', 'service_packages', 'package_balances', 'work_centers', 'routings',
+          'boqs', 'site_reports', 'ipc_certificates', 'variation_orders',
+          'crm_activities', 'customer_groups', 'realestate_units', 'members', 'appointments', 'incomes', 'receipts', 'transfers', 'bankAccounts',
+          'chatChannels', 'chatMessages', 'uniqueness',
+          // read-only access so the AI assistant (and reports) can see these operational collections
+          'goods_received_notes', 'dispatch_orders', 'sales_reps', 'loyalty_members', 'cashier_shifts'
+        ] && isValidId(tenantId) && isValidId(docId) && isTenantMemberApproved(tenantId);
+
+        allow read: if operationalCollection in ['api_keys', 'webhooks'] &&
+                       isValidId(tenantId) && isValidId(docId) && isTenantAdmin(tenantId);
+
+        // Day-to-day operational data: cashier and above
+        allow create, update: if operationalCollection in [
+          'categories', 'units', 'inventory', 'warehouse_transfers', 'stock_adjustments',
+          'serial_numbers', 'batch_records', 'product_variants', 'recurringInvoices',
+          'estimates', 'purchaseOrders', 'customFields', 'numberSequences',
+          'posSettings', 'invoiceTemplates', 'reports', 'dashboardSettings', 'notifications',
+          'presence', 'documents', 'projects', 'timesheets', 'contractors',
+          'restaurant_tables', 'restaurant_orders', 'boms', 'production_orders',
+          'gift_cards', 'controlled_medicine_register', 'medicine_substitutes', 'restaurant_riders', 'restaurant_delivery_areas',
+          'exercise_library', 'workout_plans', 'service_packages', 'package_balances', 'work_centers', 'routings',
+          'boqs', 'site_reports', 'ipc_certificates', 'variation_orders',
+          'crm_activities', 'customer_groups', 'realestate_units',
+          'members', 'appointments', 'receipts',
+          'chatChannels', 'chatMessages'
+        ] && isValidId(tenantId) && isValidId(docId) && isTenantCashier(tenantId);
+
+        // Financial records that are not produced by the POS flow: accountant and above
+        allow create, update: if operationalCollection in [
+          'ledgerEntries', 'incomes', 'transfers', 'bankAccounts'
+        ] && isValidId(tenantId) && isValidId(docId) && isTenantAccountant(tenantId);
+
+        // Approval requests can be raised by staff but only an admin may decide them;
+        // uniqueness markers are create-only so duplicate-reference protection cannot be tampered with.
+        allow create: if operationalCollection in ['approvals', 'uniqueness'] &&
+                         isValidId(tenantId) && isValidId(docId) && isTenantCashier(tenantId);
+        allow update: if operationalCollection == 'approvals' &&
+                         isValidId(tenantId) && isValidId(docId) && isTenantAdmin(tenantId);
+
+        // Secrets and integrations: admin and above
+        allow create, update: if operationalCollection in ['api_keys', 'webhooks'] &&
+                                 isValidId(tenantId) && isValidId(docId) && isTenantAdmin(tenantId);
+
+        // Deletions are strictly restricted to Admin/Owner across all operational collections
+        allow delete: if operationalCollection in [
+          'categories', 'units', 'inventory', 'warehouse_transfers', 'stock_adjustments',
+          'serial_numbers', 'batch_records', 'product_variants', 'recurringInvoices',
+          'estimates', 'purchaseOrders', 'ledgerEntries', 'customFields', 'numberSequences',
+          'posSettings', 'invoiceTemplates', 'reports', 'dashboardSettings', 'notifications',
+          'presence', 'documents', 'approvals', 'projects', 'timesheets', 'contractors',
+          'restaurant_tables', 'restaurant_orders', 'boms', 'production_orders',
+          'gift_cards', 'controlled_medicine_register', 'medicine_substitutes', 'restaurant_riders', 'restaurant_delivery_areas',
+          'exercise_library', 'workout_plans', 'service_packages', 'package_balances', 'work_centers', 'routings',
+          'boqs', 'site_reports', 'ipc_certificates', 'variation_orders',
+          'crm_activities', 'customer_groups', 'realestate_units', 'api_keys', 'webhooks',
+          'members', 'appointments', 'incomes', 'receipts', 'transfers', 'bankAccounts',
+          'chatChannels', 'chatMessages', 'uniqueness'
+        ] && isValidId(tenantId) && isValidId(docId) && isTenantAdmin(tenantId);
+      }
+    }
+
+    // ===============================================================
+    // 7b. Invite-code directory (/inviteCodes/{code} -> { tenantId })
+    // Single-document GET by exact code only; listing is impossible. Only the tenant owner/admin can publish codes.
+    // ===============================================================
+    match /inviteCodes/{code} {
+      allow get: if isAuthenticated() && isValidId(code);
+      allow create, update: if isAuthenticated() && isValidId(code) &&
+                               request.resource.data.keys().hasOnly(['tenantId', 'createdAt', 'createdBy']) &&
+                               request.resource.data.tenantId is string &&
+                               isValidId(request.resource.data.tenantId) &&
+                               (ownsTenantDoc(request.resource.data.tenantId) ||
+                                isTenantAdmin(request.resource.data.tenantId));
+      allow delete: if isAuthenticated() && isValidId(code) &&
+                       (ownsTenantDoc(resource.data.tenantId) || isTenantAdmin(resource.data.tenantId));
+    }
+
+    // ===============================================================
+    // 8. Public Sales Inquiries (Lead Capture)
+    // ===============================================================
+    match /sales_inquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId) &&
+                       request.resource.data.keys().hasAll(['name', 'email', 'message']) &&
+                       request.resource.data.name is string &&
+                       request.resource.data.email is string &&
+                       request.resource.data.message is string &&
+                       request.resource.data.message.size() <= 3000;
+      allow read, update, delete: if isGlobalAdmin();
+    }
+
+    // ===============================================================
+    // 9. System Configurations & Global Metrics
+    // ===============================================================
+    match /system/{document=**} {
+      allow read: if isGlobalAdmin() || (isAuthenticated() && hasUserData() && getUserData().role in ['owner', 'admin']);
+      allow write: if isGlobalAdmin();
+    }
+
+    match /system_config/{configId} {
+      allow read: if isGlobalAdmin() || (isAuthenticated() && isValidId(configId) && hasUserData() && getUserData().role in ['owner', 'admin']);
+      allow write: if isGlobalAdmin() && isValidId(configId);
+    }
+
+    // ===============================================================
+    // 10. Default Fallback - Deny all undefined paths (Zero-Trust)
+    // Unknown collections and unknown nested collections are DENIED.
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
