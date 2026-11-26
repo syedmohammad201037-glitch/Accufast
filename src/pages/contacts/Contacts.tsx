@@ -333,11 +333,7 @@ export default function Contacts({ type }: { type: 'customer' | 'supplier' }) {
           <h1 className="text-xl sm:text-2xl font-semibold text-text-main tracking-tight font-display">
             {type === 'customer' ? 'Customers' : 'Suppliers'}
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            {type === 'customer' 
-              ? 'Manage customer directory, contact details, and outstanding balances.' 
-              : 'Manage vendor directory, payment terms, and trade payables.'}
-          </p>
+
         </div>
 
         <div className="flex items-center gap-3">
@@ -577,7 +573,7 @@ export default function Contacts({ type }: { type: 'customer' | 'supplier' }) {
                       </p>
                       <span className="text-xs font-medium text-text-muted/30 shrink-0">{tenant?.currency || 'USD'}</span>
                     </div>
-                    
+
                     <div className="mt-3 pt-3 border-t border-border-subtle/30 space-y-2">
                       <div className="flex justify-between items-center gap-2">
                         <span className="text-xs font-medium text-text-muted opacity-40 truncate">

@@ -80,10 +80,10 @@ export default function FinancialPeriodSettings() {
   };
 
   const MONTHS = [
-    { value: 1, label: 'January 1 (Standard Calendar Year - CY)' },
-    { value: 4, label: 'April 1 (UK / India / Canada Fiscal Year)' },
-    { value: 7, label: 'July 1 (Pakistan / Australia / Egypt / Bangladesh Fiscal Year)' },
-    { value: 10, label: 'October 1 (US Federal / Costa Rica Fiscal Year)' },
+    { value: 1, label: 'January 1' },
+    { value: 4, label: 'April 1' },
+    { value: 7, label: 'July 1' },
+    { value: 10, label: 'October 1' },
     { value: 2, label: 'February 1' },
     { value: 3, label: 'March 1' },
     { value: 5, label: 'May 1' },
@@ -106,9 +106,6 @@ export default function FinancialPeriodSettings() {
             <h2 className="text-xl font-bold uppercase tracking-tight text-text-main font-display">
               Financial Period & Fiscal Control
             </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              Configure fiscal year boundaries, accounting basis, audit lock dates, and tax periods.
-            </p>
           </div>
         </div>
 
@@ -150,9 +147,7 @@ export default function FinancialPeriodSettings() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-text-muted">
-                  Determines the start month for annual reports, profit/loss statements, and balance sheets.
-                </p>
+
               </div>
 
               <div className="space-y-1.5">
@@ -164,12 +159,10 @@ export default function FinancialPeriodSettings() {
                   onChange={(e) => setAccountingMethod(e.target.value as any)}
                   className="w-full bg-bg-alt border border-border-subtle rounded-xl p-3 text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-brand-primary"
                 >
-                  <option value="accrual">Accrual Basis (GAAP / IFRS - Recommended)</option>
-                  <option value="cash">Cash Basis (Recognize only on cash settlement)</option>
+                  <option value="accrual">Accrual Basis</option>
+                  <option value="cash">Cash Basis</option>
                 </select>
-                <p className="text-[10px] text-text-muted">
-                  Accrual matches revenues and expenses when invoices/bills occur regardless of cash transfer.
-                </p>
+
               </div>
 
               <div className="space-y-1.5">
@@ -181,13 +174,11 @@ export default function FinancialPeriodSettings() {
                   onChange={(e) => setFiscalYearFormat(e.target.value)}
                   className="w-full bg-bg-alt border border-border-subtle rounded-xl p-3 text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-brand-primary"
                 >
-                  <option value="FY_YYYY">FY 2026 (Single Year Label)</option>
-                  <option value="FY_YYYY_YY">FY 2025-26 (Split Fiscal Span)</option>
-                  <option value="CY_YYYY">CY 2026 (Calendar Year)</option>
+                  <option value="FY_YYYY">FY 2026</option>
+                  <option value="FY_YYYY_YY">FY 2025-26</option>
+                  <option value="CY_YYYY">CY 2026</option>
                 </select>
-                <p className="text-[10px] text-text-muted">
-                  Sets default display title on official financial statements.
-                </p>
+
               </div>
 
               <div className="space-y-1.5">
@@ -199,14 +190,12 @@ export default function FinancialPeriodSettings() {
                   onChange={(e) => setTaxPeriodFrequency(e.target.value as any)}
                   className="w-full bg-bg-alt border border-border-subtle rounded-xl p-3 text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-brand-primary"
                 >
-                  <option value="monthly">Monthly VAT / Sales Tax Return (12 Periods)</option>
-                  <option value="quarterly">Quarterly Tax Filings (4 Periods: Q1, Q2, Q3, Q4)</option>
-                  <option value="semi-annual">Semi-Annual Tax Filings (2 Periods)</option>
+                  <option value="monthly">Monthly VAT / Sales Tax Return</option>
+                  <option value="quarterly">Quarterly Tax Filings</option>
+                  <option value="semi-annual">Semi-Annual Tax Filings</option>
                   <option value="annual">Annual Single Tax Period</option>
                 </select>
-                <p className="text-[10px] text-text-muted">
-                  Configures tax analysis breakdowns and sales tax liability reports.
-                </p>
+
               </div>
             </div>
           </div>
@@ -235,7 +224,7 @@ export default function FinancialPeriodSettings() {
                   onChange={e => setLockedUntil(e.target.value)}
                 />
                 <p className="text-[11px] text-text-muted leading-relaxed">
-                  All transactions (invoices, sales, expenses, journal entries) on or before this date will be globally locked from modification or deletion.
+                  Entries on or before this date are locked.
                 </p>
               </div>
 
@@ -246,9 +235,7 @@ export default function FinancialPeriodSettings() {
                     Period Closing Integrity
                   </span>
                 </div>
-                <p className="text-xs text-text-muted leading-relaxed font-medium">
-                  Prevents back-dated entries from compromising certified balance sheets, tax returns, or historical profit distributions.
-                </p>
+
                 <div className="pt-2">
                   <button
                     type="button"
@@ -265,9 +252,6 @@ export default function FinancialPeriodSettings() {
 
           {/* Action Footer */}
           <div className="pt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[11px] text-text-muted font-medium">
-              Changes apply immediately to all financial reports and ledger posting engines.
-            </p>
 
             <button 
               type="submit"

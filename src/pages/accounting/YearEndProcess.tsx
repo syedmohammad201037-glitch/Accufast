@@ -40,7 +40,7 @@ export default function YearEndProcess() {
 
   const handleCloseYear = async () => {
     if (!tenant?.id || !user || !reAccountId) return;
-    
+
     if (!await confirmAction(`This will close ${nonZeroCount} accounts and move ${formatCurrency(netResult, tenant?.currency || 'USD')} to Retained Earnings. Do you want to proceed?`, "Close Fiscal Year", true)) return;
 
     setIsProcessing(true);
@@ -50,7 +50,7 @@ export default function YearEndProcess() {
         closingDate: new Date(closingDate),
         description: `Fiscal Year End Closing - ${format(new Date(closingDate), 'yyyy')}`
       }, { id: user.uid, email: user.email });
-      
+
       addToast("Fiscal Year Closed Successfully.", "success");
     } catch (error: any) {
       addToast("Error: " + error.message, "error");
@@ -72,12 +72,10 @@ export default function YearEndProcess() {
           <h1 className="text-2xl font-bold text-text-main tracking-tight font-display">
             Year-end fiscal closing
           </h1>
-          <p className="text-xs text-text-muted font-medium">
-            Zero out all nominal revenue & expense accounts and transfer net profits to Retained Earnings for the new fiscal year.
-          </p>
+
         </div>
       </div>
- 
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
          <div className="bg-bg-card p-6 sm:p-8 rounded-2xl border border-border-subtle shadow-xs space-y-6">
             <div className="space-y-4">
@@ -85,7 +83,7 @@ export default function YearEndProcess() {
                   <Calendar className="w-4 h-4 text-text-muted" />
                   <span className="text-xs font-semibold text-text-muted">Closing parameters</span>
                </div>
-               
+
                <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-text-main">Retained earnings account</label>
                   <select 
@@ -97,7 +95,7 @@ export default function YearEndProcess() {
                      {accounts.filter(a => a.type === AccountType.EQUITY).map(a => <option key={a.id} value={a.id}>[{a.code}] {a.name}</option>)}
                   </select>
                </div>
- 
+
                <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-text-main">Closing date</label>
                   <input 
@@ -108,28 +106,28 @@ export default function YearEndProcess() {
                   />
                </div>
             </div>
- 
+
             <div className="p-4 bg-amber-500/10 rounded-xl border border-amber-500/20 flex gap-3">
                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                <p className="text-xs text-amber-700 font-medium leading-relaxed">
-                  Warning: All revenue and expense account balances will be reset to zero. Ensure all final adjustments and reconciliations are posted prior to execution.
+                  Revenue and expense balances reset to zero. Post final adjustments first.
                </p>
             </div>
          </div>
- 
+
          <div className="bg-bg-card p-6 sm:p-8 rounded-2xl border border-border-subtle shadow-xs flex flex-col justify-between space-y-6">
             <div className="space-y-6">
                <div className="flex items-center gap-2">
                   <RotateCcw className="w-4 h-4 text-text-muted" />
                   <span className="text-xs font-semibold text-text-muted">Preliminary audit</span>
                </div>
- 
+
                <div className="space-y-6">
                   <div>
                      <p className="text-xs font-semibold text-text-muted mb-1">Accounts to zero-out</p>
                      <p className="text-2xl font-bold text-text-main tracking-tight font-mono">{nonZeroCount} <span className="text-xs text-text-muted font-normal">of {progressTotal} nominal accounts</span></p>
                   </div>
- 
+
                   <div>
                      <p className="text-xs font-semibold text-text-muted mb-1">Transferable net result</p>
                      <p className={`text-3xl font-bold font-mono tracking-tight ${netResult >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
@@ -138,7 +136,7 @@ export default function YearEndProcess() {
                   </div>
                </div>
             </div>
- 
+
             <button 
               onClick={handleCloseYear}
               disabled={isProcessing || !reAccountId}

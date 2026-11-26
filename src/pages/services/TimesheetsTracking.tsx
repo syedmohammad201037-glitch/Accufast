@@ -213,22 +213,6 @@ export default function TimesheetsTracking() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <Timer className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Timesheets & Billable Hours</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 uppercase tracking-wider">
-                Time Tracking
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              IT Agencies, Consultancies, Legal Services, Engineering Projects & Billable Staff Hours
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -238,7 +222,7 @@ export default function TimesheetsTracking() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Import Timesheets
           </button>
-          
+
           <button
             onClick={() => setIsNewEntryModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
@@ -311,8 +295,8 @@ export default function TimesheetsTracking() {
             className="px-3 py-2 bg-bg-alt border border-border-subtle rounded-xl text-xs text-text-main focus:outline-hidden"
           >
             <option value="all">All Statuses</option>
-            <option value="Approved">Approved (Ready to bill)</option>
-            <option value="Submitted">Submitted (Review)</option>
+            <option value="Approved">Approved</option>
+            <option value="Submitted">Submitted</option>
             <option value="Invoiced">Already Invoiced</option>
             <option value="Draft">Draft</option>
           </select>

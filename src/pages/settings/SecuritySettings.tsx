@@ -300,7 +300,7 @@ export default function SecuritySettings() {
                   Delete Store / Organization From Database
                 </h3>
                 <p className="text-[10px] text-text-muted font-medium mt-1 leading-relaxed">
-                  Store aur uske tamam records (Invoices, Sales, Purchases, Stock, Chart of Accounts, Cash/Bank data) database se permanently delete ho jaenge. Store sirf Owner ya Admin hi delete kr skta he.
+                  Store aur uske tamam records database se permanently delete ho jaenge. Store sirf Owner ya Admin hi delete kr skta he.
                 </p>
               </div>
             </div>

@@ -303,22 +303,6 @@ export default function PharmacyHub() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-rose-500/10 rounded-2xl text-rose-600">
-            <HeartPulse className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Healthcare, Clinic &amp; Pharmacy Hub</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20 uppercase tracking-wider">
-                Clinical Workflow
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Prescription Counter, Patient Health Records, Doctor Registry &amp; FEFO Expiry Tracking
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === 'prescriptions' && (
@@ -457,9 +441,7 @@ export default function PharmacyHub() {
               <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
                 <FileText className="w-10 h-10 text-text-muted mx-auto" />
                 <h4 className="text-sm font-bold text-text-main">No Prescriptions Logged</h4>
-                <p className="text-xs text-text-muted max-w-sm mx-auto">
-                  Log clinical doctor prescriptions, verify patient allergies, and dispense accurately to the POS register.
-                </p>
+
                 <button
                   onClick={() => setIsNewRxModalOpen(true)}
                   className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
@@ -531,9 +513,7 @@ export default function PharmacyHub() {
               <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
                 <Users className="w-10 h-10 text-text-muted mx-auto" />
                 <h4 className="text-sm font-bold text-text-main">No Patient Health Records</h4>
-                <p className="text-xs text-text-muted max-w-sm mx-auto">
-                  Maintain patient clinical profiles, chronic condition histories, and allergic sensitivities.
-                </p>
+
                 <button
                   onClick={() => setIsNewPatientModalOpen(true)}
                   className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
@@ -578,9 +558,7 @@ export default function PharmacyHub() {
               <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
                 <Stethoscope className="w-10 h-10 text-text-muted mx-auto" />
                 <h4 className="text-sm font-bold text-text-main">No Prescribing Doctors Enrolled</h4>
-                <p className="text-xs text-text-muted max-w-sm mx-auto">
-                  Add consulting physicians, clinic affiliations, and verified medical licensing credentials.
-                </p>
+
                 <button
                   onClick={() => setIsNewDoctorModalOpen(true)}
                   className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
@@ -616,8 +594,8 @@ export default function PharmacyHub() {
         <div className="space-y-4">
           <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle flex items-center justify-between">
             <div>
-              <h4 className="text-xs font-bold text-text-main">First-Expired, First-Out (FEFO) Auditing</h4>
-              <p className="text-[11px] text-text-muted">Strict batch isolation, cold-chain monitoring, and expiry alerts</p>
+              <h4 className="text-xs font-bold text-text-main">First-Expired, First-Out Auditing</h4>
+
             </div>
             <button
               onClick={() => navigate('/app/inventory/batches')}
@@ -697,7 +675,7 @@ export default function PharmacyHub() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-text-main">Prescribed Regimen (Drug: Dosage, Frequency, Days, Qty)</label>
+                <label className="text-xs font-semibold text-text-main">Prescribed Regimen</label>
                 <textarea
                   rows={3}
                   value={rxItemsText}
@@ -887,7 +865,7 @@ export default function PharmacyHub() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-main">License # (e.g. PMDC)</label>
+                  <label className="text-xs font-semibold text-text-main">License #</label>
                   <input
                     type="text"
                     required

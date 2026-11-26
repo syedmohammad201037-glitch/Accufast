@@ -90,9 +90,7 @@ export default function BarcodeHub() {
           <h1 className="text-2xl sm:text-3xl font-normal text-text-main tracking-tight">
             Barcode Scanner &amp; Label Hub
           </h1>
-          <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Real-time camera scanning, hardware gun lookup, and instant stock verification
-          </p>
+
         </div>
 
         <div className="flex items-center gap-3">
@@ -108,10 +106,10 @@ export default function BarcodeHub() {
 
       {/* Main Grid: 2 Columns */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* Left Column: Quick Lookup & Scanned Details (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
-          
+
           {/* Quick Search Box */}
           <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs space-y-3">
             <h3 className="text-xs font-semibold text-text-muted">
@@ -202,7 +200,7 @@ export default function BarcodeHub() {
 
                 <div className="p-3.5 rounded-xl bg-bg-alt border border-border-subtle">
                   <span className="text-xs font-medium text-text-muted block">
-                    Cost (WAC)
+                    Cost
                   </span>
                   <p className="text-base font-semibold text-text-main font-mono mt-0.5">
                     {formatCurrency(selectedProduct.cost || 0, tenant?.currency || 'PKR')}
@@ -218,9 +216,7 @@ export default function BarcodeHub() {
                 <div className="font-mono text-2xl tracking-widest font-normal text-text-main select-all py-1">
                   {selectedProduct.barcode || selectedProduct.sku || selectedProduct.id}
                 </div>
-                <p className="text-xs text-text-muted">
-                  Standard 1D EAN/UPC Code — Compatible with handheld scanners
-                </p>
+
               </div>
             </div>
           ) : (
@@ -229,9 +225,7 @@ export default function BarcodeHub() {
                 <ScanBarcode className="w-6 h-6 stroke-[2]" />
               </div>
               <h3 className="text-base font-semibold text-text-main">No Product Selected</h3>
-              <p className="text-xs text-text-muted max-w-sm mx-auto">
-                Scan any barcode or search the catalog above to view stock, price, and print labels.
-              </p>
+
             </div>
           )}
 
@@ -239,19 +233,8 @@ export default function BarcodeHub() {
 
         {/* Right Column: Scan History & Hardware Scanner Status (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          
+
           {/* Hardware Scanner Status */}
-          <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h4 className="text-xs font-semibold text-text-main">
-                Hardware Scanner Ready
-              </h4>
-            </div>
-            <p className="text-xs text-text-muted leading-relaxed">
-              USB and Bluetooth barcode scanners automatically transmit scan data as keystrokes.
-            </p>
-          </div>
 
           {/* Recent Scans Feed */}
           <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs space-y-4">

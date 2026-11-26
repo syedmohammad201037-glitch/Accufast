@@ -12,12 +12,12 @@ import { cn } from '../../lib/utils';
 const CATEGORY_ORDER = ['Core', 'Commerce & Sales', 'Operations', 'Industry Specific', 'Finance & HR', 'Governance'];
 
 const TERM_FIELDS: { key: string; label: string; placeholder: string }[] = [
-  { key: 'customerLabel', label: 'Customer (singular)', placeholder: 'Customer' },
-  { key: 'customersLabel', label: 'Customers (plural)', placeholder: 'Customers' },
-  { key: 'itemLabel', label: 'Product (singular)', placeholder: 'Product' },
-  { key: 'itemsLabel', label: 'Products (plural)', placeholder: 'Products' },
-  { key: 'supplierLabel', label: 'Supplier (singular)', placeholder: 'Supplier' },
-  { key: 'suppliersLabel', label: 'Suppliers (plural)', placeholder: 'Suppliers' },
+  { key: 'customerLabel', label: 'Customer', placeholder: 'Customer' },
+  { key: 'customersLabel', label: 'Customers', placeholder: 'Customers' },
+  { key: 'itemLabel', label: 'Product', placeholder: 'Product' },
+  { key: 'itemsLabel', label: 'Products', placeholder: 'Products' },
+  { key: 'supplierLabel', label: 'Supplier', placeholder: 'Supplier' },
+  { key: 'suppliersLabel', label: 'Suppliers', placeholder: 'Suppliers' },
   { key: 'salesLabel', label: 'Sales / POS', placeholder: 'POS Sales' },
   { key: 'purchaseLabel', label: 'Purchases', placeholder: 'Purchases' },
   { key: 'inventoryLabel', label: 'Inventory', placeholder: 'Inventory' },
@@ -155,7 +155,7 @@ export default function ERPModulesSettings() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg sm:text-xl font-semibold text-text-main font-display">Business &amp; Modules</h2>
-          <p className="text-xs text-text-muted mt-0.5">Choose your business type and switch on only what you use.</p>
+
         </div>
         <button
           type="button"

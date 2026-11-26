@@ -292,22 +292,6 @@ export default function BOMProduction() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <Factory className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Manufacturing & BOM Production</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 uppercase tracking-wider">
-                Production Engine
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Bill of Materials, Batch Assemblies, Raw Material Consumption & Wastage Tracking
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -317,13 +301,13 @@ export default function BOMProduction() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Bulk Import Materials
           </button>
-          
+
           <button
             onClick={() => setIsNewBOMModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-4 h-4" />
-            New Bill of Materials (BOM)
+            New Bill of Materials
           </button>
         </div>
       </div>
@@ -374,7 +358,7 @@ export default function BOMProduction() {
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
-          Bill of Materials (Recipes & Assembly)
+          Bill of Materials
         </button>
         <button
           onClick={() => setActiveTab('production-orders')}
@@ -397,9 +381,7 @@ export default function BOMProduction() {
                 <Layers className="w-6 h-6" />
               </div>
               <h4 className="text-sm font-bold text-text-main">No BOM Recipes Defined</h4>
-              <p className="text-xs text-text-muted mt-1 max-w-sm">
-                Create your first Bill of Materials formula or import BOM assembly lists via CSV to start tracking raw material consumption.
-              </p>
+
               <button
                 onClick={() => setIsNewBOMModalOpen(true)}
                 className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
@@ -583,7 +565,7 @@ export default function BOMProduction() {
                   <Factory className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-text-main font-display">Create Bill of Materials (BOM)</h3>
+                  <h3 className="text-base font-bold text-text-main font-display">Create Bill of Materials</h3>
                   <p className="text-xs text-text-muted">Define formula, required raw materials & assembly yield</p>
                 </div>
               </div>
@@ -660,7 +642,7 @@ export default function BOMProduction() {
                           <option key={p.id} value={p.id}>{p.name} ({formatCurrency(p.cost, tenant?.currency)})</option>
                         ))}
                       </select>
-                      
+
                       <input
                         type="number"
                         min="0.01"

@@ -337,7 +337,7 @@ export default function BarcodeScannerModal({
                       </p>
                     ) : (
                       <p className="text-xs text-text-muted mt-1">
-                        Scanned code ready (Not in catalog, but registered).
+                        Scanned code ready.
                       </p>
                     )}
                     {lastScanned.product && (
@@ -395,7 +395,7 @@ export default function BarcodeScannerModal({
                       : 'bg-bg-alt text-text-muted hover:bg-bg-card border border-border-subtle'
                   }`}
                 >
-                  {continuousMode ? 'Active (Keeps Scanning)' : 'Single Shot'}
+                  {continuousMode ? 'Active' : 'Single Shot'}
                 </button>
               </div>
             )}
@@ -404,7 +404,7 @@ export default function BarcodeScannerModal({
           {/* Footer Close */}
           <div className="px-6 py-3.5 bg-bg-alt/40 border-t border-border-subtle flex items-center justify-between">
             <span className="text-[11px] text-text-muted">
-              Point camera at 1D Barcode (EAN, UPC, Code-128) or QR Code
+              Point camera at 1D Barcode or QR Code
             </span>
             <button
               type="button"

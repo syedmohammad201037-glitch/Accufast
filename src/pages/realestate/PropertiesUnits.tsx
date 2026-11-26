@@ -170,22 +170,6 @@ export default function PropertiesUnits() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <Building className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold text-text-main font-display">Properties & Units Management</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-500/10 text-teal-600 border border-teal-500/20">
-                Real Estate Engine
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Properties, leases, tenant rent collection, occupancy & maintenance
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -195,7 +179,7 @@ export default function PropertiesUnits() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Import Tenant / Units Data
           </button>
-          
+
           <button
             onClick={() => setIsNewUnitModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-medium shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
@@ -243,9 +227,7 @@ export default function PropertiesUnits() {
               <Building className="w-6 h-6" />
             </div>
             <h4 className="text-sm font-bold text-text-main">No Property Units Added</h4>
-            <p className="text-xs text-text-muted mt-1 max-w-sm">
-              Add your commercial or residential units to track lease agreements, monthly rent billing, and tenant security deposits.
-            </p>
+
             <button
               onClick={() => setIsNewUnitModalOpen(true)}
               className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
@@ -415,7 +397,7 @@ export default function PropertiesUnits() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Tenant Name (Optional)</label>
+                <label className="block text-xs font-medium text-text-muted mb-1">Tenant Name</label>
                 <input
                   type="text"
                   placeholder="Leave empty if vacant"

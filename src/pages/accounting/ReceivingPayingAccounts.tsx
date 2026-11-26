@@ -45,7 +45,7 @@ export default function ReceivingPayingAccounts() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'all' | 'receiving' | 'paying' | 'other'>('all');
-  
+
   // Modals state
   const [isAdding, setIsAdding] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
@@ -270,7 +270,7 @@ export default function ReceivingPayingAccounts() {
     try {
       const contact = transactModal.contact;
       const isReceive = transactModal.type === 'receive';
-      
+
       // Update contact balance under standardized sign convention:
       // Customer positive = owes us. When they pay us, balance decreases by amt.
       // Supplier positive = we owe them. When we pay them, balance decreases by amt.
@@ -323,9 +323,7 @@ export default function ReceivingPayingAccounts() {
           <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
             Party Balances
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            Directory of customer receivables, supplier payables, and outstanding party balances.
-          </p>
+
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -514,7 +512,7 @@ export default function ReceivingPayingAccounts() {
                       ? "bg-rose-500/10 text-rose-600 border-rose-500/20" 
                       : "bg-purple-500/10 text-purple-600 border-purple-500/20"
                   )}>
-                    {c.type === 'customer' ? 'Receiving Party (Customer)' : c.type === 'supplier' ? 'Paying Party (Supplier)' : 'Other Party Account'}
+                    {c.type === 'customer' ? 'Receiving Party' : c.type === 'supplier' ? 'Paying Party' : 'Other Party Account'}
                   </span>
 
                   <div className="flex items-center gap-1">
@@ -569,7 +567,7 @@ export default function ReceivingPayingAccounts() {
                 <div className="flex items-end justify-between mb-4">
                   <div>
                     <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                      {c.type === 'supplier' || isPayable ? 'Amount Payable (AP) / Owed' : c.type === 'customer' || isReceivable ? 'Amount to Receive (AR) / Balance' : 'Account Balance'}
+                      {c.type === 'supplier' || isPayable ? 'Amount Payable / Owed' : c.type === 'customer' || isReceivable ? 'Amount to Receive / Balance' : 'Account Balance'}
                     </span>
                     <span className={cn(
                       "text-xl font-mono font-normal",
@@ -620,7 +618,7 @@ export default function ReceivingPayingAccounts() {
           <div className="col-span-full bg-bg-card border border-border-subtle rounded-3xl p-12 text-center space-y-3">
             <Users className="w-10 h-10 text-text-muted mx-auto opacity-40" />
             <p className="text-sm font-bold text-text-main uppercase">No Party Accounts Found</p>
-            <p className="text-xs text-text-muted">Register a receiving account, paying supplier, or custom party account to manage.</p>
+
           </div>
         )}
       </div>
@@ -674,16 +672,16 @@ export default function ReceivingPayingAccounts() {
                       onChange={(e) => setFormType(e.target.value as any)}
                       className="w-full bg-bg-alt border border-border-subtle rounded-xl p-3 text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-brand-primary"
                     >
-                      <option value="customer">Receiving Party (Customer / Debtor)</option>
-                      <option value="supplier">Paying Party (Supplier / Creditor)</option>
-                      <option value="other">Other Account (Employee / Director / Misc)</option>
+                      <option value="customer">Receiving Party</option>
+                      <option value="supplier">Paying Party</option>
+                      <option value="other">Other Account</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-text-main">Company Name (Optional)</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-text-main">Company Name</label>
                     <input
                       type="text"
                       placeholder="e.g. Acme Corp"
@@ -793,7 +791,7 @@ export default function ReceivingPayingAccounts() {
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-border-subtle">
                 <div>
                   <h3 className="text-base font-semibold text-text-main uppercase tracking-tight">
-                    {transactModal.type === 'receive' ? 'Receive Money (Receipt)' : 'Make Payment'}
+                    {transactModal.type === 'receive' ? 'Receive Money' : 'Make Payment'}
                   </h3>
                   <p className="text-xs text-text-muted font-medium">Party: {transactModal.contact.name}</p>
                 </div>

@@ -72,7 +72,7 @@ export default function AdvancedChartSuite({ revenueTrend, cashFlow, inventory, 
       <div>
         <div className="analytics-eyebrow"><span /> Visual analytics</div>
         <h2>Business at a glance</h2>
-        <p>20 focused views for revenue, cash, margin, inventory and financial health.</p>
+
       </div>
       <div className="analytics-live"><span /> Live data</div>
     </div>

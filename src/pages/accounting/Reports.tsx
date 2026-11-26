@@ -67,11 +67,9 @@ export default function Reports() {
           <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
             Financial Reports
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            Comprehensive business statements covering profit & loss, balance sheet, aging, and cash flow.
-          </p>
+
         </div>
-        
+
         <div className="flex items-center gap-3">
           <button 
             onClick={() => window.print()} 
@@ -87,7 +85,7 @@ export default function Reports() {
           </div>
         </div>
       </header>
- 
+
       <nav className="flex flex-wrap gap-2 mb-8 bg-bg-card p-2 rounded-2xl border border-border-subtle shadow-xs">
         {tabs.map(tab => (
           <button

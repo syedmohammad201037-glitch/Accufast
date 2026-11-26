@@ -93,7 +93,7 @@ const IMPORT_TARGETS: {
   },
   {
     id: 'accounts',
-    title: 'Chart of Accounts (COA)',
+    title: 'Chart of Accounts',
     desc: '4-digit GAAP hierarchy, asset/liability classification & opening balances',
     icon: BookOpen,
     downloadFn: downloadAccountBulkTemplate
@@ -337,7 +337,7 @@ export default function UniversalDataImporterModal({
             </div>
             <div>
               <h2 className="text-lg font-bold text-text-main font-display">Universal Data Importer & Templates</h2>
-              <p className="text-xs text-text-muted">Bulk upload catalogs, ledgers, accounts & contacts with template validation</p>
+
             </div>
           </div>
           <button
@@ -385,17 +385,7 @@ export default function UniversalDataImporterModal({
 
           {/* Template Download & Instructions Box */}
           <div className="p-4 rounded-2xl bg-bg-alt/60 border border-border-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4 text-emerald-500" />
-                <span className="text-xs font-bold text-text-main">
-                  Official {currentTargetMeta.title} Spreadsheet Template
-                </span>
-              </div>
-              <p className="text-[11px] text-text-muted">
-                Pre-formatted headers for easy data migration from Excel, QuickBooks, Tally, Zoho or Odoo.
-              </p>
-            </div>
+
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -435,7 +425,7 @@ export default function UniversalDataImporterModal({
               <p className="text-sm font-bold text-text-main">
                 {fileName ? fileName : `Click or Drag & Drop ${currentTargetMeta.title} File`}
               </p>
-              <p className="text-xs text-text-muted mt-1">Supports Microsoft Excel (.xlsx, .xls) and CSV files</p>
+              <p className="text-xs text-text-muted mt-1">Supports Microsoft Excel and CSV files</p>
             </div>
           </div>
 
@@ -466,7 +456,7 @@ export default function UniversalDataImporterModal({
           {parsedRows.length > 0 && (
             <div className="border border-border-subtle rounded-2xl overflow-hidden">
               <div className="bg-bg-alt px-4 py-2 text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border-subtle flex items-center justify-between">
-                <span>File Preview (First 5 Rows)</span>
+                <span>File Preview</span>
                 <span>{parsedRows.length} Total Records</span>
               </div>
               <div className="max-h-48 overflow-y-auto">
@@ -516,7 +506,7 @@ export default function UniversalDataImporterModal({
           >
             Cancel
           </button>
-          
+
           <button
             type="button"
             onClick={handleCommitImport}

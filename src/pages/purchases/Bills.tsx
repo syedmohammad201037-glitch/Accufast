@@ -436,7 +436,7 @@ export default function Bills() {
             <h1 className="text-xl sm:text-2xl font-semibold text-text-main tracking-tight font-display">
               Supplier Bills
             </h1>
-            <p className="text-xs text-text-muted font-normal mt-0.5">Record stock purchases, manage trade liabilities, and verify vendor receipts.</p>
+
           </div>
         </div>
 
@@ -501,7 +501,7 @@ export default function Bills() {
                      </>
                    ) : (
                      <>
-                       <Plus className="w-3.5 h-3.5" /> Buy New Item (Add to Catalog)
+                       <Plus className="w-3.5 h-3.5" /> Buy New Item
                      </>
                    )}
                  </button>
@@ -536,7 +536,7 @@ export default function Bills() {
                        />
                      </div>
                      <div>
-                       <label className="text-xs font-medium text-text-muted mb-1.5 block">SKU (Auto if empty)</label>
+                       <label className="text-xs font-medium text-text-muted mb-1.5 block">SKU</label>
                        <input
                          type="text"
                          placeholder="e.g. KB-101"
@@ -605,8 +605,8 @@ export default function Bills() {
                          value={customProduct.valuationMethod}
                          onChange={e => setCustomProduct({ ...customProduct, valuationMethod: e.target.value as 'WAC' | 'FIFO' })}
                        >
-                         <option value="WAC">Weighted Average Cost (WAC)</option>
-                         <option value="FIFO">First In, First Out (FIFO)</option>
+                         <option value="WAC">Weighted Average Cost</option>
+                         <option value="FIFO">First In, First Out</option>
                        </select>
                      </div>
                    </div>
@@ -819,9 +819,7 @@ export default function Bills() {
                     <span className="text-xs font-medium text-white font-display flex items-center gap-1.5">
                       <Coins className="w-4 h-4 text-white" /> Multi-Currency Settings
                     </span>
-                    <span className="text-[8px] font-semibold text-white/60 mt-0.5 leading-normal font-sans block">
-                      Record this bill in a foreign currency with automatic exchange rate conversion.
-                    </span>
+
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -1013,7 +1011,7 @@ export default function Bills() {
                           {bill.items?.length || 0} Resource Items • {' '}
                           <span className="text-text-main font-mono font-semibold">{formatCurrency(bill.totalAmount, tenant?.currency || 'PKR')}</span>
                         </div>
-                        
+
                         {/* Payment & Credit Status indicators */}
                         <div className="flex flex-wrap gap-2 items-center pt-1">
                           <span className={cn(
@@ -1168,7 +1166,7 @@ export default function Bills() {
                   {/* Liquidity/Asset Account */}
                   <div>
                     <label className="text-xs font-medium text-text-muted block mb-2 pl-1">
-                      Payment Account (Cash / Bank / Liquidity Node) *
+                      Payment Account *
                     </label>
                     <select
                       required

@@ -46,7 +46,7 @@ export default function Payables() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'outstanding' | 'overdue' | 'settled'>('outstanding');
-  
+
   // Pay Supplier Modal state
   const [transactModal, setTransactModal] = useState<{
     isOpen: boolean;
@@ -240,9 +240,7 @@ export default function Payables() {
           <h1 className="text-xl sm:text-2xl font-semibold text-text-main tracking-tight font-display">
             Supplier Payables
           </h1>
-          <p className="text-xs text-text-muted font-normal mt-0.5">
-            Track vendor bills, review payment schedules, and record disbursements.
-          </p>
+
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -386,7 +384,7 @@ export default function Payables() {
                 <th className="p-4">Supplier Name & Info</th>
                 <th className="p-4">Phone / Contact</th>
                 <th className="p-4">Credit Limit</th>
-                <th className="p-4 text-right">Amount Owed / Payable (AP)</th>
+                <th className="p-4 text-right">Amount Owed / Payable</th>
                 <th className="p-4 text-center">AP Status</th>
                 <th className="p-4 text-right">Quick Action</th>
               </tr>
@@ -522,7 +520,7 @@ export default function Payables() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-text-main">
-                    Pay From (Cash or Bank Account)
+                    Pay From
                   </label>
                   <select
                     value={paymentAccountId}

@@ -8,7 +8,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 export default function SiteManagement() {
   return (
-    <IndustryTabs icon={HardHat} title="Site Management" subtitle="Bill of quantities, daily site reports, progress certificates (IPC) and variation orders"
+    <IndustryTabs icon={HardHat} title="Site Management" subtitle="Bill of quantities, daily site reports, progress certificates and variation orders"
       tabs={[
         { id: 'boq', label: 'BOQ', node: (
           <IndustryCrud compact collectionName="boqs" idPrefix="BOQ" icon={HardHat} title="Bill of Quantities" subtitle="Quantities × rates for each project, with contingency and tax" newLabel="New BOQ"
@@ -26,12 +26,12 @@ export default function SiteManagement() {
             summary={rows => [{ label: 'Reports', value: rows.length }, { label: 'Worker-days', value: rows.reduce((s, r) => s + (Number(r.workersPresent) || 0), 0) }, { label: 'Safety incidents', value: rows.reduce((s, r) => s + (Number(r.safetyIncidents) || 0), 0), tone: rows.some(r => Number(r.safetyIncidents) > 0) ? 'bad' : 'good' }, { label: 'Reports with issues', value: rows.filter(r => String(r.issues || '').trim()).length }]}
           />) },
         { id: 'ipc', label: 'IPC billing', node: (
-          <IndustryCrud compact collectionName="ipc_certificates" idPrefix="IPC" icon={HardHat} title="Interim Payment Certificates (IPC)" subtitle="Work certified to date, retention held and the net amount payable" newLabel="New IPC"
+          <IndustryCrud compact collectionName="ipc_certificates" idPrefix="IPC" icon={HardHat} title="Interim Payment Certificates" subtitle="Work certified to date, retention held and the net amount payable" newLabel="New IPC"
             fields={[{ key: 'ipcNumber', label: 'IPC no.', required: true, placeholder: 'IPC-01' }, { key: 'projectName', label: 'Project', required: true }, { key: 'clientName', label: 'Client' }, { key: 'periodTo', label: 'Period up to', type: 'date', default: today() }, { key: 'workDoneToDate', label: 'Work done to date', type: 'money', required: true }, { key: 'variationAmount', label: 'Approved variations to date', type: 'money' }, { key: 'previousCertified', label: 'Previously certified', type: 'money' }, { key: 'retentionPercent', label: 'Retention %', type: 'number', default: 10 }, { key: 'advanceRecovery', label: 'Advance recovery', type: 'money' }, { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Submitted', 'Certified', 'Paid'] }]}
             columns={[{ key: 'ipcNumber', label: 'IPC' }, { key: 'projectName', label: 'Project' }, { key: 'periodTo', label: 'Up to', type: 'date' }, { key: 'thisCertificate', label: 'This certificate', type: 'money' }, { key: 'retention', label: 'Retention', type: 'money' }, { key: 'netPayable', label: 'Net payable', type: 'money' }, { key: 'status', label: 'Status', type: 'badge' }]}
             searchKeys={['ipcNumber', 'projectName', 'clientName']} filterField="status" defaultSort={{ key: 'periodTo', dir: 'desc' }}
             compute={v => ipcCompute({ workDoneToDate: Number(v.workDoneToDate), previousCertified: Number(v.previousCertified), retentionPercent: Number(v.retentionPercent), advanceRecovery: Number(v.advanceRecovery), variationAmount: Number(v.variationAmount) })}
-            summary={(rows, fmt) => { const real = rows.filter(r => r.status !== 'Draft'); return [{ label: 'IPCs', value: rows.length }, { label: 'Certified (not draft)', value: fmt(real.reduce((s, r) => s + (Number(r.thisCertificate) || 0), 0)) }, { label: 'Retention held', value: fmt(real.reduce((s, r) => s + (Number(r.retention) || 0), 0)) }, { label: 'Awaiting payment', value: fmt(rows.filter(r => r.status === 'Certified').reduce((s, r) => s + (Number(r.netPayable) || 0), 0)), tone: 'bad' }]; }}
+            summary={(rows, fmt) => { const real = rows.filter(r => r.status !== 'Draft'); return [{ label: 'IPCs', value: rows.length }, { label: 'Certified', value: fmt(real.reduce((s, r) => s + (Number(r.thisCertificate) || 0), 0)) }, { label: 'Retention held', value: fmt(real.reduce((s, r) => s + (Number(r.retention) || 0), 0)) }, { label: 'Awaiting payment', value: fmt(rows.filter(r => r.status === 'Certified').reduce((s, r) => s + (Number(r.netPayable) || 0), 0)), tone: 'bad' }]; }}
             rowActions={[{ label: 'Mark paid', show: r => r.status === 'Certified', run: async (r, _i, api) => { await api.save({ status: 'Paid' }); return `${r.ipcNumber} marked as paid`; } }]}
           />) },
         { id: 'variations', label: 'Variation orders', node: (

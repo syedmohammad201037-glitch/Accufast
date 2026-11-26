@@ -194,22 +194,6 @@ export default function ContractorsManagement() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <HardHat className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Subcontractors & Labor Ledger</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 uppercase tracking-wider">
-                Construction & Trade
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              General Contractors, Trades (Electrical, HVAC, Plumbing, Masonry), Progress Billings & Retentions
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -219,7 +203,7 @@ export default function ContractorsManagement() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Import Contractors CSV
           </button>
-          
+
           <button
             onClick={() => setIsNewContractorModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"

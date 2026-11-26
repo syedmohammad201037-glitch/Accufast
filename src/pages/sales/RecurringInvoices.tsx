@@ -73,7 +73,7 @@ export default function RecurringInvoices() {
 
   useEffect(() => {
     if (!tenant?.id) return;
-    
+
     const unsubContacts = subscribeContacts(tenant.id);
     const unsubProducts = subscribeProducts(tenant.id);
     const unsubAccounts = subscribeAccounts(tenant.id);
@@ -81,7 +81,7 @@ export default function RecurringInvoices() {
     // Subscribe to recurringInvoices collection
     const path = `tenants/${tenant.id}/recurringInvoices`;
     const q = query(collection(db, path), orderBy('createdAt', 'desc'));
-    
+
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetched = snapshot.docs.map(docSnap => ({
         id: docSnap.id,
@@ -172,7 +172,7 @@ export default function RecurringInvoices() {
     setIsProcessing(true);
     try {
       const customer = contacts.find(c => c.id === selectedContact);
-      
+
       const newTemplate = {
         templateName: templateName.trim(),
         frequency,
@@ -193,7 +193,7 @@ export default function RecurringInvoices() {
 
       await addDoc(collection(db, `tenants/${tenant.id}/recurringInvoices`), newTemplate);
       addToast(`Recurring template "${templateName}" created successfully.`, 'success');
-      
+
       // Reset Form
       setIsAdding(false);
       setTemplateName('');
@@ -320,7 +320,7 @@ export default function RecurringInvoices() {
     const matchesSearch = 
       temp.templateName.toLowerCase().includes(search.toLowerCase()) ||
       (temp.customerName || '').toLowerCase().includes(search.toLowerCase());
-    
+
     if (frequencyFilter === 'all') return matchesSearch;
     return temp.frequency === frequencyFilter && matchesSearch;
   });
@@ -339,7 +339,7 @@ export default function RecurringInvoices() {
           <h1 className="text-2xl font-bold text-text-main tracking-tight uppercase font-display">
             Recurring Invoices
           </h1>
-          <p className="text-xs text-text-muted font-medium">Automate periodic client billings on weekly, monthly, or yearly contract intervals.</p>
+
         </div>
 
         <button
@@ -362,7 +362,7 @@ export default function RecurringInvoices() {
             className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-xl relative overflow-hidden"
           >
             <div className="absolute top-0 left-0 w-full h-1.5 bg-brand-primary" />
-            
+
             <h2 className="text-sm font-bold uppercase tracking-widest text-text-main mb-6 italic flex items-center gap-2">
               <Plus className="w-4 h-4 text-brand-primary" /> New Scheduled Invoice template
             </h2>
@@ -450,7 +450,7 @@ export default function RecurringInvoices() {
                     onChange={(e) => setPaymentMethod(e.target.value as any)}
                     className="w-full bg-bg-main border border-border-subtle rounded-2xl px-4 py-3.5 text-xs text-text-main focus:outline-none focus:border-brand-primary cursor-pointer font-sans"
                   >
-                    <option value="credit">Bill to Accounts Receivable (Credit)</option>
+                    <option value="credit">Bill to Accounts Receivable</option>
                     <option value="cash">Auto-settle with Cash Account</option>
                     <option value="bank">Auto-settle with Bank Account</option>
                   </select>
@@ -470,8 +470,7 @@ export default function RecurringInvoices() {
 
                 {templateItems.length === 0 ? (
                   <div className="p-8 text-center text-xs text-text-muted italic">
-                    Add standard subscription catalog items below to populate this billing schedule
-                  </div>
+                    Nothing here yet.</div>
                 ) : (
                   <div className="divide-y divide-border-subtle">
                     {templateItems.map((item, idx) => {
@@ -485,7 +484,7 @@ export default function RecurringInvoices() {
                               SKU: {prod?.sku || 'N/A'} • TAX: {taxRate}%
                             </span>
                           </div>
-                          
+
                           <div className="flex items-center gap-3">
                             {/* Quantity */}
                             <div className="flex items-center border border-border-subtle rounded-xl overflow-hidden bg-bg-main">
@@ -793,7 +792,7 @@ export default function RecurringInvoices() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="absolute top-0 left-0 w-full h-1.5 bg-brand-primary" />
-              
+
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <div className="flex items-center gap-3">
@@ -830,7 +829,7 @@ export default function RecurringInvoices() {
                   <div className="text-right">
                     <span className="text-[10px] text-text-muted uppercase font-bold tracking-wider block mb-1">Contract Payment Terms</span>
                     <span className="font-mono text-text-main font-bold uppercase">
-                      {selectedTemplate.paymentMethod === 'credit' ? 'Due on Receipt (Credit terms)' : `Auto-Pay (${selectedTemplate.paymentMethod})`}
+                      {selectedTemplate.paymentMethod === 'credit' ? 'Due on Receipt' : `Auto-Pay (${selectedTemplate.paymentMethod})`}
                     </span>
                   </div>
                 </div>

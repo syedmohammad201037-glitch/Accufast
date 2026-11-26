@@ -246,7 +246,7 @@ export default function RetailOperationsModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-text-main font-display">Retail Operations & Cashier Center</h2>
-              <p className="text-xs text-text-muted">Cashier shifts, promotions, loyalty club & advanced pricing</p>
+
             </div>
           </div>
           <button
@@ -369,7 +369,7 @@ export default function RetailOperationsModal({
                   {/* Cash Drop to Safe Form */}
                   <div className="p-3.5 bg-bg-card rounded-xl border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div>
-                      <h5 className="text-xs font-bold text-text-main">Mid-Shift Cash Drop (Transfer to Safe)</h5>
+                      <h5 className="text-xs font-bold text-text-main">Mid-Shift Cash Drop</h5>
                       <p className="text-[11px] text-text-muted">Skim excess cash from register drawer into back-office safe</p>
                     </div>
                     <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -456,9 +456,7 @@ export default function RetailOperationsModal({
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-text-main font-display">No Cashier Shift Currently Active</h4>
-                    <p className="text-xs text-text-muted mt-1 max-w-md mx-auto">
-                      Opening a shift enables cash drawer accountability, drawer float tracking, and automated day-end reconciliation.
-                    </p>
+
                   </div>
                   <form onSubmit={handleOpenShift} className="max-w-xs mx-auto space-y-3 text-left">
                     <div>
@@ -488,7 +486,7 @@ export default function RetailOperationsModal({
               {pastShifts.length > 0 && (
                 <div className="space-y-2">
                   <h5 className="text-xs font-bold text-text-main uppercase tracking-wider flex items-center gap-1.5">
-                    <History className="w-3.5 h-3.5" /> Shift Audit Log (Recent 5)
+                    <History className="w-3.5 h-3.5" /> Shift Audit Log
                   </h5>
                   <div className="space-y-1.5">
                     {pastShifts.slice(0, 5).map((s) => (
@@ -552,10 +550,10 @@ export default function RetailOperationsModal({
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-text-main block mb-1">Promo Coupon Code (Optional)</label>
+                      <label className="text-xs font-semibold text-text-main block mb-1">Promo Coupon Code</label>
                       <input
                         type="text"
-                        placeholder="e.g. FLASH15 (Leave blank for auto-deal)"
+                        placeholder="e.g. FLASH15"
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value)}
                         className="w-full px-3 py-1.5 bg-bg-card border border-border-subtle rounded-xl text-xs font-mono text-text-main uppercase"
@@ -606,8 +604,7 @@ export default function RetailOperationsModal({
               <div className="space-y-2">
                 {promotions.length === 0 ? (
                   <div className="p-8 text-center text-xs text-text-muted bg-bg-card border rounded-2xl">
-                    No active promotions configured. Click &quot;New Promo Rule&quot; to configure your first retail deal.
-                  </div>
+                    No active promotions configured.</div>
                 ) : (
                   promotions.map((p) => (
                     <div key={p.id} className="p-3.5 rounded-2xl bg-bg-card border border-border-subtle flex items-center justify-between">
@@ -670,8 +667,7 @@ export default function RetailOperationsModal({
                 <h5 className="text-xs font-bold text-text-main">Loyalty Member Balances</h5>
                 {loyaltyList.length === 0 ? (
                   <div className="p-8 text-center text-xs text-text-muted bg-bg-card border rounded-2xl">
-                    No loyalty point records yet. Points automatically accrue whenever a registered customer purchases through POS!
-                  </div>
+                    No loyalty point records yet.</div>
                 ) : (
                   loyaltyList.map((m) => (
                     <div key={m.customerId} className="p-3 rounded-xl bg-bg-card border border-border-subtle flex items-center justify-between text-xs">
@@ -697,7 +693,7 @@ export default function RetailOperationsModal({
             <div className="space-y-4">
               <div>
                 <h4 className="text-sm font-bold text-text-main">Catalog Pricing Tier Selector</h4>
-                <p className="text-xs text-text-muted">Dynamically switches POS unit pricing across your store catalog</p>
+
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

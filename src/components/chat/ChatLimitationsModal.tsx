@@ -75,9 +75,7 @@ export default function ChatLimitationsModal({
             <h2 className="text-xl font-bold text-text-main font-display">
               Team Chat Policies & Limitations
             </h2>
-            <p className="text-xs text-text-muted">
-              Configure communication boundaries, anti-spam rate limiting, and cross-store employee messaging permissions.
-            </p>
+
           </div>
           <button
             onClick={onClose}
@@ -196,7 +194,7 @@ export default function ChatLimitationsModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-text-main block">
-                  Message Cooldown (Seconds)
+                  Message Cooldown
                 </label>
                 <input
                   type="number"
@@ -206,9 +204,7 @@ export default function ChatLimitationsModal({
                   onChange={e => setForm(f => ({ ...f, rateLimitSeconds: parseInt(e.target.value) || 0 }))}
                   className="w-full px-3 py-2 bg-bg-alt/50 border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary"
                 />
-                <p className="text-[10px] text-text-muted">
-                  Minimum wait interval between consecutive messages to prevent spam.
-                </p>
+
               </div>
 
               <div className="space-y-1.5">
@@ -223,9 +219,7 @@ export default function ChatLimitationsModal({
                   onChange={e => setForm(f => ({ ...f, maxMessageLength: parseInt(e.target.value) || 1000 }))}
                   className="w-full px-3 py-2 bg-bg-alt/50 border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary"
                 />
-                <p className="text-[10px] text-text-muted">
-                  Cap length per single message for streamlined lightweight database queries.
-                </p>
+
               </div>
             </div>
 

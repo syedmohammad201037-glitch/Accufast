@@ -8,33 +8,33 @@ export interface UnitOption {
 
 export const STANDARD_UNITS = [
   // Discrete / Standard
-  { value: 'pc', label: 'Piece (pc)', category: 'discrete' },
+  { value: 'pc', label: 'Piece', category: 'discrete' },
   { value: 'pack', label: 'Packet / Pack', category: 'discrete' },
   { value: 'box', label: 'Box', category: 'discrete' },
   { value: 'bag', label: 'Bag / Sack', category: 'discrete' },
   { value: 'carton', label: 'Carton', category: 'discrete' },
-  { value: 'doz', label: 'Dozen (12 pcs)', category: 'discrete' },
+  { value: 'doz', label: 'Dozen', category: 'discrete' },
   { value: 'set', label: 'Set', category: 'discrete' },
 
   // Loose Weight / Liquids (Measuring)
-  { value: 'kg', label: 'Kilogram (kg)', category: 'weight' },
-  { value: 'g', label: 'Gram (g)', category: 'weight' },
-  { value: 'mg', label: 'Milligram (mg)', category: 'weight' },
-  { value: 'maund', label: 'Maund (40 kg)', category: 'weight' },
-  { value: 'ton', label: 'Ton (1000 kg)', category: 'weight' },
-  { value: 'lb', label: 'Pound (lb)', category: 'weight' },
-  { value: 'ltr', label: 'Liter (Ltr)', category: 'volume' },
-  { value: 'ml', label: 'Milliliter (ml)', category: 'volume' },
+  { value: 'kg', label: 'Kilogram', category: 'weight' },
+  { value: 'g', label: 'Gram', category: 'weight' },
+  { value: 'mg', label: 'Milligram', category: 'weight' },
+  { value: 'maund', label: 'Maund', category: 'weight' },
+  { value: 'ton', label: 'Ton', category: 'weight' },
+  { value: 'lb', label: 'Pound', category: 'weight' },
+  { value: 'ltr', label: 'Liter', category: 'volume' },
+  { value: 'ml', label: 'Milliliter', category: 'volume' },
   { value: 'gallon', label: 'Gallon', category: 'volume' },
-  { value: 'm', label: 'Meter (m)', category: 'length' },
-  { value: 'cm', label: 'Centimeter (cm)', category: 'length' },
-  { value: 'ft', label: 'Feet (ft)', category: 'length' },
+  { value: 'm', label: 'Meter', category: 'length' },
+  { value: 'cm', label: 'Centimeter', category: 'length' },
+  { value: 'ft', label: 'Feet', category: 'length' },
 
   // Pharma / Medical Store
-  { value: 'tablet', label: 'Tablet (Tab)', category: 'pharma' },
-  { value: 'capsule', label: 'Capsule (Cap)', category: 'pharma' },
-  { value: 'strip', label: 'Strip (Leaf)', category: 'pharma' },
-  { value: 'bottle', label: 'Bottle (Syrup/Liquid)', category: 'pharma' },
+  { value: 'tablet', label: 'Tablet', category: 'pharma' },
+  { value: 'capsule', label: 'Capsule', category: 'pharma' },
+  { value: 'strip', label: 'Strip', category: 'pharma' },
+  { value: 'bottle', label: 'Bottle', category: 'pharma' },
   { value: 'vial', label: 'Vial', category: 'pharma' },
   { value: 'ampoule', label: 'Ampoule', category: 'pharma' },
   { value: 'sachet', label: 'Sachet', category: 'pharma' },
@@ -72,7 +72,7 @@ export function getProductUnitOptions(product?: {
   tertiaryConversionFactor?: number;
   tertiaryPrice?: number;
 }): UnitOption[] {
-  if (!product) return [{ label: 'Piece (pc)', unit: 'pc', multiplier: 1, isBase: true }];
+  if (!product) return [{ label: 'Piece', unit: 'pc', multiplier: 1, isBase: true }];
 
   const baseUnit = (product.unit || 'pc').trim();
   const basePrice = product.price || 0;
@@ -124,7 +124,7 @@ export function getProductUnitOptions(product?: {
   if (normBase === 'kg' || normBase === 'kilogram') {
     if (!options.some(o => o.unit.toLowerCase() === 'g')) {
       options.push({
-        label: 'Gram (g)',
+        label: 'Gram',
         unit: 'g',
         multiplier: 0.001,
         price: Number((basePrice / 1000).toFixed(4))
@@ -133,7 +133,7 @@ export function getProductUnitOptions(product?: {
   } else if (normBase === 'g' || normBase === 'gram') {
     if (!options.some(o => o.unit.toLowerCase() === 'kg')) {
       options.push({
-        label: 'Kilogram (kg)',
+        label: 'Kilogram',
         unit: 'kg',
         multiplier: 1000,
         price: Number((basePrice * 1000).toFixed(2))
@@ -145,7 +145,7 @@ export function getProductUnitOptions(product?: {
   if (normBase === 'ltr' || normBase === 'l' || normBase === 'liter') {
     if (!options.some(o => o.unit.toLowerCase() === 'ml')) {
       options.push({
-        label: 'Milliliter (ml)',
+        label: 'Milliliter',
         unit: 'ml',
         multiplier: 0.001,
         price: Number((basePrice / 1000).toFixed(4))
@@ -154,7 +154,7 @@ export function getProductUnitOptions(product?: {
   } else if (normBase === 'ml' || normBase === 'milliliter') {
     if (!options.some(o => o.unit.toLowerCase() === 'ltr' || o.unit.toLowerCase() === 'l')) {
       options.push({
-        label: 'Liter (Ltr)',
+        label: 'Liter',
         unit: 'ltr',
         multiplier: 1000,
         price: Number((basePrice * 1000).toFixed(2))

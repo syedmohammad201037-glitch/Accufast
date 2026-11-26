@@ -31,20 +31,20 @@ import { cn } from '../../lib/utils';
 import { BUSINESS_TYPES, getTenantBusinessType } from '../../lib/business-modules';
 
 const CURRENCIES = [
-  { code: 'PKR', symbol: 'Rs.', label: 'PKR - Pakistani Rupee (Rs.)' },
+  { code: 'PKR', symbol: 'Rs.', label: 'PKR - Pakistani Rupee, rs.' },
   { code: 'USD', symbol: '$', label: 'USD - US Dollar ($)' },
   { code: 'EUR', symbol: '€', label: 'EUR - Euro (€)' },
   { code: 'GBP', symbol: '£', label: 'GBP - British Pound (£)' },
   { code: 'AED', symbol: 'د.إ', label: 'AED - UAE Dirham (د.إ)' },
   { code: 'SAR', symbol: '﷼', label: 'SAR - Saudi Riyal (﷼)' },
   { code: 'INR', symbol: '₹', label: 'INR - Indian Rupee (₹)' },
-  { code: 'CAD', symbol: 'C$', label: 'CAD - Canadian Dollar (C$)' },
-  { code: 'AUD', symbol: 'A$', label: 'AUD - Australian Dollar (A$)' },
+  { code: 'CAD', symbol: 'C$', label: 'CAD - Canadian Dollar' },
+  { code: 'AUD', symbol: 'A$', label: 'AUD - Australian Dollar' },
   { code: 'CNY', symbol: '¥', label: 'CNY - Chinese Yuan (¥)' },
   { code: 'JPY', symbol: '¥', label: 'JPY - Japanese Yen (¥)' },
-  { code: 'SGD', symbol: 'S$', label: 'SGD - Singapore Dollar (S$)' },
+  { code: 'SGD', symbol: 'S$', label: 'SGD - Singapore Dollar' },
   { code: 'TRY', symbol: '₺', label: 'TRY - Turkish Lira (₺)' },
-  { code: 'MYR', symbol: 'RM', label: 'MYR - Malaysian Ringgit (RM)' },
+  { code: 'MYR', symbol: 'RM', label: 'MYR - Malaysian Ringgit' },
   { code: 'BDT', symbol: '৳', label: 'BDT - Bangladeshi Taka (৳)' },
   { code: 'OMR', symbol: 'ر.ع.', label: 'OMR - Omani Rial (ر.ع.)' },
   { code: 'QAR', symbol: 'ر.ق', label: 'QAR - Qatari Riyal (ر.ق)' },
@@ -254,7 +254,7 @@ export default function CompanySettings() {
             <Building2 className="w-5 h-5 text-brand-primary" />
             Company & Financial Settings
           </h2>
-          <p className="text-xs text-text-muted">Manage business identity, financial start dates, and ledger rules.</p>
+
         </div>
       </div>
 
@@ -280,8 +280,8 @@ export default function CompanySettings() {
               </h3>
               <p className="text-[11px] text-text-muted font-medium">
                 {hasRecordedTransactions
-                  ? 'Active accounting transactions exist in this period. Opening balances cannot be directly changed to preserve audit trail compliance.'
-                  : 'No transactions recorded yet. You can freely edit opening balances and accounting start date.'}
+                  ? 'Locked: transactions already exist.'
+                  : 'No transactions yet. Fully editable.'}
               </p>
             </div>
           </div>
@@ -621,8 +621,8 @@ export default function CompanySettings() {
                     onChange={(e) => setAdjType(e.target.value as any)}
                     className="w-full bg-bg-alt border border-border-subtle rounded-xl p-3 text-xs font-bold text-text-main"
                   >
-                    <option value="debit">Increase Asset / Expense (Debit)</option>
-                    <option value="credit">Increase Liability / Income (Credit)</option>
+                    <option value="debit">Increase Asset / Expense</option>
+                    <option value="credit">Increase Liability / Income</option>
                   </select>
                 </div>
 

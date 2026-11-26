@@ -125,9 +125,7 @@ export default function AgingReport({ type }: AgingReportProps) {
           <h2 className="text-2xl font-bold text-text-main tracking-tight font-display">
             {type === 'customer' ? 'Receivables aging' : 'Payables aging'}
           </h2>
-          <p className="text-xs text-text-muted mt-1">
-            Outstanding balance categorization by transaction age buckets
-          </p>
+
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
           <button 
@@ -173,7 +171,7 @@ export default function AgingReport({ type }: AgingReportProps) {
            </div>
         </div>
       </div>
- 
+
       <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
         <ScrollArrows variant="strip">
           <table className="w-full border-collapse">

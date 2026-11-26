@@ -95,14 +95,14 @@ export default function TaxReport() {
           </button>
         </div>
       </div>
- 
+
       {(taxAnalysis.outputTax !== 0 || taxAnalysis.inputTax !== 0) && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
           <ChartCard title="Tax Bridge" subtitle="Output tax → net payable" badge="Waterfall">
             <WaterfallChart data={[{ name: 'Output tax', value: taxAnalysis.outputTax }, { name: 'Input tax', value: -taxAnalysis.inputTax }, { name: 'Net payable', value: 0, total: true }]} />
           </ChartCard>
           <ChartCard title="Collected vs Paid" subtitle="Tax on sales vs purchases" badge="Doughnut">
-            <DoughnutChart data={[{ name: 'Output (sales)', value: Math.max(0, taxAnalysis.outputTax), color: C.rose }, { name: 'Input (purchases)', value: Math.max(0, taxAnalysis.inputTax), color: C.emerald }]} fmt={(v) => formatCurrency(v, tenant?.currency)} />
+            <DoughnutChart data={[{ name: 'Output', value: Math.max(0, taxAnalysis.outputTax), color: C.rose }, { name: 'Input', value: Math.max(0, taxAnalysis.inputTax), color: C.emerald }]} fmt={(v) => formatCurrency(v, tenant?.currency)} />
           </ChartCard>
           <ChartCard title="Tax Position" subtitle="Side by side" badge="Grouped">
             <GroupedBarChart data={[{ name: 'Period', Output: taxAnalysis.outputTax, Input: taxAnalysis.inputTax, Net: taxAnalysis.netLiability }]} series={[{ key: 'Output', color: C.rose }, { key: 'Input', color: C.emerald }, { key: 'Net', color: C.indigo }]} />
@@ -124,13 +124,13 @@ export default function TaxReport() {
               </div>
               <Landmark className="w-6 h-6 text-text-muted opacity-30" />
            </div>
-  
+
            <div className="space-y-4">
               <div className="flex justify-between items-center p-4 bg-bg-alt rounded-xl border border-border-subtle">
                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
                        <Zap className="w-3.5 h-3.5 text-rose-500" />
-                       <p className="text-xs font-semibold text-rose-500">Output tax (sales)</p>
+                       <p className="text-xs font-semibold text-rose-500">Output tax</p>
                     </div>
                     <p className="text-xs text-text-muted">Collected from sales revenue</p>
                  </div>
@@ -138,12 +138,12 @@ export default function TaxReport() {
                     {formatCurrency(taxAnalysis.outputTax, tenant?.currency)}
                  </p>
               </div>
-  
+
               <div className="flex justify-between items-center p-4 bg-bg-alt rounded-xl border border-border-subtle">
                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
                        <Zap className="w-3.5 h-3.5 text-emerald-600" />
-                       <p className="text-xs font-semibold text-emerald-600">Input tax (expenses)</p>
+                       <p className="text-xs font-semibold text-emerald-600">Input tax</p>
                     </div>
                     <p className="text-xs text-text-muted">Paid on purchases & costs</p>
                  </div>
@@ -153,7 +153,7 @@ export default function TaxReport() {
               </div>
            </div>
         </div>
-  
+
         <div className="bg-bg-card border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-6">
            <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -165,11 +165,9 @@ export default function TaxReport() {
               <h2 className="text-4xl font-bold text-text-main tracking-tight font-display">
                 {formatCurrency(taxAnalysis.netLiability, tenant?.currency)}
               </h2>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Calculated net tax liability based on output tax collected on sales and input tax credits from allowable purchases and expenses.
-              </p>
+
            </div>
-  
+
            <div className="pt-4 flex items-center justify-between border-t border-border-subtle text-xs text-text-muted">
               <div className="flex items-center gap-2">
                  <Scale className="w-4 h-4 text-emerald-600" />

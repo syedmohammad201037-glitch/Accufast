@@ -262,9 +262,7 @@ export default function DayBook() {
             <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
               Day Book
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Daily transaction ledger across sales, purchases, and expenses.
-            </p>
+
           </div>
         </div>
 
@@ -278,7 +276,7 @@ export default function DayBook() {
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          
+
           <div className="flex items-center gap-2 px-3 py-1 bg-bg-card border border-border-subtle rounded-lg text-xs font-medium text-text-main">
             <Calendar className="w-3.5 h-3.5 text-brand-primary" />
             <input
@@ -435,7 +433,7 @@ export default function DayBook() {
             type="button"
             onClick={handleExportXLSX}
             className="p-2 bg-bg-alt hover:bg-bg-alt/80 border border-border-subtle text-text-muted hover:text-text-main rounded-lg transition-colors cursor-pointer"
-            title="Export to Excel (.xlsx)"
+            title="Export to Excel"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
           </button>
@@ -461,8 +459,8 @@ export default function DayBook() {
                 <th className="px-4 py-3">Voucher #</th>
                 <th className="px-4 py-3">Register</th>
                 <th className="px-4 py-3">Party / Particulars</th>
-                <th className="px-4 py-3">Debit Account (Dr)</th>
-                <th className="px-4 py-3">Credit Account (Cr)</th>
+                <th className="px-4 py-3">Debit Account</th>
+                <th className="px-4 py-3">Credit Account</th>
                 <th className="px-4 py-3 text-right">Amount</th>
                 <th className="px-4 py-3 text-center">Status</th>
               </tr>

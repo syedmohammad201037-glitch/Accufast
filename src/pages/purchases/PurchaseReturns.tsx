@@ -238,9 +238,7 @@ export default function PurchaseReturns() {
           <h1 className="text-2xl sm:text-3xl font-normal text-text-main tracking-tight">
             Purchase Returns &amp; Debit Notes
           </h1>
-          <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Log vendor returns, adjust payables (AP), return defective inventory, and issue debit memos
-          </p>
+
         </div>
 
         <div className="flex items-center gap-3">
@@ -249,7 +247,7 @@ export default function PurchaseReturns() {
             className="px-4 py-2 bg-text-main text-bg-main rounded-lg text-xs font-semibold transition-all flex items-center gap-2 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            <span>New Vendor Return (Debit Note)</span>
+            <span>New Vendor Return</span>
           </button>
         </div>
       </div>
@@ -296,7 +294,7 @@ export default function PurchaseReturns() {
 
         <div className="p-5 rounded-xl bg-bg-card border border-border-subtle shadow-xs">
           <span className="text-[11px] font-normal text-text-muted">
-            Payables Adjustment (AP)
+            Payables Adjustment
           </span>
           <p className="text-2xl font-normal text-text-main mt-1">
             Synchronized
@@ -391,7 +389,7 @@ export default function PurchaseReturns() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
           <div className="relative w-full max-w-2xl bg-bg-card rounded-2xl border border-border-subtle shadow-sm overflow-hidden flex flex-col max-h-[90vh]">
-            
+
             <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-bg-alt/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
@@ -413,7 +411,7 @@ export default function PurchaseReturns() {
             </div>
 
             <form onSubmit={handleSubmitReturn} className="p-6 space-y-5 overflow-y-auto flex-1">
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-semibold text-text-main mb-1.5 block ">
@@ -439,7 +437,7 @@ export default function PurchaseReturns() {
 
                 <div>
                   <label className="text-xs font-semibold text-text-main mb-1.5 block ">
-                    Original Bill / PO # (Optional)
+                    Original Bill / PO #
                   </label>
                   <input
                     type="text"
@@ -534,8 +532,7 @@ export default function PurchaseReturns() {
                     ))
                   ) : (
                     <div className="p-6 text-center text-xs text-text-muted">
-                      No items added yet. Click "Scan Item Barcode" or select from catalog above.
-                    </div>
+                      No items added yet.</div>
                   )}
                 </div>
               </div>
@@ -551,7 +548,7 @@ export default function PurchaseReturns() {
                     onChange={(e) => setRefundMethod(e.target.value as any)}
                     className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main"
                   >
-                    <option value="payable_deduction">Deduct from Accounts Payable (AP)</option>
+                    <option value="payable_deduction">Deduct from Accounts Payable</option>
                     <option value="vendor_credit">Vendor Credit Note Balance</option>
                     <option value="cash">Direct Cash Refund Received</option>
                     <option value="bank">Direct Bank Wire Refund</option>

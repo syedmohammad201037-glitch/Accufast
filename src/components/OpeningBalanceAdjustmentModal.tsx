@@ -238,7 +238,7 @@ export default function OpeningBalanceAdjustmentModal({ isOpen, onClose }: Openi
             <div className="space-y-2">
               <h4 className="text-xs font-semibold">Opening balances are locked</h4>
               <p className="text-xs leading-relaxed">
-                Financial transactions (sales, purchases, payments, or receipts) have been recorded for your company. Modifying original opening balances directly is locked to preserve double-entry audit integrity.
+                Financial transactions have been recorded for your company. Modifying original opening balances directly is locked to preserve double-entry audit integrity.
               </p>
               <div className="pt-2 flex flex-wrap gap-2">
                 <a
@@ -315,7 +315,7 @@ export default function OpeningBalanceAdjustmentModal({ isOpen, onClose }: Openi
                   onChange={e => setOpeningInventoryBalance(parseFloat(e.target.value) || 0)}
                   className="w-full bg-bg-alt border border-emerald-500/30 rounded-xl px-4 py-2 text-xs font-mono text-text-main focus:outline-none focus:border-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed"
                 />
-                <span className="text-[10px] text-text-muted block">Account 1210 (Opening stock asset)</span>
+                <span className="text-[10px] text-text-muted block">Account 1210</span>
               </div>
 
               <div className="space-y-1.5">

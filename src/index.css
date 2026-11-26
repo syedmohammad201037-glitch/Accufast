@@ -6,17 +6,49 @@
 /* dark mode removed - light theme only */
 
 @theme {
+  /* DreamsPOS type: Nunito, regular / semibold / bold */
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
 
-  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-geomini: 'Outfit', sans-serif;
-  --font-number: 'Montserrat', sans-serif;
-  --font-mono: 'Montserrat', monospace;
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: 'Nunito', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-geomini: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-number: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii: DreamsPOS uses small, crisp corners */
+  --radius-lg: 0.3125rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+
+  /* Shadows: barely there. Borders do the work. */
+  --shadow-2xs: 0 1px 0 rgb(0 0 0 / 0.02);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 10px 24px -8px rgb(0 0 0 / 0.10);
+  --shadow-xl: 0 16px 36px -12px rgb(0 0 0 / 0.14);
+  --shadow-2xl: 0 24px 48px -16px rgb(0 0 0 / 0.18);
+
+  /* Indigo accents used around the app become the orange theme */
+  --color-indigo-50: #FFF6EF; --color-indigo-100: #FFE9D6; --color-indigo-200: #FFD3AD;
+  --color-indigo-300: #FFBC80; --color-indigo-400: #FFAB5E; --color-indigo-500: #FE9F43;
+  --color-indigo-600: #E8892B; --color-indigo-700: #C26D17; --color-indigo-800: #9A5412; --color-indigo-900: #7A4410;
+
+  /* Neutral (zinc) scale replaces the blue-tinted slate/gray scales across the app */
+  --color-slate-50: #fafafa;  --color-slate-100: #f4f4f5; --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8; --color-slate-400: #a1a1aa; --color-slate-500: #71717a;
+  --color-slate-600: #52525b; --color-slate-700: #3f3f46; --color-slate-800: #27272a;
+  --color-slate-900: #18181b; --color-slate-950: #09090b;
+  --color-gray-50: #fafafa;   --color-gray-100: #f4f4f5;  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;  --color-gray-400: #a1a1aa;  --color-gray-500: #71717a;
+  --color-gray-600: #52525b;  --color-gray-700: #3f3f46;  --color-gray-800: #27272a;
+  --color-gray-900: #18181b;  --color-gray-950: #09090b;
 
   /* Theme color mapping */
   --color-brand-primary: var(--brand-primary);
@@ -24,6 +56,11 @@
   --color-brand-emerald: var(--brand-emerald);
   --color-brand-rose: var(--brand-rose);
   --color-brand-gold: var(--brand-gold);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-cyan: var(--brand-cyan);
 
   --color-bg-main: var(--bg-main);
   --color-bg-card: var(--bg-card);
@@ -42,42 +79,46 @@
    Soft, readable, comfortable contrast:
    Page: #F8FAFC · Cards: #FFFFFF · Muted: #F1F5F9 · Borders: #E2E8F0 · Text: #1E293B · Muted Text: #64748B */
 :root {
-  --brand-primary: #0f172a;
-  --brand-accent: #1e293b;
-  --brand-emerald: #059669;
-  --brand-rose: #e11d48;
-  --brand-gold: #d97706;
-  --brand-cyan: #0284c7;
-  --brand-bright: #334155;
+  /* DreamsPOS orange theme */
+  --brand-primary: #FE9F43;
+  --brand-accent: #092C4C;
+  --brand-emerald: #3EB780;
+  --brand-rose: #E70D0D;
+  --brand-gold: #FFC107;
+  --brand-cyan: #06AED4;
+  --brand-blue: #165EF0;
+  --brand-violet: #7539FF;
+  --brand-bright: #E8892B;
+  --brand-teal: #0F9385;
+  --brand-navy: #092C4C;
 
-  --brand-primary-text: #0f172a;
-  --brand-accent-text: #1e293b;
-  --brand-emerald-text: #059669;
-  --brand-rose-text: #e11d48;
-  --brand-gold-text: #d97706;
+  --brand-primary-text: #E8710A;
+  --brand-accent-text: #092C4C;
+  --brand-emerald-text: #1E8F5F;
+  --brand-rose-text: #E70D0D;
+  --brand-gold-text: #B45309;
 
   --on-primary: #FFFFFF;
 
-  --bg-main: #F8FAFC;              /* clean soft canvas */
-  --bg-card: #FFFFFF;              /* crisp white cards */
-  --bg-alt: #F1F5F9;               /* muted areas, table headers, pills */
+  --bg-main: #F7F7F7;
+  --bg-card: #FFFFFF;
+  --bg-alt: #F7F7F7;
 
-  --border-subtle: #E2E8F0;
+  --border-subtle: #E6EAED;
 
-  --text-main: #0F172A;            /* crisp, deep readable slate-900 */
-  --text-muted: #475569;           /* balanced, high-contrast secondary text slate-600 */
+  --text-main: #212B36;
+  --text-muted: #646B72;
 
-  --hover-soft: #F1F5F9;
-  --selection-bg: #0F172A;
+  --hover-soft: #FFF6EF;
+  --selection-bg: #FE9F43;
   --selection-text: #FFFFFF;
-  --code-bg: #0F172A;
+  --code-bg: #092C4C;
 
-  /* Chart colours */
-  --chart-primary: #2563EB;
-  --chart-emerald: #10B981;
-  --chart-rose: #EF4444;
-  --chart-gold: #F59E0B;
-  --chart-cyan: #06B6D4;
+  --chart-primary: #FE9F43;
+  --chart-emerald: #0F9385;
+  --chart-rose: #E04F16;
+  --chart-gold: #FFC107;
+  --chart-cyan: #165EF0;
 }
 
 /* Runtime-safe base styles. These do not depend on generated utility classes. */
@@ -107,9 +148,11 @@ img, svg {
   }
 
   html, body {
-    @apply font-sans antialiased bg-bg-main text-text-main text-[13.5px];
-    font-weight: 450;
-    line-height: 1.55;
+    @apply font-sans antialiased bg-bg-main text-text-main text-[14px];
+    font-weight: 400;
+    line-height: 1.5;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
     overflow-x: clip;
     max-width: 100vw;
     width: 100%;
@@ -149,23 +192,25 @@ img, svg {
     font-weight: 500;
   }
 
+  ::selection { background: var(--selection-bg); color: var(--selection-text); }
+
   table {
     @apply w-full border-collapse text-[13.5px];
   }
 
   th {
-    @apply text-left p-3 text-[11.5px] font-bold tracking-wide;
+    @apply text-left px-4 py-3 text-[14px] font-semibold bg-bg-alt text-text-main;
     color: var(--text-muted);
     border-bottom: 1px solid var(--border-subtle);
   }
 
   td {
-    @apply p-3 align-middle text-[13.5px] text-text-main font-medium;
+    @apply px-4 py-3 align-middle text-[14px] text-text-main font-normal;
     border-bottom: 1px solid var(--border-subtle);
   }
 
   input, select, textarea {
-    @apply rounded-lg px-3.5 py-2 text-[13.5px] font-medium outline-none transition-all duration-150 bg-bg-card border border-border-subtle focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/15;
+    @apply rounded-lg px-3 py-2 text-[13.5px] font-normal outline-none transition-colors duration-150 bg-bg-card border border-border-subtle focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/10;
     color: var(--text-main);
   }
 
@@ -285,7 +330,7 @@ img, svg {
 
   /* Buttons: Bold text and shrink-0 to prevent squashing or mixing into each other on small screens */
   button {
-    @apply transition-all duration-150 text-[13px] font-semibold rounded-lg active:scale-[0.99] inline-flex items-center justify-center gap-2 cursor-pointer shrink-0;
+    @apply transition-colors duration-150 text-[13px] font-medium rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer shrink-0;
   }
 
   /* Prevent button collision and text wrapping bugs on small screens */
@@ -639,11 +684,11 @@ img, svg {
   image-rendering: crisp-edges;
 }
 
-/* User requirement: Medium 500 of Montserrat for numbers texts */
+/* Numbers: Nunito with tabular figures */
 .font-montserrat-500,
 .font-number,
 .font-num {
-  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-weight: 500 !important;
   font-variant-numeric: tabular-nums;
 }
@@ -658,15 +703,15 @@ img, svg {
   /* Prevent ghost / unreadable secondary text */
   .text-text-muted,
   [class*="text-text-muted"] {
-    color: #475569;
+    color: var(--text-muted);
   }
 
   /* Make sure placeholders are always visible */
   ::placeholder,
   input::placeholder,
   textarea::placeholder {
-    color: #64748B !important;
-    opacity: 0.9 !important;
+    color: #a1a1aa !important;
+    opacity: 1 !important;
   }
 
   /* Upgrade low-contrast gray utilities */
@@ -674,19 +719,19 @@ img, svg {
   .text-zinc-400,
   .text-gray-400,
   .text-neutral-400 {
-    color: #64748B;
+    color: #8a8a93;
   }
 
   .text-slate-300,
   .text-zinc-300,
   .text-gray-300,
   .text-neutral-300 {
-    color: #64748B;
+    color: #8a8a93;
   }
 
   /* Prevent over-diluted opacity on muted text */
   [class*="text-text-muted/"] {
-    color: #475569;
+    color: var(--text-muted);
   }
 }
 
@@ -815,3 +860,120 @@ img, svg {
 .marquee-track > * { animation: card-bob 4s ease-in-out infinite; }
 .marquee-track > *:nth-child(2n) { animation-delay: -1.3s; }
 .marquee-track > *:nth-child(3n) { animation-delay: -2.6s; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   MINIMAL REDESIGN LAYER
+   Unlayered on purpose: it wins over utility classes, so every page
+   picks up the new look without touching its markup.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1. Quiet type: no shouting capitals, no wide tracking, no italics */
+.uppercase { text-transform: capitalize; }
+.tracking-wider, .tracking-widest, .tracking-wide { letter-spacing: 0; }
+.tracking-tight, .tracking-tighter { letter-spacing: -0.011em; }
+.italic { font-style: normal; }
+.leading-relaxed { line-height: 1.5; }
+
+/* 2. Nothing tiny: floor small text at 11px */
+[class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[10.5px]"] { font-size: 11px; }
+
+/* 3. Headings: calm weight, tight tracking */
+h1 { letter-spacing: -0.022em; }
+h2, h3 { letter-spacing: -0.014em; }
+h1.uppercase, h2.uppercase, h3.uppercase { text-transform: none; }
+
+/* 4. Cards: flat, bordered, no lifting on hover */
+.card-move, .card-minimal, .kpi-card, .stat-card { transition: border-color .15s ease, box-shadow .15s ease; will-change: auto; }
+.card-move:hover, .card-minimal:hover, .kpi-card:hover, .stat-card:hover,
+.card-move:active, .card-minimal:active, .kpi-card:active, .stat-card:active {
+  transform: none;
+  box-shadow: var(--shadow-xs);
+  border-color: color-mix(in srgb, var(--text-main) 20%, var(--border-subtle));
+}
+@keyframes card-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.card-rise { animation: card-rise .25s ease-out both; }
+.card-float { animation: none; }
+
+/* 5. Tables: grey header band, light row dividers, soft orange hover */
+th, .zb-th, .table-clean th { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text-main); background-color: var(--bg-alt); }
+tbody tr { transition: background-color .12s ease; }
+tbody tr:hover { background-color: color-mix(in srgb, var(--brand-primary) 5%, transparent); }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* 6. Controls */
+button { font-weight: 500; }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+input:focus, select:focus, textarea:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 14%, transparent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary); }
+
+/* 7. Colour accents: soft tints for status and info */
+.bg-emerald-50, .bg-emerald-500\/10 { background-color: #f0fdf4; }
+.bg-rose-50, .bg-rose-500\/10 { background-color: #fef2f2; }
+.bg-amber-50, .bg-amber-500\/10 { background-color: #fffbeb; }
+.bg-blue-50, .bg-blue-500\/10, .bg-indigo-50, .bg-indigo-500\/10 { background-color: #eff6ff; }
+.text-emerald-600, .text-emerald-700 { color: #15803d; }
+.text-rose-500, .text-rose-600, .text-rose-700 { color: #dc2626; }
+.text-amber-600, .text-amber-700 { color: #b45309; }
+.text-blue-600, .text-blue-700, .text-indigo-600, .text-indigo-700 { color: #2563eb; }
+
+/* 8. Status badges (DreamsPOS): solid soft colours */
+.badge-success{background:#3EB780;color:#fff}.badge-danger{background:#E70D0D;color:#fff}.badge-warning{background:#FFC107;color:#212B36}.badge-info{background:#7539FF;color:#fff}.badge-primary{background:#FE9F43;color:#fff}
+
+
+/* 9. Scrollbars: thinner and lighter */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-main) 18%, transparent); }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text-main) 32%, transparent); }
+
+/* Keep the paper preview (invoice PDF look) untouched */
+.document-sheet .uppercase { text-transform: uppercase; }
+.document-sheet .tracking-wider, .document-sheet .tracking-widest { letter-spacing: 0.05em; }
+
+/* ═══ DreamsPOS orange theme: buttons ═══ */
+/* Black/dark primary buttons become the orange primary. Dark panels (non-buttons) are left alone. */
+button[class*="bg-slate-900"], a[class*="bg-slate-900"], button[class*="bg-slate-950"], button[class*="bg-black"]:not([class*="bg-black/"]),
+button[class*="bg-gray-900"], button[class*="bg-zinc-900"], button[class*="bg-neutral-900"] {
+  background-color: var(--brand-primary);
+  color: #fff;
+  border-color: var(--brand-primary);
+}
+button[class*="bg-slate-900"]:hover:not(:disabled), a[class*="bg-slate-900"]:hover, button[class*="bg-black"]:hover:not(:disabled):not([class*="bg-black/"]),
+button[class*="bg-gray-900"]:hover:not(:disabled), button[class*="bg-zinc-900"]:hover:not(:disabled) {
+  background-color: var(--brand-bright);
+  border-color: var(--brand-bright);
+}
+button[class*="bg-brand-primary"]:not([class*="bg-brand-primary/"]):hover:not(:disabled) { background-color: var(--brand-bright); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.text-brand-primary, [class*="hover:text-brand-primary"]:hover { color: var(--brand-primary-text); }
+
+/* Auth pages: fit one screen on desktop (no page scroll) by tightening spacing on shorter windows */
+@media (min-width: 1024px) and (max-height: 880px) {
+  .auth-logo { padding-top: 1rem; padding-bottom: 0; }
+  .auth-body { padding-top: .25rem; padding-bottom: .25rem; }
+  .auth-title { margin-bottom: 1rem; }
+  .auth-title h1 { font-size: 22px; }
+  .auth-field { margin-bottom: .625rem; }
+  .auth-field label { margin-bottom: .25rem; }
+  .auth-input, .auth-btn { height: 2.25rem; }
+  .auth-or { margin-top: .75rem; margin-bottom: .75rem; }
+}
+@media (min-width: 1024px) and (max-height: 720px) {
+  .auth-title { margin-bottom: .625rem; }
+  .auth-field { margin-bottom: .375rem; }
+  .auth-field label { font-size: 13px; }
+  .auth-input, .auth-btn { height: 2rem; }
+  .auth-or { margin-top: .5rem; margin-bottom: .5rem; }
+}
+@media (min-width: 1024px) and (max-height: 680px) {
+  .auth-logo { padding-top: .5rem; }
+  .auth-logo > * { height: 1.75rem; }
+  .auth-title { margin-bottom: .375rem; }
+  .auth-title h1 { font-size: 20px; }
+  .auth-title p { font-size: 13px; margin-top: .125rem; }
+  .auth-field { margin-bottom: .25rem; }
+  .auth-input, .auth-btn { height: 1.875rem; }
+}
+
+/* Full-page product form: roomier inputs so the single screen feels balanced */
+.product-page .zb-input { height: 2.75rem; }
+.product-page select.zb-input { padding-right: 2rem; }

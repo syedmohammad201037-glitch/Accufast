@@ -253,7 +253,7 @@ export default function ChatDrawer({
                 value={input}
                 disabled={isRateLimited}
                 onChange={e => setInput(e.target.value)}
-                placeholder="Type quick reply (Enter to send)..."
+                placeholder="Type quick reply..."
                 className="flex-1 px-3 py-2 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary"
               />
               <button

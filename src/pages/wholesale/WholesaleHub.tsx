@@ -313,22 +313,6 @@ export default function WholesaleHub() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 rounded-2xl text-blue-600">
-            <Truck className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Wholesale, Distribution &amp; Logistics</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20 uppercase tracking-wider">
-                Distribution Hub
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Dispatch Runs, Goods Received Notes (GRN), Delivery Challans &amp; Sales Rep Routes
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === 'dispatch' && (
@@ -445,9 +429,7 @@ export default function WholesaleHub() {
               <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
                 <Truck className="w-10 h-10 text-text-muted mx-auto" />
                 <h4 className="text-sm font-bold text-text-main">No Delivery Dispatch Runs</h4>
-                <p className="text-xs text-text-muted max-w-sm mx-auto">
-                  Organize wholesale delivery runs, assign delivery drivers, and track cargo transit to destination warehouses.
-                </p>
+
                 <button
                   onClick={() => setIsNewDispatchModalOpen(true)}
                   className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 cursor-pointer"
@@ -526,9 +508,7 @@ export default function WholesaleHub() {
               <div className="p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
                 <ClipboardCheck className="w-10 h-10 text-text-muted mx-auto" />
                 <h4 className="text-sm font-bold text-text-main">No Inward Goods Received Notes</h4>
-                <p className="text-xs text-text-muted max-w-sm mx-auto">
-                  Record inward inspection checklists, PO discrepancies, and quality control acceptance for stock entering your depot.
-                </p>
+
                 <button
                   onClick={() => setIsNewGRNModalOpen(true)}
                   className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
@@ -594,9 +574,7 @@ export default function WholesaleHub() {
               <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
                 <Users className="w-10 h-10 text-text-muted mx-auto" />
                 <h4 className="text-sm font-bold text-text-main">No Sales Representatives Configured</h4>
-                <p className="text-xs text-text-muted max-w-sm mx-auto">
-                  Enrol wholesale sales field agents, designate distribution routes, and automate order commission payouts.
-                </p>
+
                 <button
                   onClick={() => setIsNewRepModalOpen(true)}
                   className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
@@ -746,7 +724,7 @@ export default function WholesaleHub() {
             className="bg-bg-card border border-border-subtle rounded-3xl w-full max-w-lg shadow-2xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <h3 className="text-base font-bold text-text-main font-display">Record Inward Goods Received Note (GRN)</h3>
+              <h3 className="text-base font-bold text-text-main font-display">Record Inward Goods Received Note</h3>
               <button onClick={() => setIsNewGRNModalOpen(false)} className="text-text-muted hover:text-text-main">✕</button>
             </div>
             <form onSubmit={handleCreateGRN} className="space-y-3">
@@ -796,7 +774,7 @@ export default function WholesaleHub() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-text-main">Itemized Inward Lines (One per line)</label>
+                <label className="text-xs font-semibold text-text-main">Itemized Inward Lines</label>
                 <textarea
                   rows={3}
                   value={grnItemsText}

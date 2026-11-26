@@ -35,14 +35,14 @@ export default function Equity() {
   const { addToast } = useUIStore();
 
   const [activeTab, setActiveTab] = useState<'overview' | 'contribution' | 'withdrawal'>('overview');
-  
+
   // Contribution Form State
   const [contribAmount, setContribAmount] = useState<number>(0);
   const [contribAssetId, setContribAssetId] = useState<string>('');
   const [contribEquityId, setContribEquityId] = useState<string>('');
   const [contribReference, setContribReference] = useState<string>('');
   const [contribNotes, setContribNotes] = useState<string>('');
-  
+
   // Withdrawal Form State
   const [drawAmount, setDrawAmount] = useState<number>(0);
   const [drawAssetId, setDrawAssetId] = useState<string>('');
@@ -109,7 +109,7 @@ export default function Equity() {
   // -------------------------------------------------------------
   const equityTransactions = useMemo(() => {
     const equityAccountIds = new Set(equityAccounts.map(a => a.id));
-    
+
     // Scan posted non-voided journal entries touching equity accounts
     const filtered = entries.filter(entry => {
       if (entry.status === 'voided' || entry.isVoided) return false;
@@ -148,7 +148,7 @@ export default function Equity() {
   // Monthly trend of equity compositions for Charting
   const equityTrendData = useMemo(() => {
     const monthlyData: Record<string, { contributions: number; withdrawals: number }> = {};
-    
+
     equityTransactions.forEach(tx => {
       if (!tx.date) return;
       const k = format(toDate(tx.date), 'yyyy-MM');
@@ -322,9 +322,7 @@ export default function Equity() {
           <h1 className="text-4xl font-medium text-text-main tracking-tight    ">
             Capital<span className="text-brand-primary"> & Drawings</span>
           </h1>
-          <p className="text-text-muted text-[ 17px] mt-2 font-medium tracking-widest pl-1">
-            Reconcile owner contributions, capital injection, and cash withdrawals.
-          </p>
+
         </div>
 
         {/* TABS SELECTOR */}
@@ -340,7 +338,7 @@ export default function Equity() {
           >
             <History className="w-3.5 h-3.5" /> Overview & Ledger
           </button>
-          
+
           <button
             onClick={() => setActiveTab('contribution')}
             className={cn(
@@ -425,7 +423,7 @@ export default function Equity() {
       {/* OVERVIEW TAB */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          
+
           {/* LEDGER COMPOSITION */}
           <div className="lg:col-span-4 space-y-8">
             <div className="bg-bg-card border border-border-subtle p-8 rounded-[32px] space-y-6">
@@ -433,7 +431,7 @@ export default function Equity() {
                  <h2 className="text-sm font-medium text-text-main tracking-widest flex items-center gap-2">
                    <FileSpreadsheet className="w-4 h-4 text-brand-primary" /> Real-Time Owner's Equity Statement
                  </h2>
-                 <p className="text-[13px] text-text-muted mt-1 leading-relaxed">Continuous calculation adhering to standard accounting principles.</p>
+
               </div>
 
               <div className="space-y-3.5 text-xs">
@@ -452,7 +450,7 @@ export default function Equity() {
                    </span>
                  </div>
                  <div className="flex justify-between border-b border-border-subtle/50 pb-2">
-                   <span className="text-text-muted">Retained Earnings (Previous Years) [3200]</span>
+                   <span className="text-text-muted">Retained Earnings [3200]</span>
                    <span className="font-medium text-brand-gold">{formatCurrency(retainedEarnings, tenant?.currency)}</span>
                  </div>
                  <div className="flex justify-between border-b border-border-subtle/50 pb-2">
@@ -493,7 +491,7 @@ export default function Equity() {
                 <h2 className="text-md font-medium text-text-main tracking-tight    ">
                   Equity & Drawings Audit Log
                 </h2>
-                <p className="text-[ 17px] text-text-muted font-medium mt-1">Audit trail of capital allocations, owner injections, and draws.</p>
+
               </div>
               <span className="text-[ 12px]   tracking-widest bg-bg-alt text-brand-primary border border-border-subtle px-3 py-1 rounded-full font-medium">
                 {equityTransactions.length} Entries Recorded
@@ -569,16 +567,16 @@ export default function Equity() {
       {/* INJECT CAPITAL FORM */}
       {activeTab === 'contribution' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          
+
           {/* Main Contribution Form */}
           <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-[32px] p-8 lg:p-10 shadow-sm space-y-6">
             <div>
               <h2 className="text-xl font-medium tracking-tight text-text-main">Inject Corporate Capital</h2>
-              <p className="text-[ 17px] text-text-muted mt-1 leading-relaxed">Deposit cash or bank funds directly into the business ledger, recording corresponding credit to Owner's Capital.</p>
+
             </div>
 
             <form onSubmit={handleRecordContribution} className="space-y-6">
-              
+
               {/* Contribution Amount */}
               <div className="space-y-2">
                 <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Contribution Value</label>
@@ -599,10 +597,10 @@ export default function Equity() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                
+
                 {/* Funding account (Asset: Bank/Cash) */}
                 <div className="space-y-2">
-                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Funding Asset Account (Debit)</label>
+                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Funding Asset Account</label>
                    <select
                      required
                      value={contribAssetId}
@@ -619,7 +617,7 @@ export default function Equity() {
 
                 {/* Capital account (Equity: Capital Account) */}
                 <div className="space-y-2">
-                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Capital Equity Account (Credit)</label>
+                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Capital Equity Account</label>
                    <select
                      required
                      value={contribEquityId}
@@ -683,13 +681,11 @@ export default function Equity() {
                 <h3 className="text-sm font-medium text-text-main tracking-widest flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-brand-emerald" /> Double-Entry Blueprint
                 </h3>
-                <p className="text-[ 17px] text-text-muted mt-1 leading-relaxed">Real-time ledger audit preview reflecting debit and credit transactions before posting.</p>
+
               </div>
 
               {contribAmount <= 0 ? (
-                <div className="p-8 text-center text-text-muted text-[ 17px] font-medium        bg-bg-alt/50 border border-dashed border-border-subtle rounded-xl">
-                  * Input an investment amount to see live debit/credit distribution ledger preview.
-                </div>
+                null
               ) : (
                 <div className="space-y-4">
                   <div className="space-y-3   text-[ 17px]">
@@ -700,7 +696,7 @@ export default function Equity() {
                             "text-[8.5px] px-2 py-0.5 rounded-full font-medium",
                             line.type === 'DR' ? 'bg-brand-emerald/10 text-brand-emerald' : 'bg-brand-primary/10 text-brand-primary'
                           )}>
-                            {line.type === 'DR' ? 'DEBIT (DR)' : 'CREDIT (CR)'}
+                            {line.type === 'DR' ? 'DEBIT' : 'CREDIT'}
                           </span>
                           <span className="text-text-muted">Account: [{line.code}]</span>
                         </div>
@@ -719,7 +715,7 @@ export default function Equity() {
                     <span>Total Debits: {formatCurrency(contribAmount, tenant?.currency)}</span>
                     <span>Total Credits: {formatCurrency(contribAmount, tenant?.currency)}</span>
                   </div>
-                  
+
                   <div className="flex gap-2.5 items-center p-3.5 bg-brand-emerald/10 text-brand-emerald border border-brand-emerald/15 rounded-xl     tracking-widest   text-[ 12px] font-medium">
                      <ShieldAlert className="w-4 h-4" /> LEDGER INTEGRITY VALID: DR == CR MATCH
                   </div>
@@ -734,16 +730,16 @@ export default function Equity() {
       {/* RECORD WITHDRAWAL FORM */}
       {activeTab === 'withdrawal' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          
+
           {/* Main Withdrawal Form */}
           <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-[32px] p-8 lg:p-10 shadow-sm space-y-6">
             <div>
               <h2 className="text-xl font-medium tracking-tight text-text-main">Record Corporate Withdrawal</h2>
-              <p className="text-[ 17px] text-text-muted mt-1 leading-relaxed">Pay out cash or bank assets to business owners for personal use (drawings), offsetting against total company equity.</p>
+
             </div>
 
             <form onSubmit={handleRecordWithdrawal} className="space-y-6">
-              
+
               {/* Withdrawal Amount */}
               <div className="space-y-2">
                 <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Withdrawal Amount</label>
@@ -764,10 +760,10 @@ export default function Equity() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                
+
                 {/* Outflow Asset account (Asset: Cash/Bank) */}
                 <div className="space-y-2">
-                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Withdraw From Account (Credit)</label>
+                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Withdraw From Account</label>
                    <select
                      required
                      value={drawAssetId}
@@ -784,7 +780,7 @@ export default function Equity() {
 
                 {/* Drawings account (Equity: Drawings Account 3100) */}
                 <div className="space-y-2">
-                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Drawings Equity Account (Debit)</label>
+                   <label className="text-[ 12px] font-medium text-text-muted     tracking-widest pl-1">Drawings Equity Account</label>
                    <select
                      required
                      value={drawEquityId}
@@ -848,13 +844,11 @@ export default function Equity() {
                 <h3 className="text-sm font-medium text-text-main tracking-widest flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-brand-rose" /> Double-Entry Blueprint
                 </h3>
-                <p className="text-[ 17px] text-text-muted mt-1 leading-relaxed">Real-time ledger audit preview reflecting debit and credit transactions before posting.</p>
+
               </div>
 
               {drawAmount <= 0 ? (
-                <div className="p-8 text-center text-text-muted text-[ 17px] font-medium        bg-bg-alt/50 border border-dashed border-border-subtle rounded-xl">
-                  * Input a withdrawal amount to see live debit/credit distribution ledger preview.
-                </div>
+                null
               ) : (
                 <div className="space-y-4">
                   <div className="space-y-3   text-[ 17px]">
@@ -865,7 +859,7 @@ export default function Equity() {
                             "text-[8.5px] px-2 py-0.5 rounded-full font-medium",
                             line.type === 'DR' ? 'bg-brand-rose/10 text-brand-rose' : 'bg-brand-primary/10 text-brand-primary'
                           )}>
-                            {line.type === 'DR' ? 'DEBIT (DR)' : 'CREDIT (CR)'}
+                            {line.type === 'DR' ? 'DEBIT' : 'CREDIT'}
                           </span>
                           <span className="text-text-muted">Account: [{line.code}]</span>
                         </div>
@@ -884,7 +878,7 @@ export default function Equity() {
                     <span>Total Debits: {formatCurrency(drawAmount, tenant?.currency)}</span>
                     <span>Total Credits: {formatCurrency(drawAmount, tenant?.currency)}</span>
                   </div>
-                  
+
                   <div className="flex gap-2.5 items-center p-3.5 bg-brand-rose/10 text-brand-rose border border-brand-rose/15 rounded-xl     tracking-widest   text-[ 12px] font-medium">
                      <ShieldAlert className="w-4 h-4" /> LEDGER INTEGRITY VALID: DR == CR MATCH
                   </div>

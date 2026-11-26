@@ -152,9 +152,7 @@ export default function Approvals() {
             <h1 className="text-base font-medium text-text-main font-display">
               Enterprise Governance & Approval Workflows
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Multi-tier approval controls for high-value purchases, operational expenses, discounts, stock adjustments, and journal vouchers.
-            </p>
+
           </div>
         </div>
 

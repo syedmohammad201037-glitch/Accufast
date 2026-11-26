@@ -94,9 +94,7 @@ export default function GraphicsOptimizerModal({
             <h2 className="text-xl font-bold text-text-main font-display">
               system graphics & performance
             </h2>
-            <p className="text-xs text-text-muted">
-              adjust interface rendering quality for slow or low-spec computers to eliminate lag and boost frame rates.
-            </p>
+
           </div>
           <button
             onClick={onClose}
@@ -112,9 +110,7 @@ export default function GraphicsOptimizerModal({
             <h4 className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5" /> experiencing lag or slow response?
             </h4>
-            <p className="text-[11px] text-text-muted">
-              instantly apply potato mode settings to maximize fps on low-spec hardware.
-            </p>
+
           </div>
           <button
             onClick={optimizeForLaggyComputer}
@@ -171,7 +167,7 @@ export default function GraphicsOptimizerModal({
           <label className="text-[11px] font-semibold text-text-muted block">
             custom rendering switches
           </label>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <label className="flex items-center justify-between p-2.5 rounded-lg border border-border-subtle bg-bg-card hover:bg-bg-alt cursor-pointer">
               <span className="text-text-main font-medium">disable all transitions</span>
@@ -224,7 +220,7 @@ export default function GraphicsOptimizerModal({
             <RotateCcw className="w-3.5 h-3.5" />
             <span>reset to defaults</span>
           </button>
-          
+
           <button
             onClick={onClose}
             className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-lg hover:opacity-90 shadow-sm cursor-pointer"

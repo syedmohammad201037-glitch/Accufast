@@ -141,7 +141,7 @@ export default function SalesReturns() {
       // Atomic transaction: Save Return document, update product stock, and record stock movement
       await runTransaction(db, async (transaction) => {
         const returnDocRef = doc(collection(db, `tenants/${tenant.id}/salesReturns`));
-        
+
         // 1. Reads
         const productSnapshots: Record<string, { ref: any; data: Product }> = {};
         if (restockInventory) {
@@ -245,9 +245,7 @@ export default function SalesReturns() {
           <h1 className="text-2xl sm:text-3xl font-normal text-text-main tracking-tight">
             Sales Returns &amp; Credit Notes
           </h1>
-          <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Process customer returns, issue refunds, adjust inventory stock, and log audit notes
-          </p>
+
         </div>
 
         <div className="flex items-center gap-3">
@@ -398,7 +396,7 @@ export default function SalesReturns() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
           <div className="relative w-full max-w-2xl bg-bg-card rounded-3xl border border-border-subtle shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            
+
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-bg-alt/40">
               <div className="flex items-center gap-3">
@@ -422,7 +420,7 @@ export default function SalesReturns() {
 
             {/* Modal Body */}
             <form onSubmit={handleSubmitReturn} className="p-6 space-y-5 overflow-y-auto flex-1">
-              
+
               {/* Customer & Invoice Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -440,7 +438,7 @@ export default function SalesReturns() {
 
                 <div>
                   <label className="text-xs font-bold text-text-main mb-1.5 block uppercase tracking-wider">
-                    Original Invoice # (Optional)
+                    Original Invoice #
                   </label>
                   <input
                     type="text"
@@ -551,8 +549,7 @@ export default function SalesReturns() {
                     ))
                   ) : (
                     <div className="p-6 text-center text-xs text-text-muted">
-                      No items added yet. Click "Scan Item Barcode" or select from catalog above.
-                    </div>
+                      No items added yet.</div>
                   )}
                 </div>
               </div>

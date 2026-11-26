@@ -10,7 +10,7 @@ import ScrollArrows from '../../../components/ScrollArrows';
 export default function TrialBalance() {
   const { tenant } = useAuthStore();
   const { accounts: rawAccounts } = useAccountingStore();
-  
+
   const accounts = useMemo(() => {
     return [...rawAccounts]
       .filter(a => !a.isDeleted)
@@ -43,9 +43,7 @@ export default function TrialBalance() {
           <h2 className="text-2xl font-bold text-text-main tracking-tight font-display">
             Trial balance <span className="text-brand-primary">statement</span>
           </h2>
-          <p className="text-xs text-text-muted font-medium mt-0.5">
-            General ledger reconciliation statement listing debit and credit account balances.
-          </p>
+
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button 

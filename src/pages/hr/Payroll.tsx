@@ -355,9 +355,7 @@ export default function Payroll() {
             <h1 className="text-base font-medium text-text-main font-display">
               Payroll, HR & Attendance Management
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Complete employee registry, daily attendance tracking, automated salary processing, and double-entry ledger integration.
-            </p>
+
           </div>
         </div>
 
@@ -662,21 +660,6 @@ export default function Payroll() {
       {/* Tab 3: Payroll Processing Runs */}
       {activeTab === 'payroll' && (
         <div className="space-y-4">
-          <div className="bg-bg-card border border-border-subtle p-4 rounded-xl shadow-xs flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-brand-primary" />
-              <span className="text-xs font-semibold">Target Payroll Month:</span>
-              <input
-                type="month"
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="bg-bg-alt border border-border-subtle px-3 py-1.5 rounded-lg text-xs font-medium text-text-main focus:outline-none focus:border-brand-primary"
-              />
-            </div>
-            <span className="text-xs text-text-muted">
-              Auto-computes gross, deductions and balances double-entry ledger entries.
-            </span>
-          </div>
 
           <div className="bg-bg-card border border-border-subtle rounded-xl shadow-xs overflow-hidden">
             <table className="w-full text-left text-xs text-text-main">

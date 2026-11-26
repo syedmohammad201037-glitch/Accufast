@@ -75,6 +75,15 @@ const ContractorsManagement = lazy(() => import('./pages/services/ContractorsMan
 const Settings = lazy(() => import('./pages/Settings'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Auth = lazy(() => import('./pages/Auth'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const AuthAction = lazy(() => import('./pages/auth/AuthAction'));
+const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail'));
+const SuccessPage = lazy(() => import('./pages/auth/Success'));
+const AccountSecurity = lazy(() => import('./pages/settings/AccountSecurity'));
+const NotFound = lazy(() => import('./pages/auth/StatusPages').then(m => ({ default: m.NotFound })));
+const ServerError = lazy(() => import('./pages/auth/StatusPages').then(m => ({ default: m.ServerError })));
+const Maintenance = lazy(() => import('./pages/auth/StatusPages').then(m => ({ default: m.Maintenance })));
+const ComingSoon = lazy(() => import('./pages/auth/StatusPages').then(m => ({ default: m.ComingSoon })));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const GlobalAdmin = lazy(() => import('./pages/GlobalAdmin'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
@@ -319,6 +328,16 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Suspense fallback={<FullscreenLoader />}>{user ? <Navigate to="/app" /> : <LandingPage />}</Suspense>} />
         <Route path="/auth" element={<Suspense fallback={<FullscreenLoader />}>{user ? <Navigate to="/app" /> : <Auth />}</Suspense>} />
+        <Route path="/login" element={<Navigate to="/auth" replace />} />
+        <Route path="/forgot-password" element={<Suspense fallback={<FullscreenLoader />}><ForgotPassword /></Suspense>} />
+        <Route path="/account-recovery" element={<Suspense fallback={<FullscreenLoader />}><ForgotPassword recovery /></Suspense>} />
+        <Route path="/auth/action" element={<Suspense fallback={<FullscreenLoader />}><AuthAction /></Suspense>} />
+        <Route path="/auth/action-done" element={<Suspense fallback={<FullscreenLoader />}><SuccessPage /></Suspense>} />
+        <Route path="/verify-email" element={<Suspense fallback={<FullscreenLoader />}><VerifyEmail /></Suspense>} />
+        <Route path="/success" element={<Suspense fallback={<FullscreenLoader />}><SuccessPage /></Suspense>} />
+        <Route path="/500" element={<Suspense fallback={<FullscreenLoader />}><ServerError /></Suspense>} />
+        <Route path="/maintenance" element={<Suspense fallback={<FullscreenLoader />}><Maintenance /></Suspense>} />
+        <Route path="/coming-soon" element={<Suspense fallback={<FullscreenLoader />}><ComingSoon /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={<FullscreenLoader />}><PrivacyPolicy /></Suspense>} />
         <Route path="/terms" element={<Suspense fallback={<FullscreenLoader />}><TermsOfService /></Suspense>} />
         <Route path="/features" element={<Suspense fallback={<FullscreenLoader />}><Features /></Suspense>} />
@@ -416,6 +435,7 @@ export default function App() {
             <Route path="settings" element={<AuthGuard pageId="settings" moduleId="settings"><Settings /></AuthGuard>} />
             <Route path="setup" element={<AuthGuard><SetupWizard onComplete={() => window.location.href = '/app'} onSkip={() => window.location.href = '/app'} /></AuthGuard>} />
             <Route path="profile" element={<AuthGuard><Profile /></AuthGuard>} />
+            <Route path="account-security" element={<AuthGuard><AccountSecurity /></AuthGuard>} />
             
             {/* Global Admin - Strictly requires verified Custom Claim or server verification */}
             <Route path="global-admin" element={<AuthGuard requireGlobalAdmin={true}><GlobalAdmin /></AuthGuard>} />
@@ -429,11 +449,11 @@ export default function App() {
             <Route path="ai-assistant" element={<AuthGuard pageId="ai-assistant"><AIAssistant /></AuthGuard>} />
 
             {/* Fallback for unknown /app routes */}
-            <Route path="*" element={<Navigate to="/app" replace />} />
+            <Route path="*" element={<Suspense fallback={<FullscreenLoader />}><NotFound embedded /></Suspense>} />
           </Route>
 
           {/* Global catch-all fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Suspense fallback={<FullscreenLoader />}><NotFound /></Suspense>} />
       </Routes>
     </BrowserRouter>
   );

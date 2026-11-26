@@ -165,22 +165,6 @@ export default function ProjectsManagement() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <Briefcase className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Projects & Job Costing</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20 uppercase tracking-wider">
-                Services & Construction
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Job Sites, Milestones, Contractor Labor, Direct Expenses & Project Profitability P&L
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -190,7 +174,7 @@ export default function ProjectsManagement() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Bulk Import Services / Data
           </button>
-          
+
           <button
             onClick={() => setIsNewProjectModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all"
@@ -264,9 +248,7 @@ export default function ProjectsManagement() {
               <Briefcase className="w-6 h-6" />
             </div>
             <h4 className="text-sm font-bold text-text-main">No Client Projects Found</h4>
-            <p className="text-xs text-text-muted mt-1 max-w-sm">
-              Create your first project contract or import client jobs via CSV to track billable milestones, job costing expenses, and profit margins.
-            </p>
+
             <button
               onClick={() => setIsNewProjectModalOpen(true)}
               className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
@@ -390,7 +372,7 @@ export default function ProjectsManagement() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-text-main font-display">Create Project / Job Site</h3>
-                  <p className="text-xs text-text-muted">Track billables, site labor, material & subcontractor expenses</p>
+
                 </div>
               </div>
               <button

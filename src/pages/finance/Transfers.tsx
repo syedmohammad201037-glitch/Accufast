@@ -27,9 +27,9 @@ export default function Transfers() {
   const { tenant, user } = useAuthStore();
   const { accounts, entries, subscribeAccounts, subscribeEntries } = useAccountingStore();
   const { addToast } = useUIStore();
-  
+
   const hasAccess = user?.role === 'admin' || user?.role === 'owner' || user?.role === 'accountant';
-  
+
   const [amount, setAmount] = useState<number | ''>('');
   const [fromAccountId, setFromAccountId] = useState('');
   const [toAccountId, setToAccountId] = useState('');
@@ -147,7 +147,7 @@ export default function Transfers() {
         toAccountId,
         memo: memo || `Transfer from ${selectedFrom?.name} to ${selectedTo?.name}`
       }, { id: user?.uid || 'system', email: user?.email || 'admin@accufast.com' });
-      
+
       setAmount('');
       setMemo('');
       setSuccess(true);
@@ -177,9 +177,7 @@ export default function Transfers() {
             <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
               Fund Transfers
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Transfer funds between cash drawers, till registers, and bank accounts.
-            </p>
+
           </div>
         </div>
 
@@ -266,10 +264,7 @@ export default function Transfers() {
       </div>
 
       {success && (
-        <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-2xl flex items-center gap-3 text-emerald-600 animate-in slide-in-from-top-2">
-          <CheckCircle2 className="w-5 h-5 shrink-0" />
-          <span className="text-xs font-bold">Funds transferred successfully and double-entry transaction posted.</span>
-        </div>
+        null
       )}
 
       {/* Main Form & Live Balance Preview */}
@@ -293,7 +288,7 @@ export default function Transfers() {
                           onClick={() => setAmount(Math.round(selectedFrom.balance * pct * 100) / 100)}
                           className="px-2 py-0.5 rounded bg-bg-alt hover:bg-brand-primary/10 hover:text-brand-primary border border-border-subtle font-mono text-[10px] font-semibold text-text-muted cursor-pointer transition-colors"
                         >
-                          {pct === 1 ? '100% (All)' : `${pct * 100}%`}
+                          {pct === 1 ? '100%' : `${pct * 100}%`}
                         </button>
                       ))}
                     </div>
@@ -322,7 +317,7 @@ export default function Transfers() {
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider pl-1 flex items-center gap-1.5">
                     <ArrowUpRight className="w-3.5 h-3.5 text-rose-500" />
-                    Source (Transfer From)
+                    Source
                   </label>
                   <select 
                     required
@@ -343,7 +338,7 @@ export default function Transfers() {
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider pl-1 flex items-center gap-1.5">
                     <ArrowDownRight className="w-3.5 h-3.5 text-emerald-500" />
-                    Destination (Transfer To)
+                    Destination
                   </label>
                   <select 
                     required
@@ -447,9 +442,7 @@ export default function Transfers() {
 
             <div className="p-3.5 bg-brand-primary/5 rounded-2xl border border-brand-primary/10 text-[11px] text-text-muted space-y-1">
               <p className="font-semibold text-text-main">Automatic General Ledger Audit</p>
-              <p>
-                Every transfer automatically records balanced debit and credit entries in your journal and updates financial statements in real time.
-              </p>
+
             </div>
           </div>
         </div>

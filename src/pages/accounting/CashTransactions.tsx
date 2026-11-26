@@ -46,10 +46,10 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
 
     setIsProcessing(true);
     const amt = parseFloat(amount);
-    
+
     // Receipt: Cash/Bank (Debit) & Revenue/Equity/Liability (Credit)
     // Payment: Expense/Asset/Liability (Debit) & Cash/Bank (Credit)
-    
+
     const lines = type === 'receipt' 
       ? [
           { accountId: cashAccountId, debit: amt, credit: 0 },
@@ -67,7 +67,7 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
         description: `${type.toUpperCase()}: ${description}`,
         lines
       });
-      
+
       setAmount('');
       setDescription('');
       setReference(`TX-${Date.now().toString().slice(-6)}`);
@@ -93,7 +93,7 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
           <h1 className="text-2xl font-bold text-text-main tracking-tight uppercase font-display">
             Cash Transactions
           </h1>
-          <p className="text-xs text-text-muted font-medium">Record direct cash receipts and cash disbursements with automated ledger entries.</p>
+
         </div>
 
         <div className="flex bg-bg-alt p-1.5 rounded-xl gap-1 border border-border-subtle shrink-0">
@@ -136,9 +136,9 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
                 ))}
               </select>
             </div>
- 
+
             <div className="space-y-4">
-              <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Target Account (Contra)</label>
+              <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Target Account</label>
               <select 
                 className="w-full bg-bg-alt border-none rounded-2xl px-5 py-4 font-bold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-sm appearance-none cursor-pointer"
                 value={otherAccountId}
@@ -152,7 +152,7 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
               </select>
             </div>
           </div>
- 
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
              <div className="space-y-4">
                <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Reference Signal</label>
@@ -163,9 +163,9 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
                  required
                />
              </div>
- 
+
              <div className="space-y-4">
-               <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Amount (Base Currency)</label>
+               <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Amount</label>
                <div className="relative">
                  <span className="absolute left-5 top-1/2 -translate-y-1/2 font-bold text-text-muted opacity-40">PKR</span>
                  <input 
@@ -180,7 +180,7 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
                </div>
              </div>
           </div>
- 
+
           <div className="space-y-4">
             <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Narrative / Description</label>
             <textarea 
@@ -191,7 +191,7 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
               required
             />
           </div>
- 
+
           <button 
             type="submit"
             disabled={isProcessing}
@@ -202,7 +202,7 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
           </button>
         </form>
       </div>
- 
+
       <div className="mt-8 grid grid-cols-3 gap-6">
         {[
           { label: 'Bank Interest', icon: Plus },

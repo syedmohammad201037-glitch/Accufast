@@ -51,7 +51,7 @@ export default function LanguageSettings() {
   const { addToast } = useUIStore();
 
   const [activeSubTab, setActiveSubTab] = useState<'languages' | 'translator' | 'glossary' | 'formats'>('languages');
-  
+
   // Translator state
   const [sourceLang, setSourceLang] = useState<SupportedLanguage>('en');
   const [targetLang, setTargetLang] = useState<SupportedLanguage>(currentLanguage === 'en' ? 'ar' : currentLanguage);
@@ -129,19 +129,7 @@ export default function LanguageSettings() {
           <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center border border-brand-primary/20">
             <Globe className="w-6 h-6" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-text-main">
-                {t('i18n.system_translator', 'System Translator & Regional Localizer')}
-              </h2>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                100% Deterministic • Offline Ready
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-0.5">
-              Configure system UI languages, international country standards, dictionary overrides, and rule-based translations.
-            </p>
-          </div>
+
         </div>
 
         {/* Quick Language Indicator */}
@@ -263,7 +251,7 @@ export default function LanguageSettings() {
           <div className="bg-bg-card p-6 border border-border-subtle rounded-2xl space-y-4">
             <h3 className="text-sm font-bold text-text-main flex items-center gap-2">
               <Settings2 className="w-4 h-4 text-brand-primary" />
-              Country Standards & Currency Presets (50+ Countries)
+              Country Standards & Currency Presets
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-72 overflow-y-auto pr-1">
               {COUNTRIES_CATALOG.map(c => {
@@ -553,7 +541,7 @@ export default function LanguageSettings() {
                     : "border-border-subtle bg-bg-card hover:bg-bg-alt text-text-muted"
                 )}
               >
-                Left-to-Right (LTR)
+                Left-to-Right
               </button>
               <button
                 onClick={() => setDirection('rtl')}
@@ -564,7 +552,7 @@ export default function LanguageSettings() {
                     : "border-border-subtle bg-bg-card hover:bg-bg-alt text-text-muted"
                 )}
               >
-                Right-to-Left (RTL)
+                Right-to-Left
               </button>
             </div>
           </div>

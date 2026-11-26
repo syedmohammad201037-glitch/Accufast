@@ -241,22 +241,6 @@ export default function RestaurantHub() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-amber-500/10 rounded-2xl text-amber-600">
-            <UtensilsCrossed className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Restaurant & Kitchen Operations</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 uppercase tracking-wider">
-                Hospitality Engine
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Table Floor Layout, Live Kitchen Display System (KDS), Recipe Ingredient Deductions & POS
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === 'tables' && (
@@ -286,7 +270,7 @@ export default function RestaurantHub() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Import Menu / Recipes
           </button>
-          
+
           <button
             onClick={() => navigate('/app/pos')}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
@@ -352,7 +336,7 @@ export default function RestaurantHub() {
             }`}
           >
             <ChefHat className="w-4 h-4" />
-            Kitchen Display System (KDS)
+            Kitchen Display System
           </button>
         </div>
 
@@ -382,9 +366,7 @@ export default function RestaurantHub() {
                 <UtensilsCrossed className="w-6 h-6" />
               </div>
               <h4 className="text-sm font-bold text-text-main">No Dining Tables Configured</h4>
-              <p className="text-xs text-text-muted mt-1 max-w-sm">
-                Configure your dining room floor plan or import tables via CSV to begin managing table reservations and dine-in POS orders.
-              </p>
+
               <button
                 onClick={() => setIsNewTableModalOpen(true)}
                 className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
@@ -488,9 +470,7 @@ export default function RestaurantHub() {
                 <ChefHat className="w-6 h-6" />
               </div>
               <h4 className="text-sm font-bold text-text-main">Kitchen Order Queue Empty</h4>
-              <p className="text-xs text-text-muted mt-1 max-w-sm">
-                Active dining orders sent from the POS or dine-in tables will automatically appear here in real time.
-              </p>
+
               <button
                 onClick={() => setIsNewTicketModalOpen(true)}
                 className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
@@ -674,7 +654,7 @@ export default function RestaurantHub() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-text-main">Items (One per line: [qty]x [name])</label>
+                <label className="text-xs font-semibold text-text-main">Items</label>
                 <textarea
                   rows={4}
                   value={ticketItemsText}

@@ -100,9 +100,7 @@ export default function CashFlowStatement() {
             <h1 className="text-2xl font-bold text-text-main tracking-tight font-display mb-1">
               Cash flow statement
             </h1>
-            <p className="text-xs text-text-muted font-medium">
-              Track operating, investing, and financing cash movements over selected accounting period.
-            </p>
+
           </div>
 
           <div className="flex flex-wrap gap-4">
@@ -180,7 +178,7 @@ export default function CashFlowStatement() {
             <RefreshCw className="w-4 h-4 text-text-muted/30" />
           </div>
         </div>
-   
+
         {/* Investing */}
         <div className="bg-bg-card p-6 rounded-2xl border border-border-subtle shadow-xs relative">
           <h3 className="text-xs font-semibold text-text-muted mb-2">Investing activities</h3>
@@ -197,7 +195,7 @@ export default function CashFlowStatement() {
             <TrendingUp className="w-4 h-4 text-text-muted/30" />
           </div>
         </div>
-   
+
         {/* Financing */}
         <div className="bg-bg-card p-6 rounded-2xl border border-border-subtle shadow-xs relative">
           <h3 className="text-xs font-semibold text-text-muted mb-2">Financing activities</h3>
@@ -215,7 +213,7 @@ export default function CashFlowStatement() {
           </div>
         </div>
       </div>
-   
+
       {/* Total Balance Card */}
       <div className="bg-bg-card p-6 sm:p-8 rounded-2xl border border-border-subtle shadow-xs">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -227,9 +225,7 @@ export default function CashFlowStatement() {
              <h2 className="text-xl font-bold text-text-main font-display">
                Net cash position change
              </h2>
-             <p className="text-text-muted text-xs max-w-md">
-               Aggregated net cash movement across all cash and bank repositories for the selected period.
-             </p>
+
           </div>
           <div className="text-left md:text-right">
              <span className="text-xs font-semibold text-text-muted">Net cash flow</span>

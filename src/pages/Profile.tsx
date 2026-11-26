@@ -27,7 +27,7 @@ export default function Profile() {
   const { user, tenant, firebaseUser, setUser } = useAuthStore();
   const { addToast } = useUIStore();
   const { refreshInviteCode } = useRealtimeStore();
-  
+
   const [name, setName] = useState(user?.name || '');
   const [copiedCode, setCopiedCode] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -72,7 +72,7 @@ export default function Profile() {
       addToast('Name cannot be empty', 'info');
       return;
     }
-    
+
     setIsUpdating(true);
     try {
       if (localStorage.getItem('is_guest') === 'true') {
@@ -106,9 +106,7 @@ export default function Profile() {
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-text-main">
           Account Settings
         </h1>
-        <p className="zb-meta mt-1 text-text-muted">
-          Manage your personal details, credentials, and organizational settings.
-        </p>
+
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -167,8 +165,7 @@ export default function Profile() {
               Security Checkpoint
             </h3>
             <p className="text-text-muted leading-relaxed">
-              Your session is securely authenticated and isolated. Always copy your Organization invite code safely when inviting team accountants or ledger operators.
-            </p>
+              Your session is securely authenticated and isolated.</p>
           </div>
         </div>
 
@@ -203,7 +200,7 @@ export default function Profile() {
                   className="zb-input w-full max-w-lg bg-bg-alt/30 text-text-muted/60 border-border-subtle/50 cursor-not-allowed"
                   disabled
                 />
-                <p className="text-[10px] text-text-muted/70">Contact system administrator if you wish to change your business email.</p>
+
               </div>
 
               <div className="pt-4">

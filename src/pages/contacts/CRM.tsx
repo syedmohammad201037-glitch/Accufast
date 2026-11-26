@@ -240,9 +240,7 @@ export default function CRM() {
             <h1 className="text-base font-medium text-text-main font-display">
               CRM, Customer Groups & Segmentation
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Customer relationship timeline, tier management, wholesale discounts, and automated credit monitoring.
-            </p>
+
           </div>
         </div>
 
@@ -380,7 +378,7 @@ export default function CRM() {
             <div className="p-12 text-center text-text-muted">
               <Clock className="w-8 h-8 mx-auto text-text-muted/40 mb-2" />
               <p className="font-medium text-xs">No CRM activities logged yet</p>
-              <p className="text-[11px] text-text-muted mt-0.5">Click "Log CRM Activity" to track calls, quotes, meetings, and client follow-ups.</p>
+
             </div>
           ) : (
             activities.map(act => (
@@ -578,7 +576,7 @@ export default function CRM() {
                   onChange={(e) => setSelectedCustomerId(e.target.value)}
                   className="w-full bg-bg-alt border border-border-subtle p-2 rounded-lg text-text-main focus:outline-none focus:border-brand-primary cursor-pointer"
                 >
-                  <option value="">General CRM Note (No Specific Client)</option>
+                  <option value="">General CRM Note</option>
                   {customers.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -722,7 +720,7 @@ export default function CRM() {
                   />
                 </div>
                 <div>
-                  <label className="block text-text-muted font-medium mb-1">Net Terms (Days)</label>
+                  <label className="block text-text-muted font-medium mb-1">Net Terms, days</label>
                   <input
                     type="number"
                     min={0}

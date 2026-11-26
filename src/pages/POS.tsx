@@ -849,7 +849,7 @@ export default function POS() {
                   value={selectedCustomerId}
                   onChange={e => setSelectedCustomerId(e.target.value)}
                 >
-                  <option value="">{t('pos.walk_in_customer', 'Walk-in Customer (Anonymous)')}</option>
+                  <option value="">{t('pos.walk_in_customer', 'Walk-in Customer')}</option>
                   {contacts.filter(c => c.type === 'customer').map(c => (
                     <option key={c.id} value={c.id}>
                       {c.name} {c.phone ? `(${c.phone})` : ''}
@@ -996,7 +996,7 @@ export default function POS() {
                       className="w-3.5 h-3.5 accent-brand-primary rounded cursor-pointer shrink-0"
                     />
                     <label htmlFor="posExcludeFromAccounting" className="cursor-pointer text-xs font-medium text-text-muted hover:text-text-main">
-                      {t('pos.non_accounting', 'Non-Accounting Sale (Skip Ledger)')}
+                      {t('pos.non_accounting', 'Non-Accounting Sale')}
                     </label>
                   </div>
                 </div>

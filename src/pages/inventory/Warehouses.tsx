@@ -279,7 +279,7 @@ export default function Warehouses() {
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-300">
-      
+
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 bg-bg-card p-6 rounded-3xl border border-border-subtle shadow-sm">
         <div className="flex items-center gap-4">
@@ -296,7 +296,7 @@ export default function Warehouses() {
             <h1 className="text-2xl font-bold text-text-main tracking-tight uppercase font-display">
               Warehouse Locations
             </h1>
-            <p className="text-xs text-text-muted font-medium">Manage physical inventory hubs, distribution centers, and stock location nodes.</p>
+
           </div>
         </div>
 
@@ -320,7 +320,7 @@ export default function Warehouses() {
 
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
+
         <div className="bg-bg-card border border-border-subtle p-5 rounded-2xl shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase text-text-muted tracking-wider">Active Warehouses</span>
@@ -487,7 +487,7 @@ export default function Warehouses() {
         <div className="flex flex-col items-center justify-center py-20 text-text-muted bg-bg-card border border-border-subtle rounded-2xl">
           <Building2 className="w-16 h-16 stroke-[1] mb-3 opacity-40 animate-pulse" />
           <p className="text-xs font-bold uppercase tracking-wider">No Warehouses Found</p>
-          <p className="text-xs text-text-muted mt-1">Try adjusting your search criteria or add a new warehouse location.</p>
+
         </div>
       )}
 
@@ -495,7 +495,7 @@ export default function Warehouses() {
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-bg-card border border-border-subtle rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 animate-in fade-in zoom-in duration-150">
-            
+
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-brand-primary" />
@@ -512,7 +512,7 @@ export default function Warehouses() {
             </div>
 
             <form onSubmit={handleSaveWarehouse} className="space-y-4">
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-text-muted mb-1">
@@ -664,7 +664,7 @@ export default function Warehouses() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-text-muted mb-1">
-                    From Warehouse (Source) *
+                    From Warehouse *
                   </label>
                   <select
                     value={transferFromWhId}
@@ -681,7 +681,7 @@ export default function Warehouses() {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-text-muted mb-1">
-                    To Warehouse (Destination) *
+                    To Warehouse *
                   </label>
                   <select
                     value={transferToWhId}

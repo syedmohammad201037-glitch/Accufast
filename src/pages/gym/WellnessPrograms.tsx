@@ -26,8 +26,8 @@ export default function WellnessPrograms() {
           />) },
         { id: 'packages', label: 'Service packages', node: (
           <IndustryCrud compact collectionName="service_packages" idPrefix="PKG" icon={Dumbbell} title="Service Packages" subtitle="What you sell: e.g. 10 facials, 12 personal-training sessions" newLabel="New package"
-            fields={[{ key: 'name', label: 'Package name', required: true }, { key: 'serviceName', label: 'Service' }, { key: 'sessions', label: 'Sessions included', type: 'number', required: true }, { key: 'price', label: 'Price', type: 'money', required: true }, { key: 'validityDays', label: 'Valid for (days)', type: 'number', default: 90 }, { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }]}
-            columns={[{ key: 'name', label: 'Package' }, { key: 'serviceName', label: 'Service' }, { key: 'sessions', label: 'Sessions', type: 'number' }, { key: 'price', label: 'Price', type: 'money' }, { key: 'validityDays', label: 'Valid (days)', type: 'number' }, { key: 'status', label: 'Status', type: 'badge' }]}
+            fields={[{ key: 'name', label: 'Package name', required: true }, { key: 'serviceName', label: 'Service' }, { key: 'sessions', label: 'Sessions included', type: 'number', required: true }, { key: 'price', label: 'Price', type: 'money', required: true }, { key: 'validityDays', label: 'Valid for, days', type: 'number', default: 90 }, { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }]}
+            columns={[{ key: 'name', label: 'Package' }, { key: 'serviceName', label: 'Service' }, { key: 'sessions', label: 'Sessions', type: 'number' }, { key: 'price', label: 'Price', type: 'money' }, { key: 'validityDays', label: 'Valid, days', type: 'number' }, { key: 'status', label: 'Status', type: 'badge' }]}
             searchKeys={['name', 'serviceName']} filterField="status"
             summary={rows => [{ label: 'Packages', value: rows.length }, { label: 'Active', value: rows.filter(r => r.status === 'Active').length, tone: 'good' }]}
           />) },

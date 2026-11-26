@@ -124,7 +124,7 @@ export default function Invoices() {
     try {
       const cashAccountId = tenant.posCashAccountId || accounts.find(a => a.code === '1000' || a.name.toLowerCase().includes('cash'))?.id;
       const bankAccountId = tenant.posBankAccountId || accounts.find(a => a.code === '1010' || a.name.toLowerCase().includes('bank') || a.name.toLowerCase().includes('card'))?.id;
-      
+
       let paymentAccountId = receivePaymentAccountId;
       if (!paymentAccountId) {
         paymentAccountId = paymentAccountMethod === 'cash' ? (cashAccountId || '') : (bankAccountId || '');
@@ -311,7 +311,7 @@ export default function Invoices() {
   const handleDelete = async (id: string, number: string) => {
     if (!tenant?.id || !user) return;
     const path = `tenants/${tenant.id}/sales/${id}`;
-    
+
     try {
       const saleRef = doc(db, path);
       const saleSnap = await getDoc(saleRef);
@@ -330,7 +330,7 @@ export default function Invoices() {
       });
 
       await rebuildAccountBalances(tenant.id);
-      
+
       addToast(`Invoice ${number} moved to archive and financial records safely reversed`, 'info', {
         label: 'Undo',
         onClick: () => handleRestore(id, number)
@@ -344,13 +344,13 @@ export default function Invoices() {
   const handleToggleAccounting = async (sale: any) => {
     if (!tenant?.id || !user) return;
     const path = `tenants/${tenant.id}/sales/${sale.id}`;
-    
+
     const actionText = sale.excludeFromAccounting 
       ? "Include in Accounting (re-posts inventory deduction and journal entries through accounting engine)?" 
       : "Exclude from Accounting (atomically voids ledger entries and restores inventory layers via accounting engine)?";
-      
+
     if (!await confirmAction(`Are you sure you want to ${actionText}`, "Confirm Accounting Adjustment")) return;
-    
+
     setIsProcessing(true);
     try {
       if (!sale.excludeFromAccounting) {
@@ -618,7 +618,7 @@ export default function Invoices() {
       const tot = Number((s as any).total || s.totalAmount || 0);
       const paid = Number(s.amountPaid !== undefined ? s.amountPaid : (s.paymentStatus === 'paid' ? tot : 0));
       const due = Number(s.amountDue !== undefined ? s.amountDue : Math.max(0, tot - paid));
-      
+
       totalInvoiced += tot;
       totalPaid += paid;
       totalOutstanding += due;
@@ -664,7 +664,7 @@ export default function Invoices() {
           <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
             Sales Invoices
           </h1>
-          <p className="text-xs text-text-muted font-normal mt-0.5">Manage customer billing, track payment statuses, and print receipts.</p>
+
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -770,7 +770,7 @@ export default function Invoices() {
           </span>
         </div>
       </div>
- 
+
       {showCharts && invoiceCharts.trend.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 mb-6 animate-in fade-in duration-300">
           <ChartCard className="lg:col-span-2" title="Invoiced vs Collected" subtitle="Monthly billing and receipts" badge="Combo">
@@ -805,13 +805,13 @@ export default function Invoices() {
                 <div className="p-5 sm:p-7 border-b border-border-subtle/30 flex items-center justify-between bg-bg-alt/30 shrink-0">
                    <div>
                       <h2 className="text-xl sm:text-2xl font-bold uppercase text-text-main font-display">Create Invoice</h2>
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-text-muted mt-0.5 opacity-60">Record a new sales transaction</p>
+
                    </div>
                    <button onClick={() => setIsAdding(false)} className="p-2 sm:p-2.5 hover:bg-bg-alt rounded-xl transition-all border border-border-subtle cursor-pointer">
                       <X className="w-5 h-5 text-text-muted" />
                    </button>
                 </div>
- 
+
                 <div className="flex-1 overflow-hidden flex flex-col lg:flex-row">
                    {/* Left Side: Selectors */}
                    <div className="w-full lg:w-1/2 p-5 sm:p-7 border-r border-border-subtle/30 overflow-y-auto space-y-6 bg-bg-card">
@@ -881,7 +881,7 @@ export default function Invoices() {
                              </div>
                           )}
                        </div>
- 
+
                         {/* Partial / Split Payment Section */}
                         <div className="p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 hover:border-amber-500/30 transition-all flex flex-col gap-3 mb-4">
                           <div className="flex items-center gap-3 select-none">
@@ -902,7 +902,7 @@ export default function Invoices() {
                               className="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0"
                             />
                             <label htmlFor="invoicePartialPayment" className="flex flex-col cursor-pointer flex-1 text-left">
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-text-main font-display">Partial Payment (Split Credit)</span>
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-text-main font-display">Partial Payment</span>
                               <span className="text-[8px] font-bold text-text-muted mt-0.5 leading-normal font-sans">Pay partial amount now, balance on Credit</span>
                             </label>
                           </div>
@@ -970,9 +970,7 @@ export default function Invoices() {
                               <span className="text-[10px] font-bold uppercase tracking-widest text-brand-primary font-display flex items-center gap-1.5">
                                 <Coins className="w-4 h-4 text-brand-primary" /> Multi-Currency Settings
                               </span>
-                              <span className="text-[8px] font-bold text-text-muted mt-0.5 leading-normal font-sans block">
-                                Issue invoices in foreign currencies with automatic exchange rate conversion.
-                              </span>
+
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
@@ -1069,7 +1067,7 @@ export default function Invoices() {
                          </div>
                       </div>
                    </div>
- 
+
                    {/* Right Side: Order Summary */}
                    <div className="flex-1 bg-bg-alt/10 p-10 flex flex-col">
                       <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-8 opacity-60">Invoice Items</h3>
@@ -1160,7 +1158,7 @@ export default function Invoices() {
                             </div>
                          )}
                       </div>
- 
+
                       <div className="mt-10 pt-8 border-t border-border-subtle space-y-3">
                          <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-text-muted opacity-60">
                             <span>Subtotal</span>
@@ -1171,7 +1169,7 @@ export default function Invoices() {
                             <span className="font-bold">{formatCurrency(totalTax, tenant?.currency || 'USD')}</span>
                          </div>
                          <div className="flex justify-between items-center text-[11px] font-bold uppercase tracking-widest text-text-muted opacity-60">
-                            <span>Discount (Flat)</span>
+                            <span>Discount</span>
                             <input
                               type="number"
                               min="0"
@@ -1185,7 +1183,7 @@ export default function Invoices() {
                             <span>TOTAL</span>
                             <span className="text-brand-primary">{formatCurrency(total, tenant?.currency || 'USD')}</span>
                          </div>
-                         
+
                           <div className="flex items-center gap-6 pt-10">
                             <button 
                               onClick={() => handleCreateInvoice({ preventDefault: () => {} } as any)}
@@ -1210,7 +1208,7 @@ export default function Invoices() {
           </div>
         )}
       </AnimatePresence>
- 
+
       {/* Receive Credit Payment Modal */}
       <AnimatePresence>
         {selectedPaymentSale && (
@@ -1231,7 +1229,7 @@ export default function Invoices() {
                 <div className="p-8 border-b border-border-subtle flex justify-between items-center bg-bg-alt">
                    <div className="text-left">
                       <h2 className="text-lg font-bold uppercase tracking-widest text-text-main font-display">Receive Credit Payment</h2>
-                      <p className="text-[10px] font-bold text-text-muted mt-1 uppercase tracking-wider">Record payment from customer to clear or reduce credit balance</p>
+
                    </div>
                    <button 
                      type="button"
@@ -1251,7 +1249,7 @@ export default function Invoices() {
                       const totalAmt = selectedPaymentSale.totalAmount;
                       const paidAmt = selectedPaymentSale.totalPaid || 0;
                       const remDue = Number((totalAmt - paidAmt).toFixed(2));
-                      
+
                       // Live calculations
                       const payAmount = parseFloat(paymentAmountInput) || 0;
                       const payRate = 1.0;
@@ -1283,7 +1281,7 @@ export default function Invoices() {
 
                             {/* Payment Method / Account Choice */}
                             <div className="space-y-2 text-left">
-                               <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted font-display">Pese Kidhar Aye? (Paid Portion Channel)</label>
+                               <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted font-display">Pese Kidhar Aye?</label>
                                <div className="grid grid-cols-2 gap-3">
                                   <button
                                     type="button"
@@ -1385,7 +1383,7 @@ export default function Invoices() {
                                         )}
                                      </div>
                                   </div>
-                                  
+
                                   <div className="flex flex-col gap-2 justify-center">
                                      <span className="text-[8px] font-bold uppercase tracking-widest text-text-muted font-display">Forex Settlement Impact</span>
                                      <div className="p-3 rounded-xl border border-border-subtle bg-bg-card font-mono text-[10px] font-bold flex items-center justify-between">
@@ -1637,7 +1635,7 @@ export default function Invoices() {
           </div>
         )}
       </AnimatePresence>
- 
+
       {/* Transaction Type Tabs */}
       <ScrollArrows wrapperClassName="mb-8 shrink-0" className="flex gap-2 pb-4 border-b border-border-subtle/40 select-none">
         {[
@@ -1726,7 +1724,7 @@ export default function Invoices() {
                     <option value="all">All Methods</option>
                     <option value="cash">Cash Account</option>
                     <option value="bank">Bank Account</option>
-                    <option value="credit">On Credit (A/R)</option>
+                    <option value="credit">On Credit</option>
                     <option value="partial">Partial Settlement</option>
                   </select>
                 </div>
@@ -1766,7 +1764,7 @@ export default function Invoices() {
           )}
         </AnimatePresence>
       </div>
- 
+
       {/* Invoices & Transactions List */}
       <div className="bg-bg-card border border-border-subtle rounded-3xl relative overflow-hidden shadow-sm">
         <ScrollArrows variant="strip">

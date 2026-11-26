@@ -188,7 +188,7 @@ export default function Chat() {
         u.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         u.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         u.role?.toLowerCase().includes(searchQuery.toLowerCase());
-      
+
       if (selectedBranchFilter !== 'all' && u.branchId !== selectedBranchFilter) {
         return false;
       }
@@ -306,9 +306,7 @@ export default function Chat() {
                 <h1 className="text-base font-bold text-text-main font-display">
                   Store & Team Chat
                 </h1>
-                <p className="text-[11px] text-text-muted">
-                  Live staff communication
-                </p>
+
               </div>
             </div>
 
@@ -821,9 +819,7 @@ export default function Chat() {
                   <h3 className="text-sm font-bold text-text-main">
                     No messages yet
                   </h3>
-                  <p className="text-xs text-text-muted max-w-sm mx-auto">
-                    Start coordination with colleagues, ask about product stock, or share invoice updates.
-                  </p>
+
                 </div>
               )}
               <div ref={messagesEndRef} />
@@ -920,7 +916,7 @@ export default function Chat() {
                   placeholder={
                     restrictionNotice && activeChannel?.isReadOnly && !isManager
                       ? "View only channel..."
-                      : "Type a message to store colleagues (Enter to send)..."
+                      : "Type a message to store colleagues..."
                   }
                   className="flex-1 px-3.5 py-2.5 bg-bg-alt/50 border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary disabled:opacity-50"
                 />
@@ -944,9 +940,7 @@ export default function Chat() {
             <h2 className="text-base font-bold text-text-main font-display">
               Select a Channel or Employee
             </h2>
-            <p className="text-xs text-text-muted max-w-sm">
-              Choose an active store channel or select an employee from the directory on the left to start real-time messaging.
-            </p>
+
           </div>
         )}
       </div>

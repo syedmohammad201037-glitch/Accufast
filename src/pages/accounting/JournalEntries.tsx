@@ -52,7 +52,7 @@ export default function JournalEntries() {
         lines,
         date: new Date()
       }, { id: user.uid, email: user.email });
-      
+
       setIsAdding(false);
       setDescription('');
       setReference('');
@@ -78,9 +78,7 @@ export default function JournalEntries() {
           <h1 className="text-2xl font-bold text-text-main tracking-tight uppercase font-display">
             Journal Entries
           </h1>
-          <p className="text-xs text-text-muted font-medium">
-            Post double-entry journal transactions, review audit logs, and manage entry approvals.
-          </p>
+
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button 
@@ -99,7 +97,7 @@ export default function JournalEntries() {
           </button>
         </div>
       </header>
- 
+
       {/* Manual Entry Modal */}
       <AnimatePresence>
         {isAdding && (
@@ -122,7 +120,7 @@ export default function JournalEntries() {
                   <h2 className="text-3xl font-bold uppercase tracking-tight text-text-main">
                     MANUAL <span className="text-brand-primary">JOURNAL ENTRY</span>
                   </h2>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted mt-2 pl-1">Validated using standard double-entry rules</p>
+
                 </div>
                 <button 
                    onClick={() => setIsAdding(false)} 
@@ -131,7 +129,7 @@ export default function JournalEntries() {
                   <X className="w-6 h-6 text-text-muted group-hover:text-white" />
                 </button>
               </div>
- 
+
               <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
                 <div className="p-12 space-y-10 flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-border-subtle">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -155,7 +153,7 @@ export default function JournalEntries() {
                        />
                     </div>
                   </div>
- 
+
                   <div className="space-y-6">
                     <div className="grid grid-cols-12 gap-6 px-4 text-[11px] font-bold uppercase tracking-widest text-text-muted opacity-40">
                        <div className="col-span-12 lg:col-span-5">Asset Node / Account</div>
@@ -163,7 +161,7 @@ export default function JournalEntries() {
                        <div className="hidden lg:block lg:col-span-3 text-right">Credit Magnitude</div>
                        <div className="hidden lg:block lg:col-span-1"></div>
                     </div>
- 
+
                     <div className="space-y-4">
                       {lines.map((line, idx) => (
                         <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-bg-alt/20 p-6 rounded-[32px] border border-border-subtle/50 group/row hover:border-brand-primary/20 transition-all shadow-sm">
@@ -227,7 +225,7 @@ export default function JournalEntries() {
                         </div>
                       ))}
                     </div>
- 
+
                     <button 
                       type="button"
                       onClick={() => setLines([...lines, { accountId: '', debit: 0, credit: 0, description: '' }])}
@@ -237,7 +235,7 @@ export default function JournalEntries() {
                     </button>
                   </div>
                 </div>
- 
+
                 <div className="p-12 border-t-2 border-text-main bg-bg-alt shadow-2xl relative">
                   <div className="absolute top-0 right-0 w-48 h-48 bg-brand-primary/5 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12 px-10">
@@ -260,7 +258,7 @@ export default function JournalEntries() {
                        </div>
                     </div>
                   </div>
- 
+
                   <div className="flex flex-col md:flex-row items-center justify-between gap-10">
                     <div className={cn(
                       "flex items-center gap-4 text-[11px] font-bold uppercase tracking-widest px-8 py-4 rounded-[24px] border shadow-sm transition-all",
@@ -269,7 +267,7 @@ export default function JournalEntries() {
                        <div className={cn("w-3 h-3 rounded-full shadow-[0_0_8px_currentColor]", isBalanced ? "bg-brand-emerald" : "bg-brand-rose")} />
                        {isBalanced ? "Equation Balanced: STABLE" : "Equation Inequality: UNSTABLE"}
                     </div>
- 
+
                     <div className="flex items-center gap-6">
                       <button 
                         type="button" 
@@ -327,21 +325,21 @@ export default function JournalEntries() {
                     Verified_Audit
                   </div>
                 )}
- 
+
                 {entry.status === 'draft' && entry.approvalStatus === 'pending' && (
                   <div className="flex items-center gap-3 px-5 py-2.5 bg-brand-accent/10 border border-brand-accent/30 rounded-2xl text-[10px] font-bold uppercase text-brand-accent tracking-widest shadow-sm animate-pulse">
                     <Clock className="w-4 h-4" />
                     Pending_Sync
                   </div>
                 )}
- 
+
                 {entry.approvalStatus === 'rejected' && (
                   <div className="flex items-center gap-3 px-5 py-2.5 bg-brand-rose/10 border border-brand-rose/30 rounded-2xl text-[10px] font-bold uppercase text-brand-rose tracking-widest shadow-sm">
                     <AlertCircle className="w-4 h-4" />
                     Access_Denied
                   </div>
                 )}
- 
+
                 <div className="flex items-center gap-3 border-l border-border-subtle pl-6">
                   {(user?.role === 'admin' || user?.role === 'owner') && entry.status === 'draft' && entry.approvalStatus === 'pending' && (
                     <>
@@ -373,7 +371,7 @@ export default function JournalEntries() {
                       </button>
                     </>
                   )}
- 
+
                   {(user?.role === 'admin' || user?.role === 'owner') && (entry.status === 'draft' || entry.approvalStatus === 'rejected') && (
                     <button 
                       onClick={async () => {
@@ -391,7 +389,7 @@ export default function JournalEntries() {
                       <Trash2 className="w-5 h-5" />
                     </button>
                   )}
- 
+
                   {(user?.role === 'admin' || user?.role === 'owner') && !entry.isVoided && entry.status === 'posted' && (
                     <button 
                      onClick={async () => {

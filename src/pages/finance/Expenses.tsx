@@ -56,11 +56,11 @@ export default function Expenses() {
   const { accounts, subscribeAccounts } = useAccountingStore();
   const { expenses, subscribeExpenses } = useExpenseStore();
   const { addToast } = useUIStore();
-  
+
   const hasAccess = user?.role === 'admin' || user?.role === 'owner' || user?.role === 'accountant';
-  
+
   const [activeTab, setActiveTab] = useState<'record' | 'history'>('history');
-  
+
   // Record expense states
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number>(0);
@@ -127,7 +127,7 @@ export default function Expenses() {
         paymentAccountId,
         customDate: expenseDate ? parseLocalDate(expenseDate) : undefined
       }, { id: user.uid, email: user.email });
-      
+
       setDescription('');
       setAmount(0);
       setExpenseDate(format(new Date(), 'yyyy-MM-dd'));
@@ -202,7 +202,7 @@ export default function Expenses() {
       const expDate = toDate(exp.date);
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      
+
       const startOfYesterday = new Date(startOfToday);
       startOfYesterday.setDate(startOfYesterday.getDate() - 1);
 
@@ -318,7 +318,7 @@ export default function Expenses() {
     const sortedChronologically = [...filteredExpenses].sort((a, b) => 
       toDate(a.date).getTime() - toDate(b.date).getTime()
     );
-    
+
     const dateMap: Record<string, number> = {};
     sortedChronologically.forEach(exp => {
       const dateStr = format(toDate(exp.date), 'dd MMM');
@@ -343,7 +343,7 @@ export default function Expenses() {
 
   return (
     <div className="space-y-8 pb-24 animate-in fade-in duration-300">
-      
+
       {/* Main Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 bg-bg-card p-6 rounded-2xl border border-border-subtle shadow-xs">
         <div className="flex items-center gap-4">
@@ -359,7 +359,7 @@ export default function Expenses() {
             <h1 className="text-2xl font-bold text-text-main tracking-tight font-display">
               Expenses
             </h1>
-            <p className="text-xs text-text-muted">Record and manage your company expenses.</p>
+
           </div>
         </div>
 
@@ -393,7 +393,7 @@ export default function Expenses() {
         <div className="bg-bg-card p-6 md:p-8 rounded-2xl border border-border-subtle shadow-xs relative overflow-hidden">
           <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
+
               {/* Description */}
               <div className="space-y-2 md:col-span-2">
                 <label className="text-xs font-semibold text-text-main block">Expense Description</label>
@@ -450,7 +450,7 @@ export default function Expenses() {
 
               {/* Payment Account */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-text-main block">Pay From (Account)</label>
+                <label className="text-xs font-semibold text-text-main block">Pay From</label>
                 <div className="relative">
                   <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted opacity-50" />
                   <select 
@@ -503,10 +503,10 @@ export default function Expenses() {
       ) : (
         /* History & Summary */
         <div className="space-y-8">
-          
+
           {/* Symmetrical High-End Statistics Widget Panel */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            
+
             {/* Total Expenses Card */}
             <div className="bg-bg-card border border-border-subtle rounded-xl p-4 relative overflow-hidden shadow-xs flex flex-col justify-between group min-w-0">
               <div className="space-y-1.5">
@@ -584,7 +584,7 @@ export default function Expenses() {
 
           {/* Multi-Chart Analytical Hub */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
+
             {/* Expense Trend Chart (Area) - Span 2 Columns */}
             <div className="lg:col-span-2 bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm flex flex-col justify-between group hover:border-brand-primary/20 transition-all">
               <div className="mb-4 space-y-1">
@@ -671,7 +671,7 @@ export default function Expenses() {
 
             {/* Symmetrical Selectors Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-              
+
               {/* VAST TIME PERIOD SELECTION SYSTEM */}
               <div className="space-y-1.5">
                 <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Primary time period</span>
@@ -829,7 +829,7 @@ export default function Expenses() {
             {/* Categorization allocation breakdown visual progress bars (Only rendered when there are matches) */}
             {filteredExpenses.length > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 font-mono text-xs">
-                
+
                 {/* Category Allocation */}
                 <div className="bg-bg-alt/40 border border-border-subtle p-4 rounded-2xl space-y-3">
                   <div className="flex items-center gap-1.5 border-b border-border-subtle/30 pb-2">
@@ -889,7 +889,7 @@ export default function Expenses() {
                   <div className="absolute top-0 left-0 w-1.5 h-full bg-text-main opacity-20" />
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                     <div className="flex items-start gap-4">
-                      
+
                       {/* Expense item icon */}
                       <div className="w-11 h-11 rounded-xl bg-bg-alt border border-border-subtle flex items-center justify-center text-text-muted group-hover:bg-text-main group-hover:text-bg-main transition-all shrink-0">
                         <FileText className="w-5 h-5" />
@@ -904,7 +904,7 @@ export default function Expenses() {
                             Category: {category?.name || 'EXPENSE'}
                           </span>
                         </div>
-                        
+
                         {/* Expense text with simple search string highlights */}
                         <h3 className="text-lg font-bold text-text-main uppercase tracking-tight truncate max-w-[280px] sm:max-w-[420px]">
                           {exp.description}
@@ -921,7 +921,7 @@ export default function Expenses() {
                           Posted: {format(toDate(exp.date), 'dd MMM yyyy')}
                         </p>
                       </div>
-                      
+
                       {/* Delete action button */}
                       <button 
                         onClick={() => handleDelete(exp.id, exp.description)}
@@ -941,9 +941,7 @@ export default function Expenses() {
               <div className="bg-bg-card border border-dashed border-border-subtle/70 rounded-[32px] p-20 text-center flex flex-col items-center justify-center">
                 <Receipt className="w-12 h-12 text-text-muted opacity-25 mb-4" />
                 <p className="text-xs font-bold uppercase tracking-[0.4em] text-text-muted">Zero matching ledger entries found</p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-text-muted/60 mt-1 max-w-sm leading-relaxed">
-                  Try broadening your chosen period select constraints or resetting search matches.
-                </p>
+
               </div>
             )}
           </div>

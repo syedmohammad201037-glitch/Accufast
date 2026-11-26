@@ -75,7 +75,7 @@ export default function Estimates() {
 
   useEffect(() => {
     if (!tenant?.id) return;
-    
+
     // Subscribe to stores
     const unsubContacts = subscribeContacts(tenant.id);
     const unsubProducts = subscribeProducts(tenant.id);
@@ -84,7 +84,7 @@ export default function Estimates() {
     // Subscribe to estimates collection directly
     const path = `tenants/${tenant.id}/estimates`;
     const q = query(collection(db, path), orderBy('createdAt', 'desc'));
-    
+
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetched = snapshot.docs.map(docSnap => ({
         id: docSnap.id,
@@ -173,7 +173,7 @@ export default function Estimates() {
     try {
       const customer = contacts.find(c => c.id === selectedContact);
       const estimateNum = `EST-${Date.now().toString().slice(-6)}`;
-      
+
       const newEstimate = {
         estimateNumber: estimateNum,
         customerId: selectedContact,
@@ -193,7 +193,7 @@ export default function Estimates() {
 
       await addDoc(collection(db, `tenants/${tenant.id}/estimates`), newEstimate);
       addToast(`Estimate ${estimateNum} created successfully.`, 'success');
-      
+
       // Reset form
       setIsAdding(false);
       setSelectedContact('');
@@ -305,7 +305,7 @@ export default function Estimates() {
       est.estimateNumber.toLowerCase().includes(search.toLowerCase()) ||
       (est.customerName || '').toLowerCase().includes(search.toLowerCase()) ||
       (est.notes || '').toLowerCase().includes(search.toLowerCase());
-    
+
     if (statusFilter === 'all') return matchesSearch;
     return est.status === statusFilter && matchesSearch;
   });
@@ -343,7 +343,7 @@ export default function Estimates() {
           <h1 className="text-2xl font-bold text-text-main tracking-tight font-display">
             Estimates & proposals
           </h1>
-          <p className="text-xs text-text-muted font-medium">Create client estimates, track approval statuses, and convert accepted quotes to live invoices.</p>
+
         </div>
 
         <button
@@ -380,7 +380,7 @@ export default function Estimates() {
             className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-xl relative overflow-hidden"
           >
             <div className="absolute top-0 left-0 w-full h-1.5 bg-brand-primary" />
-            
+
             <h2 className="text-sm font-bold uppercase tracking-widest text-text-main mb-6 italic flex items-center gap-2">
               <Plus className="w-4 h-4 text-brand-primary" /> New Estimates Proposal
             </h2>
@@ -470,7 +470,7 @@ export default function Estimates() {
                               SKU: {prod?.sku || 'N/A'} • TAX: {taxRate}%
                             </span>
                           </div>
-                          
+
                           <div className="flex items-center gap-3">
                             {/* Quantity */}
                             <div className="flex items-center border border-border-subtle rounded-xl overflow-hidden bg-bg-main">
@@ -682,8 +682,7 @@ export default function Estimates() {
           </div>
         ) : filteredEstimates.length === 0 ? (
           <div className="py-20 text-center text-xs text-text-muted italic">
-            No estimates or sales quotes found matching current filter parameters.
-          </div>
+            Nothing here yet.</div>
         ) : (
           <ScrollArrows variant="strip">
             <table className="w-full text-left border-collapse">
@@ -774,7 +773,7 @@ export default function Estimates() {
             >
               {/* Header Stripe based on status */}
               <div className="absolute top-0 left-0 w-full h-1.5 bg-brand-primary" />
-              
+
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <div className="flex items-center gap-3">

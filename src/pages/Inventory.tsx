@@ -21,6 +21,28 @@ import type { Account } from '../types';
 import { STANDARD_UNITS, isDecimalUnit, formatDetailedStock } from '../lib/unit-utils';
 
 import ScrollArrows from '../components/ScrollArrows';
+function ProductCard({ icon: Icon, title, badge, className = '', children }: { icon: React.ComponentType<{ className?: string }>; title: string; badge?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <section className={`bg-bg-card border border-border-subtle rounded-lg ${className}`}>
+      <header className="flex items-center gap-2.5 px-4 py-3 border-b border-border-subtle">
+        <span className="grid place-items-center w-8 h-8 rounded-lg bg-brand-primary/10 text-brand-primary"><Icon className="w-4 h-4" /></span>
+        <h3 className="font-bold text-[16px] text-text-main">{title}</h3>
+        {badge && <span className="ml-auto text-xs text-text-muted">{badge}</span>}
+      </header>
+      <div className="p-5 grid gap-4">{children}</div>
+    </section>
+  );
+}
+
+function ProductField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <label className="block text-[14px] font-medium text-text-main mb-1">{label}</label>
+      {children}
+    </div>
+  );
+}
+
 export default function Inventory() {
   const { tenant, user } = useAuthStore();
   const { addToast } = useUIStore();
@@ -96,7 +118,7 @@ export default function Inventory() {
     if (tenant?.id) {
       const unsubProducts = subscribeProducts(tenant.id);
       const unsubMovements = subscribeMovements(tenant.id);
-      
+
       // Fetch accounts for adjustments
       const fetchAccounts = async () => {
         const q = query(collection(db, `tenants/${tenant.id}/accounts`));
@@ -119,12 +141,12 @@ export default function Inventory() {
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tenant?.id) return;
-    
+
     const path = `tenants/${tenant.id}/products`;
     try {
       const initialStock = Number(formData.stockLevel);
       const initialCost = Number(formData.cost);
-      
+
       const payload: any = {
         ...formData,
         price: Number(formData.price),
@@ -198,7 +220,7 @@ export default function Inventory() {
         adjustmentAccountId: adjustData.accountId,
         inventoryAccountId: tenant.posInventoryAccountId || ''
       }, { id: user.uid, email: user.email });
-      
+
       setIsAdjusting(null);
       setAdjustData({ quantity: 0, reason: '', accountId: '' });
       addToast("Inventory adjustment registered and ledger posted successfully.", "success");
@@ -223,13 +245,13 @@ export default function Inventory() {
   const handleDelete = async (id: string, name: string) => {
     if (!tenant?.id) return;
     const path = `tenants/${tenant.id}/products/${id}`;
-    
+
     try {
       await updateDoc(doc(db, `tenants/${tenant.id}/products`, id), {
         isDeleted: true,
         deletedAt: serverTimestamp()
       });
-      
+
       addToast(`Resource ${name} moved to archive`, 'info', {
         label: 'Undo',
         onClick: () => handleRestore(id, name)
@@ -586,9 +608,7 @@ export default function Inventory() {
           <h1 className="text-xl sm:text-2xl font-semibold text-text-main tracking-tight font-display">
             Inventory & Stock
           </h1>
-          <p className="text-xs text-text-muted font-normal mt-0.5">
-            Manage product catalog, unit costs, selling prices, and real-time stock levels.
-          </p>
+
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -1052,7 +1072,7 @@ export default function Inventory() {
             >
               <div className="p-10 border-b border-border-subtle/30 bg-bg-alt/30">
                  <h2 className="text-xl font-semibold tracking-tight text-text-main">Asset <span className="text-text-muted font-normal">Adjustment</span></h2>
-                 <p className="text-xs font-medium text-text-muted mt-2 opacity-60">Update stock levels for this product</p>
+
               </div>
               <form onSubmit={handleAdjustmentSubmit} className="p-10 space-y-8">
                 <div className="space-y-6">
@@ -1070,9 +1090,9 @@ export default function Inventory() {
                            onChange={e => setAdjustData({...adjustData, quantity: Number(e.target.value)})}
                          />
                       </div>
-                      <p className="text-[10px] text-text-muted opacity-50 pl-1 tracking-tight">Use negative numbers for lost or damaged items, and positive numbers for extra items found.</p>
+
                    </div>
-   
+
                    <div className="space-y-2.5">
                       <label className="text-xs font-medium text-text-muted opacity-60 pl-1">Reason for Change</label>
                       <select 
@@ -1088,7 +1108,7 @@ export default function Inventory() {
                          <option value="Initial">Correction of opening balance</option>
                       </select>
                    </div>
-   
+
                    <div className="space-y-2.5">
                       <label className="text-xs font-medium text-text-muted opacity-60 pl-1">Contra Distribution Node</label>
                       <select 
@@ -1124,279 +1144,142 @@ export default function Inventory() {
         )}
       </AnimatePresence>
 
-      {/* Add Product Modal */}
+      {/* Add / Edit Product: full page, laid out in columns so it fits one screen */}
       <AnimatePresence>
         {isAdding && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsAdding(false)}
-              className="absolute inset-0 bg-black/70" 
-            />
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-bg-card w-full max-w-2xl rounded-2xl overflow-hidden border border-border-subtle relative z-10"
-            >
-              <div className="p-10 border-b border-border-subtle/30 bg-bg-alt/30 flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-semibold tracking-tight text-text-main">
-                    Register <span className="text-text-muted opacity-40 font-normal">New Resource</span>
-                  </h2>
-                  <p className="text-xs font-medium text-text-muted mt-2 opacity-60">Standard Inventory Control System</p>
-                </div>
-                <button 
-                  onClick={() => setIsAdding(false)}
-                  className="w-12 h-12 rounded-2xl bg-bg-card border border-border-subtle flex items-center justify-center text-text-muted hover:text-brand-rose transition-all hover:rotate-90"
-                >
-                  <Plus className="w-6 h-6 rotate-45" />
-                </button>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="product-page fixed inset-0 z-[100] bg-bg-main flex flex-col"
+          >
+            <header className="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 bg-bg-card border-b border-border-subtle shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-[20px] font-bold text-text-main leading-tight">{editingProductId ? 'Edit Product' : 'Add Product'}</h2>
+                <p className="text-xs text-text-muted">Inventory / Products</p>
               </div>
- 
-              <form onSubmit={handleAdd} className="p-10 space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                  <div className="md:col-span-2 space-y-2.5">
-                    <label className="text-xs font-medium text-text-muted flex items-center gap-2 opacity-60 pl-1">
-                      <Tag className="w-3.5 h-3.5" /> Resource Designation
-                    </label>
-                    <input 
-                      required
-                      className="w-full px-6 py-4 bg-bg-alt border border-border-subtle rounded-2xl text-[15px] focus:outline-none focus:ring-1 focus:ring-brand-primary font-semibold tracking-tight transition-all placeholder:text-text-muted/20 text-text-main shadow-inner"
-                      placeholder="IDENTIFY RESOURCE..."
-                      value={formData.name}
-                      onChange={e => setFormData({...formData, name: e.target.value})}
-                    />
-                  </div>
-                  
-                  <div className="space-y-1.5">
-                    <label>
-                      <Barcode className="w-3.5 h-3.5 inline mr-1" /> SKU / Product ID
-                    </label>
-                    <input 
-                      className="zb-input w-full"
-                      value={formData.sku}
-                      onChange={e => setFormData({...formData, sku: e.target.value})}
-                    />
-                  </div>
-  
-                  <div className="space-y-1.5">
-                    <label>
-                      Categorization
-                    </label>
-                    <input 
-                      className="zb-input w-full "
-                      placeholder="GENERAL"
-                      value={formData.category}
-                      onChange={e => setFormData({...formData, category: e.target.value})}
-                    />
-                  </div>
-  
-                  <div className="space-y-1.5">
-                    <label>
-                      <DollarSign className="w-3.5 h-3.5 inline mr-1" /> External Price
-                    </label>
-                    <input 
-                      type="number" step="0.01" required
-                      className="zb-input w-full"
-                      value={formData.price}
-                      onChange={e => setFormData({...formData, price: Number(e.target.value)})}
-                    />
-                  </div>
-  
-                  <div className="space-y-1.5">
-                    <label>
-                      Internal Unit Cost
-                    </label>
-                    <input 
-                      type="number" step="0.01" required
-                      className="zb-input w-full"
-                      value={formData.cost}
-                      onChange={e => setFormData({...formData, cost: Number(e.target.value)})}
-                    />
-                  </div>
-  
-                  <div className="space-y-1.5">
-                    <label>
-                      Tax Rate (%)
-                    </label>
-                    <input 
-                      type="number" step="0.1" required
-                      className="zb-input w-full"
-                      value={formData.taxRate}
-                      onChange={e => setFormData({...formData, taxRate: Number(e.target.value)})}
-                    />
-                  </div>
-  
-                  <div className="space-y-1.5">
-                    <label>
-                      Valuation Method
-                    </label>
-                    <select 
-                      className="zb-input w-full cursor-pointer"
-                      value={formData.valuationMethod}
-                      onChange={e => setFormData({...formData, valuationMethod: e.target.value as 'WAC' | 'FIFO'})}
-                    >
-                       <option value="WAC">Weighted Average (WAC)</option>
-                       <option value="FIFO">First-In First-Out (FIFO)</option>
-                    </select>
-                  </div>
-  
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-text-muted flex items-center gap-1.5 opacity-80">
-                      <Scale className="w-3.5 h-3.5 text-brand-primary" /> Base Unit of Measure
-                    </label>
-                    <select 
-                      className="zb-input w-full cursor-pointer font-semibold"
-                      value={formData.unit}
-                      onChange={e => {
-                        const newUnit = e.target.value;
-                        setFormData({
-                          ...formData, 
-                          unit: newUnit,
-                          allowDecimals: isDecimalUnit(newUnit)
-                        });
-                      }}
-                    >
-                      {STANDARD_UNITS.map(u => (
-                        <option key={u.value} value={u.value}>
-                          {u.label} ({u.category})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setIsAdding(false)}
+                aria-label="Close"
+                className="w-9 h-9 rounded-lg border border-border-subtle bg-bg-card flex items-center justify-center text-text-muted hover:text-brand-primary hover:border-brand-primary transition-colors cursor-pointer"
+              >
+                <Plus className="w-5 h-5 rotate-45" />
+              </button>
+            </header>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-text-muted flex items-center gap-1.5 opacity-80">
-                      Measurement Mode
-                    </label>
-                    <div className="flex items-center gap-3 pt-2">
-                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-text-main ">
-                        <input 
-                          type="checkbox"
-                          checked={formData.allowDecimals}
-                          onChange={e => setFormData({ ...formData, allowDecimals: e.target.checked })}
-                          className="w-4 h-4 rounded border-border-subtle text-brand-primary focus:ring-brand-primary"
-                        />
-                        Allow Fractional / Decimal Sales (e.g. 0.25 kg, 1.5 Ltr)
-                      </label>
+            <form onSubmit={handleAdd} className="flex-1 min-h-0 flex flex-col">
+              <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
+                <div className="max-w-[1400px] mx-auto grid gap-5 lg:grid-cols-3 content-start">
+                  <ProductCard icon={Tag} title="Product information">
+                    <ProductField label="Product name">
+                      <input required className="zb-input w-full" placeholder="Name" value={formData.name}
+                        onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                    </ProductField>
+                    <div className="grid grid-cols-2 gap-3">
+                      <ProductField label="SKU">
+                        <input className="zb-input w-full" value={formData.sku}
+                          onChange={e => setFormData({ ...formData, sku: e.target.value })} />
+                      </ProductField>
+                      <ProductField label="Category">
+                        <input className="zb-input w-full" placeholder="General" value={formData.category}
+                          onChange={e => setFormData({ ...formData, category: e.target.value })} />
+                      </ProductField>
                     </div>
-                  </div>
+                  </ProductCard>
 
-                  {/* Multi-packaging / Multi-Unit Section (Pharma & Wholesale) */}
-                  <div className="md:col-span-2 p-6 bg-bg-alt/40 rounded-2xl border border-border-subtle space-y-4">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-brand-primary flex items-center gap-2">
-                        <Layers className="w-4 h-4" /> Multi-Packaging & Unit Conversions (e.g., Tablets, Strips, Boxes, Packets)
-                      </p>
-                      <span className="text-[10px] text-text-muted font-semibold ">Optional</span>
+                  <ProductCard icon={DollarSign} title="Pricing">
+                    <div className="grid grid-cols-2 gap-3">
+                      <ProductField label="Price">
+                        <input type="number" step="0.01" required className="zb-input w-full" value={formData.price}
+                          onChange={e => setFormData({ ...formData, price: Number(e.target.value) })} />
+                      </ProductField>
+                      <ProductField label="Cost">
+                        <input type="number" step="0.01" required className="zb-input w-full" value={formData.cost}
+                          onChange={e => setFormData({ ...formData, cost: Number(e.target.value) })} />
+                      </ProductField>
+                      <ProductField label="Tax rate %">
+                        <input type="number" step="0.1" required className="zb-input w-full" value={formData.taxRate}
+                          onChange={e => setFormData({ ...formData, taxRate: Number(e.target.value) })} />
+                      </ProductField>
+                      <ProductField label="Valuation">
+                        <select className="zb-input w-full cursor-pointer" value={formData.valuationMethod}
+                          onChange={e => setFormData({ ...formData, valuationMethod: e.target.value as 'WAC' | 'FIFO' })}>
+                          <option value="WAC">Weighted average</option>
+                          <option value="FIFO">First in, first out</option>
+                        </select>
+                      </ProductField>
                     </div>
+                  </ProductCard>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                      <div>
-                        <label className="text-xs font-medium text-text-muted">Secondary Unit (e.g. Strip)</label>
-                        <input 
-                          type="text"
-                          placeholder="e.g. Strip, Packet"
-                          className="zb-input w-full text-xs font-semibold mt-1"
-                          value={formData.secondaryUnit}
-                          onChange={e => setFormData({ ...formData, secondaryUnit: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-text-muted">Ratio in Base Units (e.g. 12)</label>
-                        <input 
-                          type="number"
-                          placeholder="1 Strip = X Base Units"
-                          className="zb-input w-full text-xs font-semibold mt-1"
-                          value={formData.secondaryConversionFactor || ''}
-                          onChange={e => setFormData({ ...formData, secondaryConversionFactor: Number(e.target.value) })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-text-muted">Secondary Price</label>
-                        <input 
-                          type="number" step="0.01"
-                          placeholder="Price per Secondary Unit"
-                          className="zb-input w-full text-xs font-semibold mt-1"
-                          value={formData.secondaryPrice || ''}
-                          onChange={e => setFormData({ ...formData, secondaryPrice: Number(e.target.value) })}
-                        />
-                      </div>
+                  <ProductCard icon={Scale} title="Unit and stock">
+                    <div className="grid grid-cols-2 gap-3">
+                      <ProductField label="Base unit">
+                        <select
+                          className="zb-input w-full cursor-pointer"
+                          value={formData.unit}
+                          onChange={e => {
+                            const newUnit = e.target.value;
+                            setFormData({ ...formData, unit: newUnit, allowDecimals: isDecimalUnit(newUnit) });
+                          }}
+                        >
+                          {STANDARD_UNITS.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}
+                        </select>
+                      </ProductField>
+                      <ProductField label="Opening stock">
+                        <div className="relative">
+                          <input type="number" step="any" required disabled={Boolean(editingProductId)} className="zb-input w-full pr-12"
+                            value={formData.stockLevel}
+                            onChange={e => setFormData({ ...formData, stockLevel: Number(e.target.value) })} />
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-text-muted pointer-events-none">{formData.unit || 'pc'}</span>
+                        </div>
+                      </ProductField>
                     </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-border-subtle/30 pt-4">
-                      <div>
-                        <label className="text-xs font-medium text-text-muted">Tertiary Unit (e.g. Box, Carton)</label>
-                        <input 
-                          type="text"
-                          placeholder="e.g. Box, Carton"
-                          className="zb-input w-full text-xs font-semibold mt-1"
-                          value={formData.tertiaryUnit}
-                          onChange={e => setFormData({ ...formData, tertiaryUnit: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-text-muted">Ratio in Base Units (e.g. 120)</label>
-                        <input 
-                          type="number"
-                          placeholder="1 Box = X Base Units"
-                          className="zb-input w-full text-xs font-semibold mt-1"
-                          value={formData.tertiaryConversionFactor || ''}
-                          onChange={e => setFormData({ ...formData, tertiaryConversionFactor: Number(e.target.value) })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-text-muted">Tertiary Price</label>
-                        <input 
-                          type="number" step="0.01"
-                          placeholder="Price per Tertiary Unit"
-                          className="zb-input w-full text-xs font-semibold mt-1"
-                          value={formData.tertiaryPrice || ''}
-                          onChange={e => setFormData({ ...formData, tertiaryPrice: Number(e.target.value) })}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-2 space-y-1.5">
-                    <label className="text-xs font-medium text-text-muted flex items-center gap-1.5 opacity-80">
-                      <HardDrive className="w-3.5 h-3.5 inline" /> Opening Stock Level ({formData.unit || 'pc'}s)
+                    <label className="flex items-center gap-2 cursor-pointer text-[14px] text-text-main">
+                      <input type="checkbox" checked={formData.allowDecimals}
+                        onChange={e => setFormData({ ...formData, allowDecimals: e.target.checked })}
+                        className="w-4 h-4 rounded border-border-subtle accent-[var(--brand-primary)]" />
+                      Allow decimal quantities
                     </label>
-                    <input 
-                      type="number" step="any" required
-                      disabled={Boolean(editingProductId)}
-                      className="zb-input w-full text-center font-semibold text-lg"
-                      value={formData.stockLevel}
-                      onChange={e => setFormData({...formData, stockLevel: Number(e.target.value)})}
-                    />
-                    {editingProductId && (
-                      <p className="text-[10px] font-semibold text-text-muted text-center opacity-60">To adjust stock for existing products, use the "Modify Stock" button in the inventory table.</p>
-                    )}
-                  </div>
+                  </ProductCard>
+
+                  <ProductCard icon={Layers} title="Packaging" className="lg:col-span-3" badge="Optional">
+                    <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+                      <ProductField label="Secondary unit">
+                        <input type="text" placeholder="Strip" className="zb-input w-full" value={formData.secondaryUnit}
+                          onChange={e => setFormData({ ...formData, secondaryUnit: e.target.value })} />
+                      </ProductField>
+                      <ProductField label="Base units each">
+                        <input type="number" placeholder="12" className="zb-input w-full" value={formData.secondaryConversionFactor || ''}
+                          onChange={e => setFormData({ ...formData, secondaryConversionFactor: Number(e.target.value) })} />
+                      </ProductField>
+                      <ProductField label="Secondary price">
+                        <input type="number" step="0.01" className="zb-input w-full" value={formData.secondaryPrice || ''}
+                          onChange={e => setFormData({ ...formData, secondaryPrice: Number(e.target.value) })} />
+                      </ProductField>
+                      <ProductField label="Tertiary unit">
+                        <input type="text" placeholder="Box" className="zb-input w-full" value={formData.tertiaryUnit}
+                          onChange={e => setFormData({ ...formData, tertiaryUnit: e.target.value })} />
+                      </ProductField>
+                      <ProductField label="Base units each">
+                        <input type="number" placeholder="120" className="zb-input w-full" value={formData.tertiaryConversionFactor || ''}
+                          onChange={e => setFormData({ ...formData, tertiaryConversionFactor: Number(e.target.value) })} />
+                      </ProductField>
+                      <ProductField label="Tertiary price">
+                        <input type="number" step="0.01" className="zb-input w-full" value={formData.tertiaryPrice || ''}
+                          onChange={e => setFormData({ ...formData, tertiaryPrice: Number(e.target.value) })} />
+                      </ProductField>
+                    </div>
+                  </ProductCard>
                 </div>
- 
-                <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-border-subtle/30">
-                  <button 
-                    type="button" 
-                    onClick={() => setIsAdding(false)}
-                    className="zb-btn flex-1"
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    type="submit"
-                    className="zb-btn-primary flex-2"
-                  >
-                    Save Product
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
+              </div>
+
+              <footer className="shrink-0 flex justify-end gap-3 px-4 sm:px-6 py-3 bg-bg-card border-t border-border-subtle">
+                <button type="button" onClick={() => setIsAdding(false)} className="zb-btn min-w-[110px]">Cancel</button>
+                <button type="submit" className="zb-btn-primary min-w-[150px]">Save Product</button>
+              </footer>
+            </form>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -1415,9 +1298,7 @@ export default function Inventory() {
                   <h3 className="text-lg font-semibold text-text-main flex items-center gap-2">
                     <Upload className="w-5 h-5 text-brand-primary" /> Bulk Product Import Preview
                   </h3>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    Review parsed product rows before committing to the inventory catalog.
-                  </p>
+
                 </div>
                 <button
                   onClick={() => setIsBulkModalOpen(false)}

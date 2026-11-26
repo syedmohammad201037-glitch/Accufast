@@ -27,13 +27,13 @@ export default function PharmacyCompliance() {
             ]}
             columns={[{ key: 'date', label: 'Date', type: 'date' }, { key: 'medicineName', label: 'Medicine' }, { key: 'batchNumber', label: 'Batch' }, { key: 'entryType', label: 'Type', type: 'badge' }, { key: 'quantity', label: 'Qty', type: 'number' }, { key: 'balanceAfter', label: 'Balance', type: 'number' }, { key: 'patientName', label: 'Patient' }, { key: 'doctorName', label: 'Doctor' }, { key: 'pharmacistName', label: 'Pharmacist' }]}
             searchKeys={['medicineName', 'batchNumber', 'patientName', 'doctorName', 'prescriptionNo']} filterField="entryType" defaultSort={{ key: 'date', dir: 'desc' }}
-            summary={rows => { const m = new Date().toISOString().slice(0, 7); const thisMonth = rows.filter(r => String(r.date).startsWith(m)); const sum = (t: string) => thisMonth.filter(r => r.entryType === t).reduce((s, r) => s + (Number(r.quantity) || 0), 0); return [{ label: 'Entries', value: rows.length }, { label: 'Received (month)', value: sum('Received'), tone: 'good' }, { label: 'Dispensed (month)', value: sum('Dispensed') }, { label: 'Destroyed (month)', value: sum('Destroyed'), tone: sum('Destroyed') ? 'bad' : 'neutral' }]; }}
+            summary={rows => { const m = new Date().toISOString().slice(0, 7); const thisMonth = rows.filter(r => String(r.date).startsWith(m)); const sum = (t: string) => thisMonth.filter(r => r.entryType === t).reduce((s, r) => s + (Number(r.quantity) || 0), 0); return [{ label: 'Entries', value: rows.length }, { label: 'Received, month', value: sum('Received'), tone: 'good' }, { label: 'Dispensed, month', value: sum('Dispensed') }, { label: 'Destroyed, month', value: sum('Destroyed'), tone: sum('Destroyed') ? 'bad' : 'neutral' }]; }}
           />) },
         { id: 'substitutes', label: 'Substitutes & generics', node: (
           <IndustryCrud compact collectionName="medicine_substitutes" idPrefix="SUB" icon={ShieldCheck} title="Brand / Generic / Substitutes"
             subtitle="Find an equivalent when a brand is out of stock" newLabel="Add medicine"
             fields={[
-              { key: 'brandName', label: 'Brand name', required: true }, { key: 'genericName', label: 'Generic (salt) name', required: true },
+              { key: 'brandName', label: 'Brand name', required: true }, { key: 'genericName', label: 'Generic name', required: true },
               { key: 'strength', label: 'Strength', placeholder: '500 mg' }, { key: 'dosageForm', label: 'Dosage form', type: 'select', options: ['Tablet', 'Capsule', 'Syrup', 'Injection', 'Cream / Ointment', 'Drops', 'Inhaler', 'Other'] },
               { key: 'manufacturer', label: 'Manufacturer' }, { key: 'packSize', label: 'Pack size' },
               { key: 'substitutes', label: 'Substitute brands', type: 'textarea', hint: 'Separate with commas, e.g. Calpol, Disprol' },

@@ -223,9 +223,7 @@ export default function Budgets() {
             <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
               Budgets
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Establish department budget targets and track variance against actuals.
-            </p>
+
           </div>
         </div>
 
@@ -464,7 +462,7 @@ export default function Budgets() {
 
             <form onSubmit={handleSaveBudget} className="space-y-3 text-xs">
               <div>
-                <label className="block text-text-muted font-medium mb-1">GL Account (Expense or Income) *</label>
+                <label className="block text-text-muted font-medium mb-1">GL Account *</label>
                 <select
                   required
                   value={targetAccountId}

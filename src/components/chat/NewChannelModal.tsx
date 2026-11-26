@@ -103,9 +103,7 @@ export default function NewChannelModal({
             <h2 className="text-xl font-bold text-text-main font-display">
               Create New Store Channel
             </h2>
-            <p className="text-xs text-text-muted">
-              Organize team communication by store location, department, or functional operations.
-            </p>
+
           </div>
           <button
             onClick={onClose}
@@ -132,9 +130,7 @@ export default function NewChannelModal({
                 className="w-full pl-8 pr-4 py-2.5 bg-bg-alt/50 border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary font-mono"
               />
             </div>
-            <p className="text-[10px] text-text-muted">
-              Channels are organized with lowercase identifiers for quick employee navigation.
-            </p>
+
           </div>
 
           {/* Description */}
@@ -154,14 +150,14 @@ export default function NewChannelModal({
           {/* Link to Store / Warehouse Location */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-text-main flex items-center gap-1.5">
-              <Store className="w-3.5 h-3.5 text-brand-cyan" /> Assign to Store / Warehouse Branch (Optional)
+              <Store className="w-3.5 h-3.5 text-brand-cyan" /> Assign to Store / Warehouse Branch
             </label>
             <select
               value={selectedBranchId}
               onChange={e => setSelectedBranchId(e.target.value)}
               className="w-full px-3 py-2.5 bg-bg-alt/50 border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary"
             >
-              <option value="">🏢 Global (All Store Locations & Depots)</option>
+              <option value="">🏢 Global</option>
               {warehouses.map(wh => (
                 <option key={wh.id} value={wh.id}>
                   🏬 {wh.name} ({wh.code})
@@ -173,7 +169,7 @@ export default function NewChannelModal({
           {/* Access Rules & Role Gating */}
           <div className="space-y-2 pt-2 border-t border-border-subtle">
             <label className="text-xs font-semibold text-text-main block">
-              Role Restrictions (Leave empty for all employees)
+              Role Restrictions
             </label>
             <div className="grid grid-cols-2 gap-2">
               {[

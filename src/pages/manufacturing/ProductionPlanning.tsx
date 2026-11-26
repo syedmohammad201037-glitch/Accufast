@@ -32,7 +32,7 @@ function MrpPlanner() {
         ))}
       </div>
       <div className="bg-bg-card border border-border-subtle rounded-3xl overflow-hidden">
-        {plan.rows.length === 0 ? <div className="p-10 text-center text-sm text-text-muted">No open production orders with a recipe (BOM). Create a production order first and the material needs will appear here.</div> : (
+        {plan.rows.length === 0 ? <div className="p-10 text-center text-sm text-text-muted">No open production orders with a recipe.</div> : (
           <ScrollArrows variant="strip">
             <table className="w-full text-left text-xs">
               <thead className="bg-bg-alt text-text-muted uppercase text-[10px] tracking-wider border-b border-border-subtle"><tr>{['Material', 'Unit', 'Required', 'In stock', 'Shortage', 'Cost to buy', 'Orders'].map((h, i) => <th key={h} className={`p-3.5 font-semibold ${i > 1 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
@@ -48,27 +48,27 @@ function MrpPlanner() {
             </table>
           </ScrollArrows>)}
       </div>
-      <p className="text-[11px] text-text-muted">Needs = remaining quantity of each open production order × its recipe (BOM) ÷ the recipe’s output quantity, compared with current stock.</p>
+
     </div>
   );
 }
 
 export default function ProductionPlanning() {
   return (
-    <IndustryTabs icon={Factory} title="Production Planning" subtitle="Work centers, routing operations and material requirements (MRP)"
+    <IndustryTabs icon={Factory} title="Production Planning" subtitle="Work centers, routing operations and material requirements"
       tabs={[
         { id: 'mrp', label: 'MRP planner', node: <MrpPlanner /> },
         { id: 'centers', label: 'Work centers', node: (
           <IndustryCrud compact collectionName="work_centers" idPrefix="WC" icon={Factory} title="Work Centers & Machines" newLabel="Add work center"
-            fields={[{ key: 'name', label: 'Name', required: true }, { key: 'centerType', label: 'Type', type: 'select', options: ['Machine', 'Assembly', 'Labor', 'Packing', 'Quality check'] }, { key: 'capacityPerHour', label: 'Capacity (units / hour)', type: 'number' }, { key: 'hourlyCost', label: 'Cost per hour', type: 'money' }, { key: 'location', label: 'Location / line' }, { key: 'status', label: 'Status', type: 'select', options: ['Running', 'Idle', 'Maintenance', 'Breakdown'] }, { key: 'notes', label: 'Notes', type: 'textarea' }]}
+            fields={[{ key: 'name', label: 'Name', required: true }, { key: 'centerType', label: 'Type', type: 'select', options: ['Machine', 'Assembly', 'Labor', 'Packing', 'Quality check'] }, { key: 'capacityPerHour', label: 'Capacity', type: 'number' }, { key: 'hourlyCost', label: 'Cost per hour', type: 'money' }, { key: 'location', label: 'Location / line' }, { key: 'status', label: 'Status', type: 'select', options: ['Running', 'Idle', 'Maintenance', 'Breakdown'] }, { key: 'notes', label: 'Notes', type: 'textarea' }]}
             columns={[{ key: 'name', label: 'Work center' }, { key: 'centerType', label: 'Type', type: 'badge' }, { key: 'capacityPerHour', label: 'Capacity / hr', type: 'number' }, { key: 'hourlyCost', label: 'Cost / hr', type: 'money' }, { key: 'location', label: 'Location' }, { key: 'status', label: 'Status', type: 'badge' }]}
             searchKeys={['name', 'centerType', 'location']} filterField="status"
             summary={rows => [{ label: 'Work centers', value: rows.length }, { label: 'Running', value: rows.filter(r => r.status === 'Running').length, tone: 'good' }, { label: 'Down / maintenance', value: rows.filter(r => r.status === 'Breakdown' || r.status === 'Maintenance').length, tone: 'bad' }, { label: 'Capacity / hr', value: rows.filter(r => r.status !== 'Breakdown').reduce((s, r) => s + (Number(r.capacityPerHour) || 0), 0) }]}
           />) },
         { id: 'routing', label: 'Routing', node: (
           <IndustryCrud compact collectionName="routings" idPrefix="RT" icon={Factory} title="Routings" subtitle="The steps a product passes through, with time per unit" newLabel="New routing"
-            fields={[{ key: 'productName', label: 'Product', required: true }, { key: 'operations', label: 'Operations', type: 'lines', required: true, lines: [{ key: 'operation', label: 'Operation' }, { key: 'workCenter', label: 'Work center' }, { key: 'setupMin', label: 'Setup (min)', type: 'number', default: 0 }, { key: 'runMinPerUnit', label: 'Run min / unit', type: 'number', default: 0 }] }, { key: 'notes', label: 'Notes', type: 'textarea' }]}
-            columns={[{ key: 'productName', label: 'Product' }, { key: 'operations', label: 'Operations', type: 'count' }, { key: 'totalSetupMin', label: 'Setup (min)', type: 'number' }, { key: 'totalRunMinPerUnit', label: 'Run min / unit', type: 'number' }]}
+            fields={[{ key: 'productName', label: 'Product', required: true }, { key: 'operations', label: 'Operations', type: 'lines', required: true, lines: [{ key: 'operation', label: 'Operation' }, { key: 'workCenter', label: 'Work center' }, { key: 'setupMin', label: 'Setup, min', type: 'number', default: 0 }, { key: 'runMinPerUnit', label: 'Run min / unit', type: 'number', default: 0 }] }, { key: 'notes', label: 'Notes', type: 'textarea' }]}
+            columns={[{ key: 'productName', label: 'Product' }, { key: 'operations', label: 'Operations', type: 'count' }, { key: 'totalSetupMin', label: 'Setup, min', type: 'number' }, { key: 'totalRunMinPerUnit', label: 'Run min / unit', type: 'number' }]}
             searchKeys={['productName']}
             compute={v => ({ totalSetupMin: (v.operations || []).reduce((s: number, o: any) => s + (Number(o.setupMin) || 0), 0), totalRunMinPerUnit: Math.round((v.operations || []).reduce((s: number, o: any) => s + (Number(o.runMinPerUnit) || 0), 0) * 100) / 100 })}
             summary={rows => [{ label: 'Routings', value: rows.length }, { label: 'Operations', value: rows.reduce((s, r) => s + (r.operations?.length || 0), 0) }]}

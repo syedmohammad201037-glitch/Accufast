@@ -167,9 +167,7 @@ export default function Branches() {
             <h1 className="text-base font-medium text-text-main font-display">
               Multi-Branch, Outlets & Store Locations
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Manage retail stores, flagship outlets, regional warehouses, and point-of-sale terminal assignments.
-            </p>
+
           </div>
         </div>
 
@@ -189,7 +187,7 @@ export default function Branches() {
           <div className="col-span-full bg-bg-card border border-border-subtle rounded-2xl p-12 text-center text-text-muted">
             <Building2 className="w-10 h-10 mx-auto text-text-muted/40 mb-3" />
             <p className="font-medium text-xs">No secondary branches created yet</p>
-            <p className="text-[11px] text-text-muted mt-0.5">Click "Add New Branch" to configure your regional store locations.</p>
+
           </div>
         ) : (
           branches.map(b => {

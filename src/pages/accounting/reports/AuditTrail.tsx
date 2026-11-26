@@ -24,9 +24,7 @@ export default function AuditTrail() {
           <h2 className="text-2xl font-bold text-text-main tracking-tight font-display">
             Audit trail & activity logs
           </h2>
-          <p className="text-xs text-text-muted mt-1">
-            Unalterable system action logs and operational records
-          </p>
+
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
           <button 

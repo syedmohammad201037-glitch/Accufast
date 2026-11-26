@@ -85,13 +85,13 @@ export const DEFAULT_GAAP_ACCOUNTS = [
   // ASSETS (1000s) - Current Assets vs Fixed Assets
   { code: '1001', name: 'Cash in Hand', type: 'Asset', subType: 'Cash', assetClass: 'current' },
   { code: '1010', name: 'Main Bank Account', type: 'Asset', subType: 'Bank', assetClass: 'current' },
-  { code: '1100', name: 'Accounts Receivable (Trade Debtors)', type: 'Asset', subType: 'Receivable', assetClass: 'current' },
-  { code: '1200', name: 'Inventory (Merchandise Stock)', type: 'Asset', subType: 'Inventory', assetClass: 'current' },
+  { code: '1100', name: 'Accounts Receivable', type: 'Asset', subType: 'Receivable', assetClass: 'current' },
+  { code: '1200', name: 'Inventory', type: 'Asset', subType: 'Inventory', assetClass: 'current' },
   { code: '1210', name: 'Opening Inventory', type: 'Asset', subType: 'Inventory', assetClass: 'current' },
-  { code: '1500', name: 'Fixed Assets (Store & Equipment)', type: 'Asset', subType: 'Fixed Asset', assetClass: 'other' },
+  { code: '1500', name: 'Fixed Assets', type: 'Asset', subType: 'Fixed Asset', assetClass: 'other' },
 
   // LIABILITIES (2000s)
-  { code: '2000', name: 'Accounts Payable (Trade Creditors)', type: 'Liability', subType: 'Payable' },
+  { code: '2000', name: 'Accounts Payable', type: 'Liability', subType: 'Payable' },
   { code: '2100', name: 'Bank Loans & Financing', type: 'Liability', subType: 'Loan' },
   { code: '2200', name: 'Sales Tax / VAT Payable', type: 'Liability', subType: 'Tax' },
 
@@ -109,9 +109,9 @@ export const DEFAULT_GAAP_ACCOUNTS = [
   // EXPENSES (5000s & 6000s)
   { code: '5000', name: 'Rent Expense', type: 'Expense', subType: 'Operating' },
   { code: '5100', name: 'Salaries & Wages', type: 'Expense', subType: 'Operating' },
-  { code: '5200', name: 'Utilities Expense (Electricity/Water)', type: 'Expense', subType: 'Operating' },
+  { code: '5200', name: 'Utilities Expense', type: 'Expense', subType: 'Operating' },
   { code: '5300', name: 'Internet & Communication Expense', type: 'Expense', subType: 'Operating' },
-  { code: '5500', name: 'Cost of Goods Sold (COGS)', type: 'Expense', subType: 'Direct Expense' },
+  { code: '5500', name: 'Cost of Goods Sold', type: 'Expense', subType: 'Direct Expense' },
   { code: '5600', name: 'Foreign Exchange Gain/Loss', type: 'Expense', subType: 'Other Expense' }
 ];
 import {
@@ -1349,7 +1349,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
         // Accounts Receivable (total customer opening balances)
         if (totalReceivables > 0) {
-          const ar = accountsList.find(a => a.code === '1100' || a.name.toLowerCase().includes('receivable')) || { code: '1100', name: 'Accounts Receivable (Trade Debtors)' };
+          const ar = accountsList.find(a => a.code === '1100' || a.name.toLowerCase().includes('receivable')) || { code: '1100', name: 'Accounts Receivable' };
           lines.push({
             id: 'ob-ar',
             accountId: ar.code,
@@ -1357,13 +1357,13 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
             accountName: ar.name,
             debit: totalReceivables,
             credit: 0,
-            description: 'Opening Trade Debtors (Customers)'
+            description: 'Opening Trade Debtors'
           });
         }
 
         // Inventory Valuation (total products opening inventory)
         if (totalInventoryValuation > 0) {
-          const inv = accountsList.find(a => a.code === '1200' || a.name.toLowerCase().includes('inventory')) || { code: '1200', name: 'Merchandise Inventory (WAC)' };
+          const inv = accountsList.find(a => a.code === '1200' || a.name.toLowerCase().includes('inventory')) || { code: '1200', name: 'Merchandise Inventory' };
           lines.push({
             id: 'ob-inv',
             accountId: inv.code,
@@ -1377,7 +1377,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
         // Fixed Assets
         if (totalFixedAssets > 0) {
-          const fa = accountsList.find(a => a.code === '1500' || a.name.toLowerCase().includes('fixed asset') || a.name.toLowerCase().includes('equipment')) || { code: '1500', name: 'Fixed Assets (Store & Equipment)' };
+          const fa = accountsList.find(a => a.code === '1500' || a.name.toLowerCase().includes('fixed asset') || a.name.toLowerCase().includes('equipment')) || { code: '1500', name: 'Fixed Assets' };
           lines.push({
             id: 'ob-fa',
             accountId: fa.code,
@@ -1391,7 +1391,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
         // Accounts Payable (total supplier opening balances)
         if (totalPayables > 0) {
-          const ap = accountsList.find(a => a.code === '2000' || a.name.toLowerCase().includes('payable')) || { code: '2000', name: 'Accounts Payable (Trade Creditors)' };
+          const ap = accountsList.find(a => a.code === '2000' || a.name.toLowerCase().includes('payable')) || { code: '2000', name: 'Accounts Payable' };
           lines.push({
             id: 'ob-ap',
             accountId: ap.code,
@@ -1399,7 +1399,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
             accountName: ap.name,
             debit: 0,
             credit: totalPayables,
-            description: 'Opening Trade Creditors (Suppliers)'
+            description: 'Opening Trade Creditors'
           });
         }
 
@@ -1413,7 +1413,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
             accountName: cap.name,
             debit: 0,
             credit: calculatedCapital,
-            description: "Opening Owner's Capital (Net Equity)"
+            description: "Opening Owner's Capital"
           });
         } else if (calculatedCapital < 0) {
           const cap = accountsList.find(a => a.code === '3000' || a.code === '3010' || a.name.toLowerCase().includes('capital')) || { code: '3000', name: "Owner's Capital" };
@@ -1502,7 +1502,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col h-full w-full max-w-full max-h-screen bg-bg-main text-text-main font-sans antialiased selection:bg-brand-primary selection:text-white transition-colors duration-200 overflow-hidden">
-      
+
       {/* Top Wizard Bar */}
       <header className="h-14 shrink-0 border-b border-border-subtle bg-bg-card px-4 sm:px-8 flex items-center justify-between z-20">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -1510,7 +1510,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-primary/10 text-brand-primary font-medium">
             Universal ERP
           </span>
-          
+
           {/* Draft Auto-save status */}
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-[11px] font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -1563,7 +1563,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
       {/* Main Center Workspace (Flex Row, full available viewport height) */}
       <div className="flex-1 min-h-0 flex flex-row overflow-hidden w-full">
-        
+
         {/* LEFT SIDEBAR: Steps Navigation (Independent Scrollbar) */}
         <aside className="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-border-subtle bg-bg-card/60 p-4 sm:p-5 overflow-y-auto">
           <div className="space-y-1 flex-1">
@@ -1608,24 +1608,15 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
             })}
           </div>
 
-          <div className="mt-4 p-3 bg-bg-alt border border-border-subtle rounded-xl space-y-1.5 shrink-0">
-            <div className="flex items-center gap-2 text-xs font-medium text-text-main">
-              <ShieldCheck className="w-4 h-4 text-brand-emerald shrink-0" />
-              <span>International GAAP Standard</span>
-            </div>
-            <p className="text-[10px] text-text-muted leading-relaxed font-normal">
-              Pre-calibrated for global trade, automated multi-currency, and strict double-entry balancing.
-            </p>
-          </div>
         </aside>
 
         {/* RIGHT WORKSPACE: Step Content + Fixed Bottom Action Bar */}
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden bg-bg-main">
-          
+
           {/* Scrollable Form Content */}
           <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
             <div className="max-w-3xl w-full mx-auto space-y-6">
-              
+
               {/* Step Header */}
               <div className="border-b border-border-subtle pb-4">
                 <div className="flex items-center justify-between">
@@ -1657,9 +1648,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="text-[11px] text-text-muted">8 Core Industry Archetypes</span>
                     </div>
                     <h3 className="text-sm font-bold text-text-main">Select Your Primary Business Model</h3>
-                    <p className="text-xs text-text-muted">
-                      ACCUFAST tailors your navigation, vocabulary, Chart of Accounts, and workflow tools specifically to your industry.
-                    </p>
+
                   </div>
                   <div className="shrink-0">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary/10 border border-brand-primary/20 text-brand-primary text-xs font-semibold">
@@ -1817,17 +1806,6 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                 {/* Operational Diagnostic Questionnaire */}
                 <div className="p-4 bg-bg-card border border-border-subtle rounded-2xl space-y-4 shadow-xs">
-                  <div className="border-b border-border-subtle pb-2 flex items-center justify-between">
-                    <div>
-                      <h4 className="text-xs font-bold text-text-main flex items-center gap-2">
-                        <Sliders className="w-4 h-4 text-brand-primary" />
-                        <span>Operational Diagnostic &amp; Capabilities</span>
-                      </h4>
-                      <p className="text-[11px] text-text-muted mt-0.5">
-                        Fine-tune your daily operational workflow questions below. Modules adjust dynamically.
-                      </p>
-                    </div>
-                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                     {/* Trade Model */}
@@ -1857,11 +1835,11 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                     {/* Has POS */}
                     <div className="p-3 bg-bg-alt rounded-xl border border-border-subtle space-y-2">
-                      <span className="font-semibold text-text-main block">Do you need Point of Sale (POS) counter billing?</span>
+                      <span className="font-semibold text-text-main block">Do you need Point of Sale counter billing?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Counter POS)' },
-                          { val: false, label: 'No (Invoices Only)' }
+                          { val: true, label: 'Yes, Counter POS' },
+                          { val: false, label: 'No, Invoices Only' }
                         ].map(opt => (
                           <button
                             key={String(opt.val)}
@@ -1884,8 +1862,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Track physical inventory &amp; warehouse stock?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Track Stock & WAC)' },
-                          { val: false, label: 'No (Service / Non-Stock)' }
+                          { val: true, label: 'Yes, Track Stock & WAC' },
+                          { val: false, label: 'No, Service / Non-Stock' }
                         ].map(opt => (
                           <button
                             key={String(opt.val)}
@@ -1908,8 +1886,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Have employees and manage payroll / attendance?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Staff & Payroll)' },
-                          { val: false, label: 'No (Solo Operator)' }
+                          { val: true, label: 'Yes, Staff & Payroll' },
+                          { val: false, label: 'No, Solo Operator' }
                         ].map(opt => (
                           <button
                             key={String(opt.val)}
@@ -1932,8 +1910,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Operate multiple locations or retail branches?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Multi-Branch)' },
-                          { val: false, label: 'No (Single Location)' }
+                          { val: true, label: 'Yes, Multi-Branch' },
+                          { val: false, label: 'No, Single Location' }
                         ].map(opt => (
                           <button
                             key={String(opt.val)}
@@ -1956,7 +1934,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Track project job costing or client milestone contracts?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Projects & Jobs)' },
+                          { val: true, label: 'Yes, Projects & Jobs' },
                           { val: false, label: 'No' }
                         ].map(opt => (
                           <button
@@ -1980,7 +1958,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Require appointment booking calendar or scheduling?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Appointments)' },
+                          { val: true, label: 'Yes, Appointments' },
                           { val: false, label: 'No' }
                         ].map(opt => (
                           <button
@@ -2004,7 +1982,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Require membership plans, packages or renewals?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Memberships & Plans)' },
+                          { val: true, label: 'Yes, Memberships & Plans' },
                           { val: false, label: 'No' }
                         ].map(opt => (
                           <button
@@ -2025,10 +2003,10 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                     {/* Has Manufacturing / Recipes */}
                     <div className="p-3 bg-bg-alt rounded-xl border border-border-subtle space-y-2">
-                      <span className="font-semibold text-text-main block">Produce finished goods from raw materials (BOM / Recipe)?</span>
+                      <span className="font-semibold text-text-main block">Produce finished goods from raw materials?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Manufacturing / BOM)' },
+                          { val: true, label: 'Yes, Manufacturing / BOM' },
                           { val: false, label: 'No' }
                         ].map(opt => (
                           <button
@@ -2052,7 +2030,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <span className="font-semibold text-text-main block">Track batch lot numbers, FEFO &amp; expiry dates?</span>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { val: true, label: 'Yes (Batch & Expiry)' },
+                          { val: true, label: 'Yes, Batch & Expiry' },
                           { val: false, label: 'No' }
                         ].map(opt => {
                           const hasBatch = questionnaireAnswers.specializedFeatures?.includes('batch_expiry');
@@ -2091,8 +2069,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                         <span>Configured ERP Modules ({enabledModules.length} Active)</span>
                       </h4>
                       <p className="text-[11px] text-text-muted mt-0.5">
-                        These modules will be activated for your workspace. You can toggle optional modules below or adjust anytime in Settings.
-                      </p>
+                        These modules will be activated for your workspace.</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
@@ -2269,7 +2246,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
-                    { id: 'jan-dec', label: 'Jan 1 – Dec 31', desc: 'Calendar Year (Default)' },
+                    { id: 'jan-dec', label: 'Jan 1 – Dec 31', desc: 'Calendar Year' },
                     { id: 'jul-jun', label: 'Jul 1 – Jun 30', desc: 'Mid-Year Cycle' },
                     { id: 'apr-mar', label: 'Apr 1 – Mar 31', desc: 'Fiscal Year Cycle' },
                     { id: 'custom', label: 'Custom Range', desc: 'Manual Date Selection' }
@@ -2318,7 +2295,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                     onChange={(e) => setMigrationDate(e.target.value)}
                     className="w-full px-3 py-2 bg-bg-card border border-border-subtle rounded-xl text-xs text-text-main font-normal"
                   />
-                  <p className="text-[11px] text-text-muted mt-1 font-normal">All opening ledger balances and inventory will be locked as of this date.</p>
+                  <p className="text-[11px] text-text-muted mt-1 font-normal">Balances lock on this date.</p>
                 </div>
               </div>
             )}
@@ -2350,8 +2327,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       <option value="GBP">GBP - British Pound (£)</option>
                       <option value="AED">AED - UAE Dirham</option>
                       <option value="SAR">SAR - Saudi Riyal</option>
-                      <option value="CAD">CAD - Canadian Dollar (C$)</option>
-                      <option value="AUD">AUD - Australian Dollar (A$)</option>
+                      <option value="CAD">CAD - Canadian Dollar</option>
+                      <option value="AUD">AUD - Australian Dollar</option>
                       <option value="PKR">PKR - Pakistani Rupee (₨)</option>
                     </select>
                   </div>
@@ -2371,8 +2348,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       onChange={(e) => setTaxMode(e.target.value as any)}
                       className="w-full px-3 py-2 bg-bg-card border border-border-subtle rounded-xl text-xs text-text-main"
                     >
-                      <option value="exclusive">Tax Exclusive (Added on checkout)</option>
-                      <option value="inclusive">Tax Inclusive (Included in item price)</option>
+                      <option value="exclusive">Tax Exclusive</option>
+                      <option value="inclusive">Tax Inclusive</option>
                     </select>
                   </div>
                 </div>
@@ -2382,7 +2359,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="p-4 bg-bg-alt border-b border-border-subtle flex flex-wrap justify-between items-center gap-2">
                     <div>
                       <h4 className="text-xs font-bold text-text-main">Configured Tax Rates &amp; VAT</h4>
-                      <p className="text-[11px] text-text-muted font-normal">Add, edit, or customize tax percentages applied to invoices and purchases</p>
+
                     </div>
                     <button
                       type="button"
@@ -2646,7 +2623,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="sm:col-span-3">
                     <input
                       type="text"
-                      placeholder="Code (e.g. 1050)"
+                      placeholder="Code"
                       value={newAccCode}
                       onChange={(e) => setNewAccCode(e.target.value)}
                       className="w-full px-3 py-1.5 bg-bg-alt border border-border-subtle rounded-lg text-xs font-normal"
@@ -2655,7 +2632,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="sm:col-span-4">
                     <input
                       type="text"
-                      placeholder="Account Title (e.g. Payment Gateway)"
+                      placeholder="Account Title"
                       value={newAccName}
                       onChange={(e) => setNewAccName(e.target.value)}
                       className="w-full px-3 py-1.5 bg-bg-alt border border-border-subtle rounded-lg text-xs"
@@ -2842,7 +2819,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="sm:col-span-4">
                     <input
                       type="text"
-                      placeholder="Account Name (e.g. Chase Bank Operating)"
+                      placeholder="Account Name"
                       value={newCashName}
                       onChange={(e) => setNewCashName(e.target.value)}
                       className="w-full px-3 py-1.5 bg-bg-alt border border-border-subtle rounded-lg"
@@ -2863,7 +2840,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="sm:col-span-3">
                     <input
                       type="text"
-                      placeholder="A/C Number (Optional)"
+                      placeholder="A/C Number"
                       value={newCashAccNum}
                       onChange={(e) => setNewCashAccNum(e.target.value)}
                       className="w-full px-3 py-1.5 bg-bg-alt border border-border-subtle rounded-lg font-normal"
@@ -2890,8 +2867,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                 {cashAccounts.length === 0 ? (
                   <div className="p-8 border border-dashed border-border-subtle rounded-xl text-center text-xs text-text-muted">
-                    No bank or cash accounts configured yet. Add your initial accounts above if needed or proceed to the next step.
-                  </div>
+                    No bank or cash accounts configured yet.</div>
                 ) : (
                   <div className="space-y-2">
                     {cashAccounts.map((c, idx) => (
@@ -2944,7 +2920,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                 <div className="flex flex-wrap justify-between items-center bg-bg-card p-3 rounded-xl border border-border-subtle gap-2">
                   <div>
-                    <span className="text-xs font-medium text-text-muted">Total Opening Receivables (Debit)</span>
+                    <span className="text-xs font-medium text-text-muted">Total Opening Receivables</span>
                     <p className="text-lg font-normal text-brand-primary">{currencySymbol} {totalReceivables.toLocaleString()}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -2981,7 +2957,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="sm:col-span-3">
                     <input
                       type="text"
-                      placeholder="Company Name (Optional)"
+                      placeholder="Company Name"
                       value={newCustCompany}
                       onChange={(e) => setNewCustCompany(e.target.value)}
                       className="w-full px-3 py-1.5 bg-bg-alt border border-border-subtle rounded-lg"
@@ -3010,7 +2986,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                 {customersList.length === 0 ? (
                   <div className="p-8 border border-dashed border-border-subtle rounded-xl text-center space-y-1">
                     <p className="text-xs font-medium text-text-main">No customers added yet</p>
-                    <p className="text-[11px] text-text-muted font-normal">Add customers manually above or upload your existing directory via CSV / Excel.</p>
+
                   </div>
                 ) : (
                   <div className="bg-bg-card border border-border-subtle rounded-xl divide-y divide-border-subtle text-xs max-h-60 overflow-y-auto">
@@ -3055,7 +3031,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                 <div className="flex flex-wrap justify-between items-center bg-bg-card p-3 rounded-xl border border-border-subtle gap-2">
                   <div>
-                    <span className="text-xs font-medium text-text-muted">Total Opening Payables (Credit)</span>
+                    <span className="text-xs font-medium text-text-muted">Total Opening Payables</span>
                     <p className="text-lg font-normal text-rose-500">{currencySymbol} {totalPayables.toLocaleString()}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -3092,7 +3068,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="sm:col-span-3">
                     <input
                       type="text"
-                      placeholder="Company (Optional)"
+                      placeholder="Company"
                       value={newSuppCompany}
                       onChange={(e) => setNewSuppCompany(e.target.value)}
                       className="w-full px-3 py-1.5 bg-bg-alt border border-border-subtle rounded-lg"
@@ -3121,7 +3097,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                 {suppliersList.length === 0 ? (
                   <div className="p-8 border border-dashed border-border-subtle rounded-xl text-center space-y-1">
                     <p className="text-xs font-medium text-text-main">No suppliers added yet</p>
-                    <p className="text-[11px] text-text-muted font-normal">Add suppliers manually above or upload your vendor sheet via CSV / Excel.</p>
+
                   </div>
                 ) : (
                   <div className="bg-bg-card border border-border-subtle rounded-xl divide-y divide-border-subtle text-xs max-h-60 overflow-y-auto">
@@ -3252,7 +3228,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                 {productsList.length === 0 ? (
                   <div className="p-8 border border-dashed border-border-subtle rounded-xl text-center space-y-1">
                     <p className="text-xs font-medium text-text-main">No products registered yet</p>
-                    <p className="text-[11px] text-text-muted font-normal">Add products manually above or import your SKU list with barcodes and cost prices.</p>
+
                   </div>
                 ) : (
                   <div className="bg-bg-card border border-border-subtle rounded-xl divide-y divide-border-subtle text-xs max-h-60 overflow-y-auto">
@@ -3292,19 +3268,19 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                     <div className="p-4 bg-bg-alt border border-border-subtle rounded-xl text-center">
-                      <span className="text-[11px] text-text-muted uppercase font-medium">Total Assets (DR)</span>
+                      <span className="text-[11px] text-text-muted uppercase font-medium">Total Assets</span>
                       <p className="text-lg font-normal text-brand-emerald mt-1">{currencySymbol} {totalAssets.toLocaleString()}</p>
                       <p className="text-[10px] text-text-muted mt-1 font-normal">Cash, AR, Stock &amp; Fixed Assets</p>
                     </div>
 
                     <div className="p-4 bg-bg-alt border border-border-subtle rounded-xl text-center">
-                      <span className="text-[11px] text-text-muted uppercase font-medium">Total Liabilities (CR)</span>
+                      <span className="text-[11px] text-text-muted uppercase font-medium">Total Liabilities</span>
                       <p className="text-lg font-normal text-rose-500 mt-1">{currencySymbol} {totalLiabilities.toLocaleString()}</p>
                       <p className="text-[10px] text-text-muted mt-1 font-normal">Payables &amp; Vendor Dues</p>
                     </div>
 
                     <div className="p-4 bg-bg-alt border border-border-subtle rounded-xl text-center">
-                      <span className="text-[11px] text-text-muted uppercase font-medium">Owner's Capital (CR)</span>
+                      <span className="text-[11px] text-text-muted uppercase font-medium">Owner's Capital</span>
                       <p className="text-lg font-normal text-brand-primary mt-1">{currencySymbol} {calculatedCapital.toLocaleString()}</p>
                       <p className="text-[10px] text-text-muted mt-1 font-normal">Net Balancing Capital</p>
                     </div>
@@ -3313,7 +3289,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="p-3 bg-brand-emerald/10 border border-brand-emerald/20 rounded-xl flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2 text-brand-emerald font-medium">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Ledger Equation 100% Balanced (Zero Mathematical Drift)</span>
+                      <span>Ledger Equation 100% Balanced</span>
                     </div>
                     <span className="font-normal text-brand-emerald">DR {currencySymbol} {totalAssets.toLocaleString()} = CR {currencySymbol} {totalAssets.toLocaleString()}</span>
                   </div>
@@ -3348,7 +3324,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                     </div>
                     <div className="h-8 w-px bg-border-subtle hidden sm:block" />
                     <div>
-                      <span className="text-[11px] font-medium text-text-muted uppercase tracking-wider">Annual Depreciation (Est.)</span>
+                      <span className="text-[11px] font-medium text-text-muted uppercase tracking-wider">Annual Depreciation</span>
                       <p className="text-base font-semibold text-emerald-600">
                         {currencySymbol} {Math.round(annualDepreciationEst).toLocaleString()}/yr
                       </p>
@@ -3386,7 +3362,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                 <div className="p-4 bg-bg-card border border-border-subtle rounded-xl space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
                     <span className="text-xs font-semibold text-text-main">Add Fixed Asset Entry</span>
-                    <span className="text-[11px] text-text-muted">Enter asset details, purchase cost, useful life & depreciation</span>
+
                   </div>
 
                   {/* Row 1: Name, Category, Description */}
@@ -3452,7 +3428,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       />
                     </div>
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="text-[11px] font-medium text-text-muted">Life (Years) *</label>
+                      <label className="text-[11px] font-medium text-text-muted">Life, years *</label>
                       <input
                         type="number"
                         min="1"
@@ -3469,10 +3445,10 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                         onChange={(e) => setNewAssetDepMethod(e.target.value as any)}
                         className="w-full px-3 py-2 bg-bg-alt border border-border-subtle rounded-lg focus:outline-none focus:border-brand-primary"
                       >
-                        <option value="Straight-Line">Straight-Line (Standard)</option>
-                        <option value="Reducing-Balance">Reducing-Balance (Accelerated)</option>
+                        <option value="Straight-Line">Straight-Line</option>
+                        <option value="Reducing-Balance">Reducing-Balance</option>
                         <option value="Units-of-Production">Units-of-Production</option>
-                        <option value="None">None (Non-Depreciable / Land)</option>
+                        <option value="None">None</option>
                       </select>
                     </div>
                     <div className="sm:col-span-2 space-y-1">
@@ -3501,7 +3477,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       />
                     </div>
                     <div className="sm:col-span-4 space-y-1">
-                      <label className="text-[11px] font-medium text-text-muted">Serial # / Tag Code (Optional)</label>
+                      <label className="text-[11px] font-medium text-text-muted">Serial # / Tag Code</label>
                       <input
                         type="text"
                         placeholder="e.g. SN-8942-X, AST-2026-001"
@@ -3528,7 +3504,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   <div className="p-8 border border-dashed border-border-subtle rounded-xl text-center text-xs text-text-muted space-y-2">
                     <Package className="w-8 h-8 text-text-muted/60 mx-auto" />
                     <p className="font-medium text-text-main">No fixed assets registered yet</p>
-                    <p className="text-[11px]">Add opening fixed assets above or upload via template. You can also skip and manage them later in Finance &gt; Assets.</p>
+
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -3608,9 +3584,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                       </span>
                     </div>
                     <h4 className="text-xs font-bold text-text-main">Operating Expenditure &amp; Revenue Targets</h4>
-                    <p className="text-[11px] text-text-muted mt-0.5">
-                      Define annual budget allocations for key expense accounts and sales targets. You can edit or expand these anytime in Department Budgets.
-                    </p>
+
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="px-3 py-1.5 rounded-xl bg-bg-alt border border-border-subtle text-right">
@@ -3735,7 +3709,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                 </div>
 
                 <div className="p-3 bg-bg-alt/60 border border-border-subtle rounded-xl flex items-center justify-between text-[11px] text-text-muted">
-                  <span>Pro-tip: You can leave amounts as 0.00 if you wish to configure department budgets later.</span>
+
                   <span className="font-medium text-brand-primary">Fully Optional</span>
                 </div>
               </div>
@@ -3797,7 +3771,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                         onClick={() => downloadProductBulkTemplate('csv')}
                         className="w-full py-1.5 bg-bg-alt hover:bg-bg-card border border-border-subtle rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <Download className="w-3 h-3" /> Template (.csv)
+                        <Download className="w-3 h-3" /> Template
                       </button>
                       <button
                         onClick={() => bulkProdFileRef.current?.click()}
@@ -3823,7 +3797,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                         onClick={() => downloadCustomerBulkTemplate('csv')}
                         className="w-full py-1.5 bg-bg-alt hover:bg-bg-card border border-border-subtle rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <Download className="w-3 h-3" /> Template (.csv)
+                        <Download className="w-3 h-3" /> Template
                       </button>
                       <button
                         onClick={() => bulkCustFileRef.current?.click()}
@@ -3849,7 +3823,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                         onClick={() => downloadSupplierBulkTemplate('csv')}
                         className="w-full py-1.5 bg-bg-alt hover:bg-bg-card border border-border-subtle rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <Download className="w-3 h-3" /> Template (.csv)
+                        <Download className="w-3 h-3" /> Template
                       </button>
                       <button
                         onClick={() => bulkSuppFileRef.current?.click()}
@@ -3863,8 +3837,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
 
                 <div className="p-4 bg-bg-card border border-dashed border-border-subtle rounded-xl text-center space-y-1">
                   <FileSpreadsheet className="w-6 h-6 text-text-muted mx-auto" />
-                  <p className="text-xs font-medium text-text-main">Universal CSV and Excel (.xlsx) Compatibility</p>
-                  <p className="text-[11px] text-text-muted font-normal">All templates are calibrated to match backend schema specifications.</p>
+                  <p className="text-xs font-medium text-text-main">Universal CSV and Excel Compatibility</p>
+
                 </div>
               </div>
             )}
@@ -3889,7 +3863,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                     { label: '4-digit GAAP Chart of Accounts initialized', status: 'Passed' },
                     { label: 'Double-entry accounting equation in balance', status: 'Passed' },
                     { label: 'Multi-tax rates configured for sales & checkout', status: 'Passed' },
-                    { label: 'Backup engine (.zip) primed for auto-archival', status: 'Passed' }
+                    { label: 'Backup engine primed for auto-archival', status: 'Passed' }
                   ].map((chk, i) => (
                     <div key={i} className="p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -3908,7 +3882,7 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
               <div className="space-y-4">
                 <div className="p-4 bg-bg-card border border-border-subtle rounded-2xl space-y-4">
                   <h3 className="text-sm font-bold text-text-main font-display">Workspace Configuration Summary</h3>
-                  
+
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div className="p-3 bg-bg-alt rounded-xl border border-border-subtle">
                       <span className="text-[10px] uppercase text-text-muted">Business</span>
@@ -3964,8 +3938,8 @@ export default function SetupWizard({ onComplete, onSkip }: SetupWizardProps) {
                   {/* One-click ZIP backup export */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-bg-alt border border-border-subtle rounded-xl">
                     <div>
-                      <h4 className="text-xs font-bold text-text-main">Download Initial Backup Archive (.zip)</h4>
-                      <p className="text-[11px] text-text-muted font-normal">Download a full enterprise ZIP archive containing all accounts, settings, and invoices.</p>
+                      <h4 className="text-xs font-bold text-text-main">Download Initial Backup Archive</h4>
+
                     </div>
                     <button
                       onClick={handleDownloadInitialBackup}

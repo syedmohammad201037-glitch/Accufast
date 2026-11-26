@@ -166,9 +166,7 @@ export default function DeveloperSettings() {
               <h2 className="text-sm font-bold uppercase tracking-wider text-text-main font-display">
                 Enterprise REST API Keys
               </h2>
-              <p className="text-xs text-text-muted mt-0.5">
-                Authenticate external eCommerce platforms, third-party apps, or custom POS hardware.
-              </p>
+
             </div>
           </div>
 
@@ -263,9 +261,7 @@ export default function DeveloperSettings() {
               <h2 className="text-sm font-bold uppercase tracking-wider text-text-main font-display">
                 Real-Time Event Webhooks
               </h2>
-              <p className="text-xs text-text-muted mt-0.5">
-                Dispatch signed JSON payloads to your servers whenever sales, inventory adjustments, or ledger entries post.
-              </p>
+
             </div>
           </div>
 
@@ -379,9 +375,9 @@ export default function DeveloperSettings() {
                   onChange={(e) => setKeyScope(e.target.value as any)}
                   className="w-full bg-bg-alt border border-border-subtle p-2 rounded-lg text-text-main focus:outline-none focus:border-brand-primary cursor-pointer"
                 >
-                  <option value="read_only">Read-Only (Analytics & Catalog sync)</option>
-                  <option value="pos_only">POS Terminal (Read inventory + post sales)</option>
-                  <option value="full_access">Full Access (Read & Write all ERP modules)</option>
+                  <option value="read_only">Read-Only</option>
+                  <option value="pos_only">POS Terminal</option>
+                  <option value="full_access">Full Access</option>
                 </select>
               </div>
 

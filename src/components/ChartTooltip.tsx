@@ -28,12 +28,12 @@ export function ModernChartTooltip({
   const currentTotal = totalLiquidity || payload.reduce((sum, p) => sum + (typeof p.value === 'number' ? Math.max(0, p.value) : 0), 0);
 
   return (
-    <div className="bg-bg-card/95 backdrop-blur-md border border-border-subtle shadow-xl rounded-xl p-3 min-w-[190px] max-w-[290px] pointer-events-none transition-all duration-150 ease-out z-50">
+    <div className="bg-bg-card border border-border-subtle shadow-lg rounded-xl p-3 min-w-[190px] max-w-[290px] pointer-events-none transition-all duration-150 ease-out z-50">
       {/* Tooltip Header */}
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-border-subtle/80">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-          <p className="text-xs font-semibold text-text-main truncate font-display">
+          <p className="text-xs font-medium text-text-main truncate">
             {titlePrefix ? `${titlePrefix}: ` : ''}{label || payload[0]?.name || 'Detail'}
           </p>
         </div>

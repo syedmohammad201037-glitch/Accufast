@@ -112,22 +112,22 @@ const countries = [
 
 const PAGE_PERMISSIONS = [
   { id: 'dashboard', label: 'Dashboard', category: 'General' },
-  
+
   // Masters
   { id: 'accounts', label: 'Chart of Accounts', category: 'Masters' },
   { id: 'customers', label: 'Customers', category: 'Masters' },
   { id: 'suppliers', label: 'Suppliers', category: 'Masters' },
   { id: 'inventory', label: 'Products & Services', category: 'Masters' },
-  
+
   // Transactions
-  { id: 'pos', label: 'Sales (POS)', category: 'Transactions' },
-  { id: 'invoices', label: 'Sales (Invoices)', category: 'Transactions' },
+  { id: 'pos', label: 'Sales', category: 'Transactions' },
+  { id: 'invoices', label: 'Sales', category: 'Transactions' },
   { id: 'orders', label: 'Purchase Orders', category: 'Transactions' },
   { id: 'bills', label: 'Purchase Bills', category: 'Transactions' },
   { id: 'expenses', label: 'Expenses', category: 'Transactions' },
-  { id: 'receipts', label: 'Receipts (In)', category: 'Transactions' },
-  { id: 'payments', label: 'Payments (Out)', category: 'Transactions' },
-  
+  { id: 'receipts', label: 'Receipts', category: 'Transactions' },
+  { id: 'payments', label: 'Payments', category: 'Transactions' },
+
   // Accounting
   { id: 'journal', label: 'Journal Entries / Equity', category: 'Accounting' },
   { id: 'ledger', label: 'General Ledger', category: 'Accounting' },
@@ -143,7 +143,7 @@ const PAGE_PERMISSIONS = [
 
 const MANAGEABLE_PAGES = [
   { id: 'dashboard', label: 'Dashboard & Overview', category: 'General' },
-  { id: 'pos', label: 'POS Terminal (Quick Sales)', category: 'Sales' },
+  { id: 'pos', label: 'POS Terminal', category: 'Sales' },
   { id: 'invoices', label: 'Sales Invoices & Credits', category: 'Sales' },
   { id: 'recurring', label: 'Recurring Invoices', category: 'Sales' },
   { id: 'estimates', label: 'Estimates & Quotations', category: 'Sales' },
@@ -167,7 +167,7 @@ export default function Settings() {
   const { accounts, subscribeAccounts, ensureMandatoryAccounts } = useAccountingStore();
   const { users, subscribeUsers, updateUser } = useUserStore();
   const { addToast } = useUIStore();
-  
+
   const [activeTab, setActiveTab] = useState<'general' | 'invoice-designer' | 'users' | 'erp-modules' | 'system'>('general');
   const [systemSubTab, setSystemSubTab] = useState<'backup' | 'languages' | 'security' | 'developer'>('backup');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -247,12 +247,12 @@ export default function Settings() {
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    
+
     if (file.size > 200 * 1024) {
       addToast?.("Logo image size should be under 200KB. Please choose a smaller image.", "error");
       return;
     }
-    
+
     const reader = new FileReader();
     reader.onload = (event) => {
       const base64String = event.target?.result as string;
@@ -487,7 +487,7 @@ export default function Settings() {
       <div className="p-8 flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in zoom-in duration-500 italic">
         <ShieldCheck className="w-16 h-16 text-text-muted/20 mb-4" />
         <h2 className="text-xl font-bold text-text-main font-display">Administrative Clearance Required</h2>
-        <p className="text-text-muted max-w-sm mt-2 font-medium">Only administrators or owners can modify organization-wide settings and security protocols.</p>
+
       </div>
     );
   }
@@ -509,7 +509,7 @@ export default function Settings() {
             <h1 className="text-2xl font-semibold text-text-main tracking-tight font-display">
               Settings & Account Mappings
             </h1>
-            <p className="text-xs text-text-muted font-normal">Manage organization profiles, default chart accounts, multi-users, backup & restore.</p>
+
           </div>
         </div>
       </div>
@@ -599,7 +599,7 @@ export default function Settings() {
             <div className="flex items-center justify-between bg-bg-card p-6 border-b border-border-subtle">
               <div>
                 <h2 className="text-lg font-semibold text-text-main">Active Personnel</h2>
-                <p className="text-xs text-text-muted mt-0.5">Manage team access and role permissions</p>
+
               </div>
               <div className="flex items-center gap-3">
                 <div className="bg-bg-main px-3 py-1.5 rounded-xl border border-border-subtle text-xs font-medium text-text-muted">
@@ -661,7 +661,7 @@ export default function Settings() {
 
                           {isSelf ? (
                             <span className="text-xs font-medium text-text-muted bg-bg-main px-3 py-1.5 rounded-lg border border-border-subtle">
-                              Current Admin (You)
+                              Current Admin
                             </span>
                           ) : isApproved ? (
                             <button
@@ -716,7 +716,7 @@ export default function Settings() {
                               </button>
                             </div>
                           </div>
-                          
+
                           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                             {MANAGEABLE_PAGES.map(page => {
                               const hasAccess = uAllowed.includes(page.id);
@@ -1010,9 +1010,6 @@ export default function Settings() {
                 </div>
               </div>
 
-              <div className="text-center text-[10px] text-text-muted italic">
-                * Note: Real PDF documents utilize vector rendering of all borders and emblems.
-              </div>
             </div>
           </form>
         </div>
@@ -1115,7 +1112,7 @@ export default function Settings() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-text-muted block">Account Code (Optional)</label>
+                  <label className="text-xs font-medium text-text-muted block">Account Code</label>
                   <input
                     type="text"
                     placeholder="e.g. 1012"
@@ -1131,9 +1128,9 @@ export default function Settings() {
                     value={newAccType}
                     onChange={e => setNewAccType(e.target.value as AccountType)}
                   >
-                    <option value={AccountType.ASSET}>Asset (Cash / Bank)</option>
-                    <option value={AccountType.INCOME}>Income (Revenue)</option>
-                    <option value={AccountType.EXPENSE}>Expense (Operations)</option>
+                    <option value={AccountType.ASSET}>Asset</option>
+                    <option value={AccountType.INCOME}>Income</option>
+                    <option value={AccountType.EXPENSE}>Expense</option>
                     <option value={AccountType.LIABILITY}>Liability</option>
                   </select>
                 </div>

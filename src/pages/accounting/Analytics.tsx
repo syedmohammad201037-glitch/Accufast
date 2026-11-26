@@ -84,7 +84,7 @@ const CustomTooltip = ({ active, payload, label, currency }: ChartTooltipProps) 
               nameLower.includes('quantity') || 
               nameLower.includes('limit') || 
               nameLower.includes('rate');
-            
+
             const displayValue = typeof entry.value === 'number'
               ? (isNonCurrency 
                   ? `${entry.value.toLocaleString()} Units` 
@@ -345,7 +345,7 @@ export default function Analytics() {
   const balanceHealthRadar = useMemo(() => {
     const assetAccounts = accounts.filter(a => a.type === AccountType.ASSET);
     const liabilityAccounts = accounts.filter(a => a.type === AccountType.LIABILITY);
-    
+
     const assets = assetAccounts.reduce((s, a) => s + a.balance, 0);
     const liabilities = liabilityAccounts.reduce((s, a) => s + a.balance, 0);
 
@@ -459,7 +459,7 @@ export default function Analytics() {
 
   return (
     <div className="pb-16 animate-in fade-in duration-300">
-      
+
       {/* HEADER SECTION with modern card layout */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 bg-bg-card p-6 rounded-3xl border border-border-subtle shadow-sm">
         <div>
@@ -542,7 +542,7 @@ export default function Analytics() {
           {/* TAB 1: FINANCIAL PERFORMANCE TAB */}
           {activeTab === 'performance' && (
             <div className="space-y-8">
-              
+
               {/* KPI cards: same window as the charts, real trend lines, change vs previous period */}
               <section className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3">
                 {summaryMetrics.map((met) => (
@@ -563,7 +563,7 @@ export default function Analytics() {
 
               {/* DUAL MAIN CHART GRID */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                
+
                 {/* CHART 1: MONTHLY SALES REVENUE & NET PROFIT TRAJECTORY */}
                 <div className="lg:col-span-8 bg-bg-card border border-border-subtle rounded-2xl p-6 shadow-sm hover:border-border-subtle/80 transition-all flex flex-col justify-between">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle/50 pb-5 mb-6">
@@ -595,7 +595,7 @@ export default function Analytics() {
                         <p className="text-[11px] font-sans mt-1">Add sales entries to view monthly trends</p>
                       </div>
                     ) : (
-                      <ComboChart data={salesRevenueTrend} fmt={(v) => formatYAxisCurrency(v, currency)} series={[{ key: 'revenue', name: 'Sales Revenue', color: C.indigo }, { key: 'cogs', name: 'Cost of Goods (COGS)', color: C.amber }, { key: 'profit', name: 'Net Profit', color: C.emerald, type: 'line' } as any]} />
+                      <ComboChart data={salesRevenueTrend} fmt={(v) => formatYAxisCurrency(v, currency)} series={[{ key: 'revenue', name: 'Sales Revenue', color: C.indigo }, { key: 'cogs', name: 'Cost of Goods', color: C.amber }, { key: 'profit', name: 'Net Profit', color: C.emerald, type: 'line' } as any]} />
                     )}
                   </div>
 
@@ -621,12 +621,12 @@ export default function Analytics() {
                       <div className="text-center p-6 text-text-muted opacity-80 font-sans">
                         <ShieldAlert className="w-8 h-8 mx-auto mb-2 text-text-muted/40" />
                         <p className="font-semibold text-xs uppercase tracking-wider">No Expenses Recorded</p>
-                        <p className="text-[10px] mt-1">There are no operational expense ledger posts within this filter period.</p>
+
                       </div>
                     ) : (
                       <>
                         <DoughnutChart data={expenseBreakdown} fmt={(v) => formatCurrency(v, currency)} legend={false} centerLabel="Total Costs" centerValue={formatCurrency(expenseBreakdown.reduce((s, i) => s + i.value, 0), currency)} />
-                        
+
                         {/* Centered sum indicator */}
                         <div className="absolute text-center pointer-events-none">
                           <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Total Costs</p>
@@ -684,10 +684,10 @@ export default function Analytics() {
                       <div className="text-center p-6 text-text-muted opacity-80 font-sans">
                         <Activity className="w-8 h-8 mx-auto mb-2 text-text-muted/40 animate-pulse" />
                         <p className="font-semibold text-xs uppercase tracking-wider">No Transaction Activity</p>
-                        <p className="text-[11px] mt-1">No sales or purchase records exist within the chosen timeline.</p>
+
                       </div>
                     ) : (
-                      <GroupedBarChart data={inflowOutflowMoM} fmt={(v) => formatYAxisCurrency(v, currency)} series={[{ key: 'Inflows', name: 'Inflows (Sales)', color: C.emerald }, { key: 'Outflows', name: 'Outflows (Costs & Purchases)', color: C.rose }]} />
+                      <GroupedBarChart data={inflowOutflowMoM} fmt={(v) => formatYAxisCurrency(v, currency)} series={[{ key: 'Inflows', name: 'Inflows', color: C.emerald }, { key: 'Outflows', name: 'Outflows', color: C.rose }]} />
                     )}
                   </div>
 
@@ -695,7 +695,6 @@ export default function Analytics() {
                     💡 <span className="font-semibold text-text-main">Interpretation:</span> Tall <span className="text-brand-emerald font-semibold">Green Columns</span> signify maximum invoice receipts relative to bills paid (<span className="text-brand-rose font-semibold">Red Columns</span>). A positive delta secures overall treasury health.
                   </div>
                 </div>
-
 
                 {/* EXTRA CHARTS */}
                 <ChartCard className="lg:col-span-4" title="Net Margin %" subtitle="Profit ÷ revenue by month" badge="Margin %">
@@ -717,7 +716,7 @@ export default function Analytics() {
           {/* TAB 2: BALANCE SHEET & LIQUIDITY HEALTH TAB */}
           {activeTab === 'balance_health' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              
+
               {/* BALANCE SHEET SPLIT COMPOSITION BAR GAUGE */}
               <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col justify-between">
                 <div>
@@ -742,11 +741,11 @@ export default function Analytics() {
                         displayName = 'Total Tangible & Intangible Assets';
                         description = 'Resources, accounts receivable, physical inventory, and liquid bank holdings';
                       } else if (struct.name === 'Total Liabilities') {
-                        displayName = 'Total Obligations (Liabilities)';
+                        displayName = 'Total Obligations';
                         description = 'Amounts owed to suppliers, credit accounts, outstanding taxes, and loans';
                       } else if (struct.name === 'Owner Equity') {
                         displayName = 'Retained Owner Equity';
-                        description = 'The true net value of your enterprise (Assets remaining after paying all liabilities)';
+                        description = 'The true net value of your enterprise';
                       }
 
                       return (
@@ -763,7 +762,7 @@ export default function Analytics() {
                               {formatCurrency(struct.value, currency)}
                             </span>
                           </div>
-                          
+
                           {/* Modern smooth gauge bar */}
                           <div className="h-3.5 bg-bg-alt rounded-full overflow-hidden flex items-stretch">
                             <motion.div 
@@ -816,12 +815,9 @@ export default function Analytics() {
                   <div className="flex items-center gap-1.5 font-bold text-text-main uppercase text-[10px] tracking-wide">
                     <Zap className="w-3.5 h-3.5 text-brand-gold" /> System Analytics Diagnosis
                   </div>
-                  <p className="leading-relaxed">
-                    A balanced, widely distributed pentagonal shape represents safe cash cushions and sound assets. Solvency parameters are safely structured within standard low-risk zones.
-                  </p>
+
                 </div>
               </div>
-
 
               <ChartCard className="lg:col-span-12" title="Overall Health Score" subtitle="Average of solvency indicators" badge="Gauge" h={190}>
                 <GaugeChart value={healthScore} max={100} suffix="" label="Out of 100" height={180} />
@@ -832,7 +828,7 @@ export default function Analytics() {
           {/* TAB 3: STOCK VALUATION & CAPITAL ASSET DEPTH TAB */}
           {activeTab === 'inventory_assets' && (
             <div className="space-y-8">
-              
+
               {/* FILTERING CONTROLS CARD & CHART CONTAINER */}
               <div className="bg-bg-card border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle/50 pb-5 mb-6">
@@ -867,10 +863,10 @@ export default function Analytics() {
                     <div className="h-full flex flex-col items-center justify-center p-8 text-center text-text-muted opacity-80">
                       <ShieldAlert className="w-10 h-10 mb-2 text-text-muted/60" />
                       <p className="font-semibold text-xs uppercase tracking-wider">No Catalog Products Available</p>
-                      <p className="text-[11px] font-sans mt-1">There are no inventory products cataloged under this category</p>
+
                     </div>
                   ) : (
-                    <DualAxisChart data={inventoryChartData} fmt={(v) => v.toLocaleString()} rightFmt={(v) => formatYAxisCurrency(v, currency)} series={[{ key: 'Stocks', name: 'Physical Stock (Units)', color: C.amber }, { key: 'Valuation', name: `Asset Value (${currency})`, color: C.indigo, axis: 'right' } as any]} />
+                    <DualAxisChart data={inventoryChartData} fmt={(v) => v.toLocaleString()} rightFmt={(v) => formatYAxisCurrency(v, currency)} series={[{ key: 'Stocks', name: 'Physical Stock', color: C.amber }, { key: 'Valuation', name: `Asset Value (${currency})`, color: C.indigo, axis: 'right' } as any]} />
                   )}
                 </div>
 
@@ -920,9 +916,7 @@ export default function Analytics() {
                     <h3 className="text-base font-bold text-text-main">
                       Catalog Asset Valuation Sheet
                     </h3>
-                    <p className="text-xs text-text-muted mt-0.5">
-                      Drilldown of inventory quantities, raw item costs, and active warehouse assets.
-                    </p>
+
                   </div>
                   <span className="text-xs font-mono font-bold text-text-muted bg-bg-alt px-3 py-1.5 rounded-xl border border-border-subtle">
                     Count: {inventoryTableData.length} Products

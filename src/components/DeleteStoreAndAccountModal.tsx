@@ -257,7 +257,7 @@ export default function DeleteStoreAndAccountModal({ isOpen, onClose, mode }: De
               <div className="space-y-1.5 pt-1">
                 <label className="block text-[11px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-rose-500" />
-                  Account Password (Required for Firebase Auth Account Deletion)
+                  Account Password
                 </label>
                 <input
                   type="password"

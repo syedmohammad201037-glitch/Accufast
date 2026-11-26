@@ -487,7 +487,8 @@ export default function Dashboard() {
         <KpiCard
           title="Revenue"
           icon={TrendingUp}
-          color="#3b82f6"
+          color="#FE9F43"
+          solid
           value={<AnimatedCounter value={kpiTotals.revenue} currency={tenant?.currency || 'USD'} />}
           subText={`${periodCounts.sales} sales · ${periodLabel}`}
           data={kpiSparklines.revenue}
@@ -498,7 +499,8 @@ export default function Dashboard() {
         <KpiCard
           title="Expenses"
           icon={TrendingDown}
-          color="#f59e0b"
+          color="#092C4C"
+          solid
           value={<AnimatedCounter value={kpiTotals.expenses} currency={tenant?.currency || 'USD'} />}
           subText={`${periodCounts.outflows} outflows · ${periodLabel}`}
           data={kpiSparklines.expenses}
@@ -510,7 +512,8 @@ export default function Dashboard() {
         <KpiCard
           title="Net Profit"
           icon={DollarSign}
-          color="#10b981"
+          color="#0F9385"
+          solid
           value={<AnimatedCounter value={kpiTotals.profit} currency={tenant?.currency || 'USD'} />}
           subText={`${periodMargin}% margin · ${periodLabel}`}
           data={kpiSparklines.profit}
@@ -521,7 +524,8 @@ export default function Dashboard() {
         <KpiCard
           title="Cash & Bank"
           icon={Wallet}
-          color="#8b5cf6"
+          color="#165EF0"
+          solid
           value={<AnimatedCounter value={stats.cashBalance} currency={tenant?.currency || 'USD'} />}
           subText={`${stats.cashPct}% Cash · ${stats.bankPct}% Bank`}
           data={kpiSparklines.liquid}
@@ -1152,7 +1156,7 @@ export default function Dashboard() {
                         </span>
                       </div>
                       <div className="p-3 bg-bg-alt/50 border border-border-subtle rounded-lg">
-                        <span className="text-[10px] font-semibold text-text-muted uppercase block">Cost of Goods (COGS)</span>
+                        <span className="text-[10px] font-semibold text-text-muted uppercase block">Cost of Goods</span>
                         <span className="text-sm font-bold font-mono text-amber-500">
                           {formatCurrency(kpiTotals.cogs, tenant?.currency || 'PKR')}
                         </span>
@@ -1171,7 +1175,7 @@ export default function Dashboard() {
                         <span className="font-mono text-text-main font-semibold">{formatCurrency(kpiTotals.revenue, tenant?.currency || 'PKR')}</span>
                       </div>
                       <div className="flex justify-between items-center text-text-muted">
-                        <span>Less: Cost of Goods Sold (COGS):</span>
+                        <span>Less: Cost of Goods Sold:</span>
                         <span className="font-mono text-amber-500 font-semibold">- {formatCurrency(kpiTotals.cogs, tenant?.currency || 'PKR')}</span>
                       </div>
                       <div className="flex justify-between items-center text-text-main font-semibold pt-1 border-t border-border-subtle">
@@ -1179,7 +1183,7 @@ export default function Dashboard() {
                         <span className="font-mono text-emerald-500">{formatCurrency(kpiTotals.grossProfit, tenant?.currency || 'PKR')}</span>
                       </div>
                       <div className="flex justify-between items-center text-text-muted">
-                        <span>Less: Operating Expenses (Overhead):</span>
+                        <span>Less: Operating Expenses:</span>
                         <span className="font-mono text-rose-500 font-semibold">- {formatCurrency(Math.max(0, kpiTotals.expenses - kpiTotals.cogs), tenant?.currency || 'PKR')}</span>
                       </div>
                       <div className="flex justify-between items-center text-text-main font-bold pt-1.5 border-t border-border-subtle text-sm">
@@ -1203,14 +1207,14 @@ export default function Dashboard() {
                   <div className="space-y-4">
                     <div className="p-4 bg-bg-alt border border-border-subtle rounded-xl flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-medium text-text-muted block">Total Spendings (COGS + Operating Expenses) · {periodLabel}</span>
+                        <span className="text-xs font-medium text-text-muted block">Total Spendings · {periodLabel}</span>
                         <span className="text-xl font-bold font-mono text-text-main">{formatCurrency(kpiTotals.expenses, tenant?.currency || 'PKR')}</span>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="p-3 bg-bg-alt/50 border border-border-subtle rounded-lg">
-                        <span className="text-[10px] font-semibold text-text-muted uppercase block">Cost of Goods (COGS)</span>
+                        <span className="text-[10px] font-semibold text-text-muted uppercase block">Cost of Goods</span>
                         <span className="text-base font-bold font-mono text-amber-500">{formatCurrency(kpiTotals.cogs, tenant?.currency || 'PKR')}</span>
                         <span className="text-[10.5px] text-text-muted block mt-0.5">Sold product inventory cost</span>
                       </div>

@@ -1,6 +1,9 @@
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, Box, BookOpen, BarChart3, Settings, LogOut, ChevronRight, Cpu, Link2, Bell, Users, Receipt, Truck, Users2, Wallet, ArrowRightLeft, Search, Command, Zap, Globe, Ghost, Sparkles, Sun, Moon, Database, FileText, DollarSign, History, FileCheck, Scale, Coins, CreditCard, Activity, Keyboard, ShieldCheck, Building2, ArrowDownLeft, ArrowUpRight, CheckCheck, Trash2, X, Gauge, MessageSquare, Store, Boxes, FileSpreadsheet, FolderArchive, PieChart, Calendar, Factory, FolderKanban, UtensilsCrossed, CalendarCheck, Building, RotateCcw, ScanBarcode, ExternalLink, Tag, Smartphone, Clock, HardHat, Timer, Dumbbell, Star, Gift, Bike } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Box, BookOpen, BarChart3, Settings, LogOut, ChevronRight, Cpu, Link2, Bell, Users, Receipt, Truck, Users2, Wallet, ArrowRightLeft, Search, Command, Zap, Globe, Ghost, Sparkles, Sun, Moon, Database, FileText, DollarSign, History, FileCheck, Scale, Coins, CreditCard, Activity, Keyboard, ShieldCheck, Building2, ArrowDownLeft, ArrowUpRight, CheckCheck, Trash2, X, Gauge, MessageSquare, Store, Boxes, FileSpreadsheet, FolderArchive, PieChart, Calendar, Factory, FolderKanban, UtensilsCrossed, CalendarCheck, Building, RotateCcw, ScanBarcode, ExternalLink, Tag, Smartphone, Clock, HardHat, Timer, Dumbbell, Star, Gift, Bike, Lock } from 'lucide-react';
+import LockScreenGate from './auth/LockScreenGate';
+import VerifyBanner from './auth/VerifyBanner';
+import { useLockStore } from '../store/useLockStore';
 import { isModuleActive } from '../lib/business-modules';
 import { getBusinessTerminology } from '../lib/business-terminology';
 import GraphicsOptimizerModal from './GraphicsOptimizerModal';
@@ -123,7 +126,7 @@ const getNavItems = (tenant?: any) => {
 };
 
 const ACCENT_THEMES = [
-  { id: 'theme-emerald', color: 'bg-emerald-500 border border-emerald-300', label: 'Official Emerald (Default)' },
+  { id: 'theme-emerald', color: 'bg-emerald-500 border border-emerald-300', label: 'Official Emerald' },
   { id: 'theme-blue', color: 'bg-neutral-900 border border-neutral-700', label: 'Midnight Obsidian' },
   { id: 'theme-graphite', color: 'bg-slate-700 border border-slate-500', label: 'Graphite Sapphire' },
   { id: 'theme-coal', color: 'bg-neutral-700 border border-neutral-500', label: 'Industrial Coal' },
@@ -152,17 +155,17 @@ function SideRow({ to, label, icon: Icon, active, expanded, starred, onStar, ind
         to={to}
         title={label}
         className={cn(
-          "flex items-center h-9 rounded-xl text-[13px] font-medium transition-all duration-150",
+          "flex items-center h-10 rounded-lg text-[14px] font-medium transition-colors duration-150",
           expanded ? (indent ? "gap-2.5 pl-6 pr-8" : "gap-3 px-3 pr-8") : "justify-center px-0 mx-1",
           active 
-            ? "bg-slate-900 text-white font-semibold shadow-xs" 
-            : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/80"
+            ? "bg-brand-primary/10 text-brand-primary font-semibold" 
+            : "text-slate-600 hover:text-brand-primary hover:bg-brand-primary/5"
         )}
       >
         {Icon ? (
-          <Icon className={cn("w-4 h-4 shrink-0 transition-colors", active ? "text-white" : "text-slate-500 group-hover:text-slate-900")} />
+          <Icon className={cn("w-4 h-4 shrink-0 transition-colors", active ? "text-brand-primary" : "text-slate-500 group-hover:text-brand-primary")} />
         ) : indent ? (
-          <span className={cn("w-1.5 h-1.5 rounded-full shrink-0 transition-colors", active ? "bg-white" : "bg-slate-400 group-hover:bg-slate-700")} />
+          <span className={cn("w-1.5 h-1.5 rounded-full shrink-0 transition-colors", active ? "bg-brand-primary" : "bg-slate-300 group-hover:bg-brand-primary")} />
         ) : null}
         {expanded && <span className="truncate">{label}</span>}
       </Link>
@@ -174,11 +177,11 @@ function SideRow({ to, label, icon: Icon, active, expanded, starred, onStar, ind
           className={cn(
             "absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md transition-opacity cursor-pointer",
             starred 
-              ? (active ? "opacity-100 text-amber-300" : "opacity-100 text-amber-500") 
+              ? "opacity-100 text-amber-500" 
               : "opacity-0 group-hover:opacity-100 text-slate-400 hover:text-amber-500"
           )}
         >
-          <Star className={cn("w-3.5 h-3.5", starred ? (active ? "fill-amber-300 text-amber-300" : "fill-amber-400 text-amber-500") : "text-slate-400")} />
+          <Star className={cn("w-3.5 h-3.5", starred ? "fill-amber-400 text-amber-500" : "text-slate-400")} />
         </button>
       )}
     </motion.div>
@@ -840,9 +843,9 @@ export default function Layout() {
                 }
               }}
               aria-label="Toggle sidebar"
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-text-main hover:bg-bg-alt transition-colors cursor-pointer border border-border-subtle/40 shrink-0"
+              className="w-7 h-7 rounded-full flex items-center justify-center bg-brand-primary text-white hover:bg-brand-bright transition-colors cursor-pointer shrink-0"
             >
-              <Box className="w-5 h-5 text-text-main" />
+              <Box className="w-4 h-4 text-white" />
             </button>
 
             <div 
@@ -857,7 +860,7 @@ export default function Layout() {
           <div className="flex-1 max-w-sm hidden md:block">
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="w-full flex items-center justify-between bg-bg-alt/70 hover:bg-bg-alt border border-border-subtle/70 hover:border-brand-primary/40 px-3 py-1.5 rounded-xl text-text-muted hover:text-text-main transition-all cursor-pointer text-xs font-medium shadow-2xs"
+              className="w-full flex items-center justify-between bg-white hover:bg-white border border-border-subtle hover:border-brand-primary px-3 py-2 rounded-lg text-text-muted hover:text-text-main transition-all cursor-pointer text-xs font-medium shadow-2xs"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search className="w-3.5 h-3.5 text-text-muted shrink-0" />
@@ -870,6 +873,16 @@ export default function Layout() {
           {/* Right: Minimal Quick Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
             
+            {/* Lock screen */}
+            <button
+              onClick={() => useLockStore.getState().lock()}
+              className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer border border-border-subtle bg-white text-text-muted hover:text-brand-primary hover:border-brand-primary shrink-0"
+              title="Lock screen"
+              aria-label="Lock screen"
+            >
+              <Lock className="w-4 h-4" />
+            </button>
+
             {/* Star / Favorite Current Page Button */}
             <button
               onClick={(e) => toggleStar(location.pathname, e)}
@@ -879,7 +892,7 @@ export default function Layout() {
                   ? "bg-amber-500/10 border-amber-500/30 text-amber-500 hover:bg-amber-500/20 shadow-2xs"
                   : "border-border-subtle/60 bg-bg-alt/50 text-text-muted hover:text-amber-500 hover:bg-bg-alt"
               )}
-              title={starredPaths.includes(location.pathname) ? "Remove page from Favorites" : "Pin page to Favorites (Sidebar Top)"}
+              title={starredPaths.includes(location.pathname) ? "Remove page from Favorites" : "Pin page to Favorites"}
               aria-label="Star page"
             >
               <Star className={cn("w-4 h-4 transition-transform", starredPaths.includes(location.pathname) && "fill-amber-400 text-amber-500 scale-105")} />
@@ -924,7 +937,7 @@ export default function Layout() {
             <button
               onClick={() => setShowBarcodeScanner(true)}
               className="hidden sm:flex w-9 h-9 rounded-xl items-center justify-center hover:bg-bg-alt transition-colors relative cursor-pointer text-text-muted hover:text-brand-primary border border-border-subtle/60 bg-bg-alt/50 shrink-0"
-              title="Quick Barcode Scanner (F2)"
+              title="Quick Barcode Scanner"
             >
               <ScanBarcode className="w-4 h-4" />
             </button>
@@ -1202,6 +1215,17 @@ export default function Layout() {
                         <button
                           onClick={() => {
                             setShowProfileMenu(false);
+                            navigate('/app/account-security');
+                          }}
+                          className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-text-muted hover:text-text-main hover:bg-bg-alt transition-colors flex items-center gap-2 cursor-pointer"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5 text-text-muted" />
+                          <span>Account security</span>
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setShowProfileMenu(false);
                             navigate('/app/settings');
                           }}
                           className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-text-muted hover:text-text-main hover:bg-bg-alt transition-colors flex items-center gap-2 cursor-pointer"
@@ -1229,6 +1253,8 @@ export default function Layout() {
           </div>
         </div>
       </header>
+      <VerifyBanner />
+      <LockScreenGate />
 
       {/* Online Users List Dropdown Container */}
       <AnimatePresence>
@@ -1456,7 +1482,7 @@ export default function Layout() {
             {starredItems.length > 0 && (
               <div className="pb-2.5 mb-2.5 border-b border-slate-200/80 space-y-0.5">
                 {isSidebarExpanded && (
-                  <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Favorites</p>
+                  <p className="px-3 pb-1 text-[13px] font-bold text-text-main">Favorites</p>
                 )}
                 {starredItems.map((item: any) => (
                   <SideRow
@@ -1499,15 +1525,15 @@ export default function Layout() {
                     onClick={() => toggleGroup(item.id)}
                     title={item.label}
                     className={cn(
-                      "w-full flex items-center h-9 rounded-xl text-[13px] font-medium transition-all duration-150 cursor-pointer",
+                      "w-full flex items-center h-10 rounded-lg text-[14px] font-medium transition-colors duration-150 cursor-pointer",
                       isSidebarExpanded ? "gap-3 px-3 justify-between" : "justify-center px-0 mx-1",
                       hasActiveChild 
-                        ? "text-slate-900 font-semibold bg-slate-100/80" 
-                        : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/70"
+                        ? "text-brand-primary font-semibold bg-brand-primary/10" 
+                        : "text-slate-600 hover:text-brand-primary hover:bg-brand-primary/5"
                     )}
                   >
                     <span className={cn("flex items-center gap-3 min-w-0", !isSidebarExpanded && "justify-center w-full")}>
-                      <Icon className={cn("w-4 h-4 shrink-0 transition-colors", hasActiveChild ? "text-slate-900" : "text-slate-500 group-hover:text-slate-900")} />
+                      <Icon className={cn("w-4 h-4 shrink-0 transition-colors", hasActiveChild ? "text-brand-primary" : "text-slate-500")} />
                       {isSidebarExpanded && <span className="truncate">{item.label}</span>}
                     </span>
                     {isSidebarExpanded && (

@@ -152,22 +152,6 @@ export default function AppointmentsBookings() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <CalendarCheck className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Appointments & Service Bookings</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 border border-purple-500/20 uppercase tracking-wider">
-                Booking Scheduler
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Doctor Consultations, Salon Stylists, Repair Technicians & Tuition Classes
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -177,7 +161,7 @@ export default function AppointmentsBookings() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Import Client Bookings
           </button>
-          
+
           <button
             onClick={() => setIsNewBookingModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all"
@@ -233,9 +217,7 @@ export default function AppointmentsBookings() {
                 <CalendarCheck className="w-6 h-6" />
               </div>
               <h4 className="text-sm font-bold text-text-main">No appointments scheduled</h4>
-              <p className="text-xs text-text-muted mt-1 max-w-sm">
-                Schedule your first appointment or upload bookings via CSV to begin managing customer appointments.
-              </p>
+
               <button
                 onClick={() => setIsNewBookingModalOpen(true)}
                 className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"

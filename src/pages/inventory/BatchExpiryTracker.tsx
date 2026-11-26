@@ -186,22 +186,6 @@ export default function BatchExpiryTracker() {
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-brand-primary/10 rounded-2xl text-brand-primary">
-            <Clock className="w-8 h-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-main font-display">Batch Numbers & Expiry Management</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20 uppercase tracking-wider">
-                FEFO Compliance
-              </span>
-            </div>
-            <p className="text-xs text-text-muted mt-1">
-              Pharma Lots, FMCG Food Expirations, FEFO Inventory Picking & Quarantine Controls
-            </p>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -211,7 +195,7 @@ export default function BatchExpiryTracker() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             Import Batch CSV
           </button>
-          
+
           <button
             onClick={() => setIsNewBatchModalOpen(true)}
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"

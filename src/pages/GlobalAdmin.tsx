@@ -61,22 +61,22 @@ export interface SalesInquiry {
 
 const PAGE_PERMISSIONS = [
   { id: 'dashboard', label: 'Dashboard', category: 'General' },
-  
+
   // Masters
   { id: 'accounts', label: 'Chart of Accounts', category: 'Masters' },
   { id: 'customers', label: 'Customers', category: 'Masters' },
   { id: 'suppliers', label: 'Suppliers', category: 'Masters' },
   { id: 'inventory', label: 'Products & Services', category: 'Masters' },
-  
+
   // Transactions
-  { id: 'pos', label: 'Sales (POS)', category: 'Transactions' },
-  { id: 'invoices', label: 'Sales (Invoices)', category: 'Transactions' },
+  { id: 'pos', label: 'Sales', category: 'Transactions' },
+  { id: 'invoices', label: 'Sales', category: 'Transactions' },
   { id: 'orders', label: 'Purchase Orders', category: 'Transactions' },
   { id: 'bills', label: 'Purchase Bills', category: 'Transactions' },
   { id: 'expenses', label: 'Expenses', category: 'Transactions' },
-  { id: 'receipts', label: 'Receipts (In)', category: 'Transactions' },
-  { id: 'payments', label: 'Payments (Out)', category: 'Transactions' },
-  
+  { id: 'receipts', label: 'Receipts', category: 'Transactions' },
+  { id: 'payments', label: 'Payments', category: 'Transactions' },
+
   // Accounting
   { id: 'journal', label: 'Journal Entries / Equity', category: 'Accounting' },
   { id: 'ledger', label: 'General Ledger', category: 'Accounting' },
@@ -94,7 +94,7 @@ const PAGE_PERMISSIONS = [
 export default function GlobalAdmin() {
   const { user: currentUser, firebaseUser, isGlobalAdmin, logout } = useAuthStore();
   const { addToast } = useUIStore();
-  
+
   // Tab control
   const [activeTab, setActiveTab] = useState<'users' | 'inquiries'>('users');
 
@@ -295,7 +295,7 @@ export default function GlobalAdmin() {
           className="max-w-md w-full bg-bg-card border border-border-subtle p-8 rounded-[32px] text-center shadow-xl relative overflow-hidden"
         >
           <div className="absolute top-0 left-0 w-full h-1.5 bg-rose-500" />
-          
+
           <div className="w-16 h-16 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Lock className="w-8 h-8" />
           </div>
@@ -304,7 +304,7 @@ export default function GlobalAdmin() {
             Restricted System Area
           </h2>
           <p className="text-[12px] text-text-muted leading-relaxed mb-6 font-medium">
-            This module is strictly locked for security. Only authorized system administrators with owner or admin roles are permitted to access the user control cockpit.
+            Admins only.
           </p>
 
           <div className="bg-bg-main/60 border border-border-subtle/50 p-4 rounded-xl text-left text-[11px] mb-6 space-y-2">
@@ -524,9 +524,7 @@ export default function GlobalAdmin() {
             <ShieldCheck className="w-7 h-7 text-brand-primary" />
             Global User Management
           </h1>
-          <p className="text-[12px] text-text-muted mt-1 leading-none font-medium">
-            Authorized admin panel for approving signups, granting organizational permissions, and adjusting secure system roles.
-          </p>
+
         </div>
         <div className="flex items-center gap-2 bg-brand-primary/10 border border-brand-primary/20 px-4 py-2.5 rounded-2xl">
           <Sparkles className="w-4 h-4 text-brand-primary" />
@@ -599,9 +597,7 @@ export default function GlobalAdmin() {
               <h3 className="text-sm font-bold uppercase tracking-wider text-text-main flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-brand-primary" /> Auto-Approve Current &amp; Future Users
               </h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Activating this allows all existing users and any future signups to be instantly approved and automatically granted all page permissions. This saves time and automates access management.
-              </p>
+
             </div>
             <button
               onClick={handleToggleGlobalAutoApprove}
@@ -631,8 +627,7 @@ export default function GlobalAdmin() {
                 <ShieldCheck className="w-4 h-4 text-brand-primary" /> Main App Admins
               </h3>
               <p className="text-xs text-text-muted leading-relaxed max-w-2xl">
-                Main admins can approve, suspend, delete and re-role every user on the platform. Add a teammate by email
-                (they must have signed up once and must sign in again afterwards).
+                Add a teammate by email.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -672,7 +667,7 @@ export default function GlobalAdmin() {
                     Approve all pending ({stats.pending})
                   </button>
                 )}
-                
+
                 {/* Filter Tabs */}
                 <div className="flex bg-bg-main/80 p-1 rounded-xl border border-border-subtle shrink-0">
                   {(['all', 'pending', 'approved', 'rejected'] as const).map(tab => (
@@ -720,7 +715,7 @@ export default function GlobalAdmin() {
                   filteredUsers.map(user => {
                     const isPending = (user.status === 'pending' || (user.approved === false && (user.status as string) !== 'rejected' && (user.status as string) !== 'suspended'));
                     const isApproved = user.status === 'approved' && user.approved !== false;
-                    
+
                     return (
                       <div 
                         key={user.uid}
@@ -780,7 +775,7 @@ export default function GlobalAdmin() {
                         <h3 className="text-lg font-bold text-text-main mt-0.5 leading-tight">{selectedUser.name}</h3>
                         <p className="text-[11px] font-mono text-text-muted font-medium mt-1">{selectedUser.email}</p>
                       </div>
-                      
+
                       <div className="flex gap-1.5">
                         {/* Delete Trigger */}
                         {selectedUser.uid !== currentUser?.uid && selectedUser.role !== 'superadmin' && (
@@ -802,7 +797,7 @@ export default function GlobalAdmin() {
                           <ShieldAlert className="w-4 h-4" /> Are you absolutely sure?
                         </p>
                         <p className="text-[10px] text-text-muted leading-relaxed">
-                          Deleting this user removes their sign-in account AND their profile permanently. This cannot be undone.
+                          Permanent. This can’t be undone.
                         </p>
                         <div className="flex gap-2 justify-end pt-1">
                           <button
@@ -894,7 +889,7 @@ export default function GlobalAdmin() {
                             disabled={actioningUserId === selectedUser.uid}
                             className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest border bg-bg-main border-border-subtle text-text-main hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-500"
                           >
-                            <Lock className="w-4 h-4" /> Suspend Account (block sign-in)
+                            <Lock className="w-4 h-4" /> Suspend Account
                           </button>
                         )}
                       </div>
@@ -906,9 +901,7 @@ export default function GlobalAdmin() {
                     <h4 className="text-[12px] font-bold uppercase tracking-wider text-text-muted">
                       Control Cockpit
                     </h4>
-                    <p className="text-[10px] max-w-xs mx-auto text-text-muted/60 leading-relaxed">
-                      Select any registered user profile from the registry table to approve or block access.
-                    </p>
+
                   </div>
                 )}
               </AnimatePresence>
@@ -1127,9 +1120,7 @@ export default function GlobalAdmin() {
                     <h4 className="text-[12px] font-bold uppercase tracking-wider text-text-muted">
                       Response Cockpit
                     </h4>
-                    <p className="text-[10px] max-w-xs mx-auto text-text-muted/60 leading-relaxed">
-                      Select any sales inquiry from the left registry to view full details and submit an official response.
-                    </p>
+
                   </div>
                 )}
               </AnimatePresence>

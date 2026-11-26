@@ -48,7 +48,7 @@ export default function Receivables() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'outstanding' | 'overdue' | 'settled'>('outstanding');
-  
+
   // Receive Payment Modal state
   const [transactModal, setTransactModal] = useState<{
     isOpen: boolean;
@@ -227,9 +227,7 @@ export default function Receivables() {
           <h1 className="text-xl sm:text-2xl font-semibold text-text-main tracking-tight font-display">
             Customer Receivables
           </h1>
-          <p className="text-xs text-text-muted font-normal mt-0.5">
-            Monitor customer credit balances, track payment aging, and record collections.
-          </p>
+
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -373,7 +371,7 @@ export default function Receivables() {
                 <th className="p-4">Customer Name & Info</th>
                 <th className="p-4">Phone / Contact</th>
                 <th className="p-4">Credit Limit</th>
-                <th className="p-4 text-right">Amount to Receive (AR)</th>
+                <th className="p-4 text-right">Amount to Receive</th>
                 <th className="p-4 text-center">AR Status</th>
                 <th className="p-4 text-right">Quick Action</th>
               </tr>
@@ -509,7 +507,7 @@ export default function Receivables() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-text-main">
-                    Deposit To (Cash or Bank Account)
+                    Deposit To
                   </label>
                   <select
                     value={paymentAccountId}

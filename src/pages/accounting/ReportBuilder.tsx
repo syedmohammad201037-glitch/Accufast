@@ -234,9 +234,7 @@ export default function ReportBuilder() {
             <h1 className="text-base font-medium text-text-main font-display">
               Advanced Financial & Operational Report Builder
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Build custom multi-dimensional reports, group by customer, supplier, category, or payment method, and export to XLSX/PDF.
-            </p>
+
           </div>
         </div>
 
@@ -247,7 +245,7 @@ export default function ReportBuilder() {
             className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-alt hover:bg-bg-alt/80 border border-border-subtle rounded-lg text-xs font-semibold text-emerald-700 transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>Excel (.xlsx)</span>
+            <span>Excel</span>
           </button>
 
           <button
@@ -307,7 +305,7 @@ export default function ReportBuilder() {
             <option value="all">All Historical Records</option>
             <option value="today">Today Only</option>
             <option value="last30">Last 30 Days</option>
-            <option value="ytd">Year-to-Date (YTD)</option>
+            <option value="ytd">Year-to-Date</option>
           </select>
         </div>
 

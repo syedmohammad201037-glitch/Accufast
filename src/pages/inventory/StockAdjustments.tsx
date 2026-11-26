@@ -214,9 +214,7 @@ export default function StockAdjustments() {
             <h1 className="text-base font-medium text-text-main font-display">
               Physical Stock Counting & Inventory Adjustments
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Reconcile physical inventory counts against system records with automatic Weighted Average Cost ledger write-offs.
-            </p>
+
           </div>
         </div>
 

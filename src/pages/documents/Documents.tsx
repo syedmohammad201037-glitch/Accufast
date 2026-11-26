@@ -73,7 +73,7 @@ export default function Documents() {
     if (file) {
       setDocFileName(file.name);
       if (!docTitle) setDocTitle(file.name.replace(/\.[^/.]+$/, ''));
-      
+
       const reader = new FileReader();
       reader.onload = () => {
         setDocFileUrl(reader.result as string);
@@ -137,9 +137,7 @@ export default function Documents() {
             <h1 className="text-base font-medium text-text-main font-display">
               Document Management & Transaction Attachments
             </h1>
-            <p className="text-xs text-text-muted mt-0.5">
-              Secure enterprise document repository for tax records, supplier bills, customer contracts, and receipts.
-            </p>
+
           </div>
         </div>
 
@@ -191,7 +189,7 @@ export default function Documents() {
           <div className="col-span-full bg-bg-card border border-border-subtle rounded-2xl p-12 text-center text-text-muted">
             <FolderArchive className="w-10 h-10 mx-auto text-text-muted/40 mb-3" />
             <p className="font-medium text-xs">No documents uploaded</p>
-            <p className="text-[11px] text-text-muted mt-0.5">Upload contract copies, sales agreements, or tax certificates.</p>
+
           </div>
         ) : (
           filteredDocuments.map(doc => (
@@ -223,7 +221,7 @@ export default function Documents() {
                 <span className="text-[10px] text-text-muted">
                   {doc.uploadedBy || 'System'}
                 </span>
-                
+
                 <div className="flex items-center gap-1">
                   {doc.fileUrl && doc.fileUrl !== '#' ? (
                     <a

@@ -443,7 +443,7 @@ export default function Assets() {
     try {
       const balanceVal = Number(accountOpeningBalance) || 0;
       const path = `tenants/${tenant.id}/accounts`;
-      
+
       const newAccRef = await addDoc(collection(db, path), {
         name: newAccountName.trim(),
         code: newAccountCode.trim(),
@@ -539,9 +539,7 @@ export default function Assets() {
           <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
             Fixed & Capital Assets
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            Asset register, depreciation tracking, and capital equipment valuation.
-          </p>
+
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -718,9 +716,7 @@ export default function Assets() {
             <div className="p-12 text-center bg-bg-card border border-border-subtle rounded-2xl">
               <Building2 className="w-12 h-12 text-text-muted/40 mx-auto mb-3" />
               <h3 className="text-sm font-bold uppercase tracking-wider text-text-main">No Fixed Assets Found</h3>
-              <p className="text-xs text-text-muted max-w-sm mx-auto mt-1 mb-4">
-                Register vehicles, machinery, computing hardware, office furniture, or plant equipment to track book values and depreciation.
-              </p>
+
               <button
                 onClick={() => {
                   resetAssetForm();
@@ -938,7 +934,7 @@ export default function Assets() {
                   <h3 className="text-base font-bold text-text-main uppercase tracking-tight">
                     {editingAsset ? 'Edit Fixed Asset' : 'Register Fixed Asset'}
                   </h3>
-                  <p className="text-xs text-text-muted">Enter specifications, acquisition costs, and depreciation parameters.</p>
+
                 </div>
                 <button
                   onClick={resetAssetForm}
@@ -1035,7 +1031,7 @@ export default function Assets() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Useful Life (Years)</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Useful Life, years</label>
                     <input
                       type="number"
                       step="1"
@@ -1055,7 +1051,7 @@ export default function Assets() {
                     >
                       <option value="Straight-Line">Straight-Line</option>
                       <option value="Reducing-Balance">Reducing-Balance</option>
-                      <option value="None">None (No Depr)</option>
+                      <option value="None">None</option>
                     </select>
                   </div>
 
@@ -1098,13 +1094,13 @@ export default function Assets() {
 
                 {!editingAsset && (
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Funding / Payment Account (GL)</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Funding / Payment Account</label>
                     <select
                       value={assetPaymentAccountId}
                       onChange={(e) => setAssetPaymentAccountId(e.target.value)}
                       className="w-full bg-bg-alt border border-border-subtle rounded-xl p-2.5 font-bold text-text-main focus:outline-none focus:border-brand-primary"
                     >
-                      <option value="">Default (Cash / Bank Account 1010)</option>
+                      <option value="">Default</option>
                       <optgroup label="Cash & Bank Accounts (1010)">
                         {accounts.filter(a => a.type === 'asset' && !a.isDeleted && (a.code === '1010' || a.code === '1000' || a.name.toLowerCase().includes('cash') || a.name.toLowerCase().includes('bank'))).map(acc => (
                           <option key={acc.id} value={acc.id}>{acc.code} - {acc.name}</option>

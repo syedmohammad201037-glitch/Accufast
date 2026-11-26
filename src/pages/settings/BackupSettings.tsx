@@ -205,7 +205,7 @@ export default function BackupSettings() {
       const jsonStr = JSON.stringify(snapshot, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const filename = `accufast_snapshot_${(tenant.name || 'enterprise').toLowerCase().replace(/[^a-z0-9]/g, '_')}_${format(new Date(), 'yyyy-MM-dd')}.json`;
-      
+
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = downloadUrl;
@@ -576,7 +576,7 @@ export default function BackupSettings() {
         chunk.forEach(item => {
           const docId = `imported_${Date.now()}_${generateSecureId(8)}`;
           const docRef = doc(db, `tenants/${tenant.id}/${colName}`, docId);
-          
+
           const cleanPayload: Record<string, any> = {
             id: docId,
             tenantId: tenant.id,
@@ -659,7 +659,7 @@ export default function BackupSettings() {
                 Backup, Restore & Universal Export/Import Studio
               </h2>
               <p className="text-xs text-text-muted mt-0.5">
-                Manage full `.accufast` database snapshots, disaster recovery, automated schedules, and multi-format data exports.
+                Backup, restore and export.
               </p>
             </div>
           </div>
@@ -685,7 +685,7 @@ export default function BackupSettings() {
           )}
         >
           <HardDrive className="w-4 h-4" />
-          <span>Enterprise Backup (.zip)</span>
+          <span>Enterprise Backup</span>
         </button>
 
         <button
@@ -699,7 +699,7 @@ export default function BackupSettings() {
           )}
         >
           <Upload className="w-4 h-4" />
-          <span>Disaster Recovery (Restore)</span>
+          <span>Disaster Recovery</span>
         </button>
 
         <button
@@ -713,7 +713,7 @@ export default function BackupSettings() {
           )}
         >
           <ArrowDownToLine className="w-4 h-4" />
-          <span>Universal Data Export (Excel/CSV/PDF)</span>
+          <span>Universal Data Export</span>
         </button>
 
         <button
@@ -743,15 +743,11 @@ export default function BackupSettings() {
               </div>
               <div>
                 <h3 className="text-sm font-medium text-text-main font-display">
-                  One-Click Full Enterprise Backup (.zip)
+                  One-Click Full Enterprise Backup
                 </h3>
-                <p className="text-xs text-text-muted">Export complete company database state, ledger, and invoices into a compressed archive</p>
+
               </div>
             </div>
-
-            <p className="text-xs text-text-muted leading-relaxed">
-              Generates a compressed ZIP database archive containing Chart of Accounts, General Ledger, POS & Sales Invoices, Customer Receivables, Supplier Payables, Weighted Average Inventory, Warehouses, Branches, Fixed Assets, Journal Vouchers, and configuration schemas.
-            </p>
 
             <div className="p-4 rounded-xl bg-bg-alt/50 border border-border-subtle space-y-3">
               <span className="text-[10px] font-medium text-text-muted block">
@@ -784,11 +780,7 @@ export default function BackupSettings() {
                     Include business contact details in backup
                   </span>
                 </label>
-                <p className="text-[11px] text-text-muted mt-1 pl-6">
-                  {includeBusinessDetails 
-                    ? "Business contact details (address, phone, email, owner name) will be included in the backup manifest." 
-                    : "Sensitive business contact info is excluded from the export archive for data privacy."}
-                </p>
+
               </div>
             </div>
 
@@ -846,9 +838,7 @@ export default function BackupSettings() {
                 <Calendar className="w-4 h-4 text-brand-primary" />
                 <span>Automated Backup Schedule</span>
               </h4>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Configure background archive triggers to safeguard your ledger against accidental data loss.
-              </p>
+
               <div className="grid grid-cols-2 gap-2">
                 {(['daily', 'weekly', 'monthly', 'disabled'] as const).map((freq) => (
                   <button
@@ -909,7 +899,7 @@ export default function BackupSettings() {
                 <h3 className="text-sm font-medium text-text-main font-display">
                   Enterprise Disaster Recovery & Snapshot Restore
                 </h3>
-                <p className="text-xs text-text-muted">Upload an existing .accufast, .zip, or .json snapshot to inspect and restore</p>
+
               </div>
             </div>
 
@@ -956,7 +946,7 @@ export default function BackupSettings() {
                 <>
                   <Upload className="w-8 h-8 text-text-muted mb-1 opacity-60" />
                   <p className="text-xs font-medium text-text-main">Click or drag `.zip` or `.accufast` backup archive here</p>
-                  <p className="text-[11px] text-text-muted">Supports official ACCUFAST enterprise ZIP archives, .accufast, and JSON snapshots</p>
+
                 </>
               )}
             </div>
@@ -1006,7 +996,7 @@ export default function BackupSettings() {
                         <input type="radio" name="mode" checked={restoreMode === 'replace'} readOnly className="accent-brand-primary" />
                       </div>
                       <p className="text-[11px] text-text-muted leading-normal">
-                        Clears current company records and replaces them with this backup state. Recommended for disaster recovery.
+                        Replaces current records with this backup.
                       </p>
                     </label>
 
@@ -1138,7 +1128,7 @@ export default function BackupSettings() {
                 <h3 className="text-sm font-medium text-text-main font-display">
                   Universal Multi-Format Data Export Studio
                 </h3>
-                <p className="text-xs text-text-muted">Export any operational ledger or master catalog to Excel (.xlsx), CSV, JSON, or PDF</p>
+
               </div>
             </div>
 
@@ -1150,7 +1140,7 @@ export default function BackupSettings() {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
                   { id: 'journal', label: 'General Ledger & Journals', count: entries.length },
-                  { id: 'accounts', label: 'Chart of Accounts (COA)', count: accounts.length },
+                  { id: 'accounts', label: 'Chart of Accounts', count: accounts.length },
                   { id: 'sales', label: 'Sales Invoices & POS', count: sales.length },
                   { id: 'purchases', label: 'Purchase Bills & PO', count: purchases.length },
                   { id: 'contacts', label: 'Customers & Suppliers', count: contacts.length },
@@ -1185,7 +1175,7 @@ export default function BackupSettings() {
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { id: 'xlsx', label: 'Excel (.xlsx)', icon: FileSpreadsheet },
+                    { id: 'xlsx', label: 'Excel', icon: FileSpreadsheet },
                     { id: 'csv', label: 'CSV File', icon: Table },
                     { id: 'json', label: 'JSON Data', icon: FileCode },
                     { id: 'pdf', label: 'PDF Report', icon: FileText }
@@ -1283,7 +1273,7 @@ export default function BackupSettings() {
                 <h3 className="text-sm font-medium text-text-main font-display">
                   Universal Bulk Data Import Studio
                 </h3>
-                <p className="text-xs text-text-muted">Import Excel (.xlsx) or CSV files with pre-validation and duplicate prevention</p>
+
               </div>
             </div>
 
@@ -1295,8 +1285,8 @@ export default function BackupSettings() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { id: 'products', label: 'Products & Inventory' },
-                  { id: 'customers', label: 'Customers (Receivables)' },
-                  { id: 'suppliers', label: 'Suppliers (Payables)' },
+                  { id: 'customers', label: 'Customers' },
+                  { id: 'suppliers', label: 'Suppliers' },
                   { id: 'accounts', label: 'Chart of Accounts' }
                 ].map((item) => (
                   <button
@@ -1334,7 +1324,7 @@ export default function BackupSettings() {
                   className="px-3 py-1.5 bg-bg-card hover:bg-bg-card/80 border border-border-subtle text-text-main rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Download Excel (.xlsx)</span>
+                  <span>Download Excel</span>
                 </button>
                 <button
                   type="button"
@@ -1457,7 +1447,7 @@ export default function BackupSettings() {
               <div className="p-6 bg-emerald-50 border border-emerald-100 rounded-xl text-center space-y-3">
                 <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
                 <h4 className="text-sm font-bold text-emerald-900">Import Batch Committed Successfully</h4>
-                <p className="text-xs text-emerald-700">All valid records have been inserted into your company's live database.</p>
+
                 <button
                   type="button"
                   onClick={resetImport}

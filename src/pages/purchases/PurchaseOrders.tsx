@@ -22,7 +22,7 @@ export default function PurchaseOrders() {
   const { contacts, subscribeContacts } = useContactStore();
   const { purchaseOrders, subscribePurchaseOrders } = usePurchaseStore();
   const { addToast } = useUIStore();
-  
+
   const [isAdding, setIsAdding] = useState(false);
   const [cart, setCart] = useState<{ productId: string, name: string, quantity: number, cost: number, isNewProduct?: boolean, sku?: string, price?: number, taxRate?: number, valuationMethod?: 'WAC' | 'FIFO' }[]>([]);
   const [orderNumber, setOrderNumber] = useState(generateSecureCode('PO', 6));
@@ -262,7 +262,7 @@ export default function PurchaseOrders() {
       // Update PO status
       const path = `tenants/${tenant.id}/purchaseOrders/${order.id}`;
       await updateDoc(doc(db, path), { status: 'billed' });
-      
+
       addToast("Purchase order converted to bill successfully!", "success");
     } catch (error: any) {
       addToast("Conversion failed: " + error.message, "error");
@@ -321,7 +321,7 @@ export default function PurchaseOrders() {
               <h1 className="text-4xl font-semibold text-text-main tracking-tighter italic ">
                 New <span className="text-text-muted not-italic font-normal">Purchase Order</span>
               </h1>
-              <p className="text-text-muted text-sm font-medium italic opacity-80">Create a new purchase order for your suppliers.</p>
+
             </div>
           </div>
           <button 
@@ -351,7 +351,7 @@ export default function PurchaseOrders() {
                      </>
                    ) : (
                      <>
-                       <Plus className="w-3.5 h-3.5" /> Buy New Item (Add to Catalog)
+                       <Plus className="w-3.5 h-3.5" /> Buy New Item
                      </>
                    )}
                  </button>
@@ -373,7 +373,7 @@ export default function PurchaseOrders() {
                        />
                      </div>
                      <div>
-                       <label className="text-xs font-medium text-text-muted mb-1.5 block">SKU (Auto if empty)</label>
+                       <label className="text-xs font-medium text-text-muted mb-1.5 block">SKU</label>
                        <input
                          type="text"
                          placeholder="e.g. KB-101"
@@ -442,8 +442,8 @@ export default function PurchaseOrders() {
                          value={customProduct.valuationMethod}
                          onChange={e => setCustomProduct({ ...customProduct, valuationMethod: e.target.value as 'WAC' | 'FIFO' })}
                        >
-                         <option value="WAC">Weighted Average Cost (WAC)</option>
-                         <option value="FIFO">First In, First Out (FIFO)</option>
+                         <option value="WAC">Weighted Average Cost</option>
+                         <option value="FIFO">First In, First Out</option>
                        </select>
                      </div>
                    </div>
@@ -549,10 +549,10 @@ export default function PurchaseOrders() {
                  <FileText className="w-40 h-40 text-bg-main" />
               </div>
               <h2 className="text-xs font-medium tracking-[0.4em] text-bg-main opacity-40 mb-10 relative z-10">Order Details</h2>
-              
+
               <div className="space-y-6 relative z-10">
                 <div>
-                  <label className="text-xs font-medium opacity-60 block mb-2 pl-1">Order Number (PO#)</label>
+                  <label className="text-xs font-medium opacity-60 block mb-2 pl-1">Order Number</label>
                   <input 
                     className="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-white/50 shadow-inner"
                     value={orderNumber}
@@ -698,7 +698,7 @@ export default function PurchaseOrders() {
             <h1 className="text-2xl font-semibold text-text-main tracking-tight font-display">
               Purchase Orders
             </h1>
-            <p className="text-xs text-text-muted font-medium">Issue purchase orders to suppliers, track expected deliveries, and convert received goods to bills.</p>
+
           </div>
         </div>
         <button 

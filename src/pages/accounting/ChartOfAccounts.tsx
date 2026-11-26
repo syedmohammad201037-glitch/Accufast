@@ -134,7 +134,7 @@ export default function ChartOfAccounts() {
       .map(a => {
         let t = (a.type || 'asset').toLowerCase();
         if (t === 'revenue') t = 'income';
-        
+
         // Show the ledger balance exactly as stored — the same number Balance Sheet, Trial Balance and Dashboard use.
         // (A previous override replaced a zero Accounts Receivable balance with the sum of open invoices, which made
         //  this page disagree with every other page. Use "Recalculate" to re-sync the stored balance instead.)
@@ -205,7 +205,7 @@ export default function ChartOfAccounts() {
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tenant?.id) return;
-    
+
     try {
       const path = `tenants/${tenant.id}/accounts`;
       await addDoc(collection(db, path), {
@@ -296,9 +296,7 @@ export default function ChartOfAccounts() {
           <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight uppercase">
             Accounts & Categories
           </h1>
-          <p className="text-xs text-text-muted font-medium mt-0.5">
-            All your cash drawers, bank accounts, money owed by customers, supplier dues, shop income heads, and expense categories.
-          </p>
+
         </div>
 
         {/* Action Buttons */}
@@ -372,7 +370,7 @@ export default function ChartOfAccounts() {
       {/* Compact KPI Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="bg-bg-card border border-border-subtle p-3 rounded-xl shadow-xs">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-600 block">Total Assets (What You Own)</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-600 block">Total Assets</span>
           <span className="text-sm sm:text-base font-mono font-bold text-text-main mt-0.5 block">
             {formatCurrency(totals.assets, tenant?.currency)}
           </span>
@@ -380,7 +378,7 @@ export default function ChartOfAccounts() {
         </div>
 
         <div className="bg-bg-card border border-border-subtle p-3 rounded-xl shadow-xs">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-amber-600 block">Total Liabilities (What You Owe)</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-amber-600 block">Total Liabilities</span>
           <span className="text-sm sm:text-base font-mono font-bold text-text-main mt-0.5 block">
             {formatCurrency(totals.liabilities, tenant?.currency)}
           </span>
@@ -388,7 +386,7 @@ export default function ChartOfAccounts() {
         </div>
 
         <div className="bg-bg-card border border-border-subtle p-3 rounded-xl shadow-xs">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 block">Total Capital (Equity)</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 block">Total Capital</span>
           <span className="text-sm sm:text-base font-mono font-bold text-text-main mt-0.5 block">
             {formatCurrency(totals.equity, tenant?.currency)}
           </span>
@@ -396,7 +394,7 @@ export default function ChartOfAccounts() {
         </div>
 
         <div className="bg-bg-card border border-border-subtle p-3 rounded-xl shadow-xs">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-blue-600 block">Total Income (Revenue)</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-blue-600 block">Total Income</span>
           <span className="text-sm sm:text-base font-mono font-bold text-text-main mt-0.5 block">
             {formatCurrency(totals.income, tenant?.currency)}
           </span>
@@ -404,7 +402,7 @@ export default function ChartOfAccounts() {
         </div>
 
         <div className="bg-bg-card border border-border-subtle p-3 rounded-xl shadow-xs">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-rose-600 block">Total Expenses (Costs)</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-rose-600 block">Total Expenses</span>
           <span className="text-sm sm:text-base font-mono font-bold text-text-main mt-0.5 block">
             {formatCurrency(totals.expenses, tenant?.currency)}
           </span>
@@ -505,11 +503,11 @@ export default function ChartOfAccounts() {
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-bold text-xs text-text-main uppercase tracking-tight">{account.name}</span>
-                              
+
                               {/* Distinct Badges for Rent vs COGS vs AR */}
                               {isCOGS && (
                                 <span className="text-[9px] font-bold font-mono px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 border border-purple-500/20">
-                                  Direct Cost (COGS)
+                                  Direct Cost
                                 </span>
                               )}
                               {isRent && (
@@ -519,7 +517,7 @@ export default function ChartOfAccounts() {
                               )}
                               {isAR && (
                                 <span className="text-[9px] font-bold font-mono px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 border border-blue-500/20">
-                                  Customer Receivables (A/R)
+                                  Customer Receivables
                                 </span>
                               )}
 

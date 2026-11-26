@@ -11,7 +11,7 @@ import { isFixedAssetAccount, isCurrentAssetAccount } from '../../../lib/account
 export default function BalanceSheet() {
   const { tenant } = useAuthStore();
   const { accounts, entries } = useAccountingStore();
-  
+
   const equityBreakdown = useMemo(() => {
     return calculateOwnersEquity(accounts, entries);
   }, [accounts, entries]);
@@ -19,7 +19,7 @@ export default function BalanceSheet() {
   const assetAccounts = accounts.filter(a => a.type === 'asset');
   const liabilityAccounts = accounts.filter(a => a.type === 'liability');
   const equityAccounts = accounts.filter(a => a.type === 'equity');
-  
+
   const currentEarnings = equityBreakdown.currentYearProfit;
   const totalAssets = equityBreakdown.totalAssets;
   const totalLiabilities = equityBreakdown.totalLiabilities;
@@ -28,7 +28,7 @@ export default function BalanceSheet() {
   const assets = [...assetAccounts].sort((a, b) => b.balance - a.balance);
   const currentAssets = assets.filter(isCurrentAssetAccount);
   const otherAssets = assets.filter(isFixedAssetAccount);
-  
+
   const totalCurrentAssets = currentAssets.reduce((s, a) => s + a.balance, 0);
   const totalOtherAssets = otherAssets.reduce((s, a) => s + a.balance, 0);
 
@@ -58,9 +58,9 @@ export default function BalanceSheet() {
           <h1 className="text-2xl font-bold text-text-main tracking-tight font-display">
             Balance sheet report
           </h1>
-          <p className="text-xs text-text-muted font-medium">Verified statement of total assets, liabilities, and retained equity balances.</p>
+
         </div>
-        
+
         <div className="flex flex-wrap items-center gap-3">
           <button 
             onClick={() => exportBalanceSheetPDF(assets, liabilities, equity, currentEarnings, totalAssets, totalLiabilities, totalEquity, tenant)}
@@ -90,7 +90,7 @@ export default function BalanceSheet() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
+
         {/* Assets Section */}
         <section className="bg-bg-card border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
           <div className="flex items-center justify-between border-b border-border-subtle pb-4">
@@ -100,7 +100,7 @@ export default function BalanceSheet() {
              </div>
              <span className="text-xs text-text-muted font-medium">Asset accounts</span>
           </div>
-          
+
           <div className="space-y-6">
             {/* Current Assets Sub-section */}
             <div className="space-y-3">
@@ -147,7 +147,7 @@ export default function BalanceSheet() {
                 </div>
               </div>
             )}
-            
+
             <div className="pt-4 border-t border-border-subtle">
               <div className="flex justify-between items-center p-4 bg-bg-alt rounded-xl border border-border-subtle">
                 <div>
@@ -159,10 +159,10 @@ export default function BalanceSheet() {
             </div>
           </div>
         </section>
-  
+
         {/* Liabilities & Equity Sections */}
         <div className="space-y-8">
-          
+
           {/* Liabilities */}
           <section className="bg-bg-card border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
@@ -188,7 +188,7 @@ export default function BalanceSheet() {
               </div>
             </div>
           </section>
-   
+
           {/* Equity */}
           <section className="bg-bg-card border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
@@ -214,7 +214,7 @@ export default function BalanceSheet() {
                 </span>
               </div>
               <div className="flex justify-between items-center py-1">
-                <span className="text-text-muted">Retained earnings (previous years)</span>
+                <span className="text-text-muted">Retained earnings</span>
                 <span className="font-mono text-amber-600 font-semibold">{formatCurrency(equityBreakdown.retainedEarnings, tenant?.currency)}</span>
               </div>
               <div className="flex justify-between items-center py-1">
@@ -227,7 +227,7 @@ export default function BalanceSheet() {
               </div>
             </div>
           </section>
-   
+
           {/* Reconciled Double Entry Indicator block */}
           <div className="bg-bg-card border border-border-subtle p-6 rounded-2xl shadow-xs flex flex-col sm:flex-row justify-between items-center gap-4">
             <div>

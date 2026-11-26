@@ -38,8 +38,8 @@ function ComboChartBase({ data, series = [], xKey = 'name', height, fmt = defaul
   return wrap(height,
     <ComposedChart data={data} margin={M}>
       <Grid /><XA dataKey={xKey} /><YA fmt={fmt} />{tip(fmt)}{leg(legend)}
-      {bars.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.name} fill={colorOf(s, i)} radius={[5, 5, 0, 0]} maxBarSize={26} />)}
-      {lines.map((s, i) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, bars.length + i)} strokeWidth={2.5} dot={{ r: 3, strokeWidth: 0 }} />)}
+      {bars.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.name} fill={colorOf(s, i)} radius={[6, 6, 0, 0]} maxBarSize={26} />)}
+      {lines.map((s, i) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, bars.length + i)} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />)}
     </ComposedChart>);
 }
 
@@ -50,7 +50,7 @@ function GroupedBarChartBase({ data, series = [], xKey = 'name', height, fmt = d
     <BarChart data={data} margin={M} barGap={3}>
       <Grid /><XA dataKey={xKey} /><YA fmt={fmt} />{tip(fmt)}{leg(legend)}
       {series.map((s, i) => (
-        <Bar key={s.key} dataKey={s.key} name={s.name} fill={colorOf(s, i)} radius={[5, 5, 0, 0]} maxBarSize={series.length === 1 ? 38 : 22}>
+        <Bar key={s.key} dataKey={s.key} name={s.name} fill={colorOf(s, i)} radius={[6, 6, 0, 0]} maxBarSize={series.length === 1 ? 38 : 22}>
           {pointColors && series.length === 1 ? data.map((_: any, j: number) => <Cell key={j} fill={pointColors[j % pointColors.length]} />) : null}
         </Bar>
       ))}
@@ -76,7 +76,7 @@ function MultiLineChartBase({ data, series = [], xKey = 'name', height, fmt = de
   return wrap(height,
     <LineChart data={data} margin={M}>
       <Grid /><XA dataKey={xKey} /><YA fmt={fmt} />{tip(fmt)}{leg(legend)}
-      {series.map((s, i) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2.5} connectNulls
+      {series.map((s, i) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2} connectNulls
         dot={data.length <= 14 ? { r: 2.5, strokeWidth: 0 } : false} activeDot={{ r: 4, strokeWidth: 2, fill: '#fff' }} />)}
     </LineChart>);
 }
@@ -93,7 +93,7 @@ function GradientAreaChartBase({ data, series = [], xKey = 'name', height, fmt =
     const min = Math.min(...vals), max = Math.max(...vals);
     const isAllZero = vals.every(v => v === 0);
     const isFlat = min === max;
-    
+
     // Domain calculation:
     // If all zero or flat positive, start baseline at 0 so area fills from bottom instead of drawing a cut through the middle
     let domain: [number, number];
@@ -115,7 +115,7 @@ function GradientAreaChartBase({ data, series = [], xKey = 'name', height, fmt =
           <AreaChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
             <defs>
               <linearGradient id={`${uid}-0`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity={isAllZero ? 0.08 : 0.45} />
+                <stop offset="0%" stopColor={color} stopOpacity={isAllZero ? 0.05 : 0.2} />
                 <stop offset="100%" stopColor={color} stopOpacity={0.01} />
               </linearGradient>
             </defs>
@@ -144,13 +144,13 @@ function GradientAreaChartBase({ data, series = [], xKey = 'name', height, fmt =
       <defs>
         {series.map((s, i) => (
           <linearGradient key={s.key} id={`${uid}-${i}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={colorOf(s, i)} stopOpacity={0.55} />
+            <stop offset="0%" stopColor={colorOf(s, i)} stopOpacity={0.22} />
             <stop offset="100%" stopColor={colorOf(s, i)} stopOpacity={0.02} />
           </linearGradient>
         ))}
       </defs>
       <Grid /><XA dataKey={xKey} /><YA fmt={fmt} />{tip(fmt)}{leg(legend)}
-      {series.map((s, i) => <Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2.25}
+      {series.map((s, i) => <Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2}
         fill={`url(#${uid}-${i})`} />)}
     </AreaChart>);
 }
@@ -191,7 +191,7 @@ function StepLineChartBase({ data, series = [], xKey = 'name', height, fmt = def
   return wrap(height,
     <LineChart data={data} margin={M}>
       <Grid /><XA dataKey={xKey} /><YA fmt={fmt} />{tip(fmt)}{leg(legend)}
-      {series.map((s, i) => <Line key={s.key} type="stepAfter" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2.5} dot={{ r: 2.5, strokeWidth: 0 }} />)}
+      {series.map((s, i) => <Line key={s.key} type="stepAfter" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />)}
     </LineChart>);
 }
 
@@ -205,13 +205,13 @@ function MarginTrendChartBase({ data, xKey = 'name', height, dataKey = 'margin',
     <AreaChart data={data} margin={M}>
       <defs>
         <linearGradient id={uid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity={0.3} /><stop offset="100%" stopColor={color} stopOpacity={0} />
+          <stop offset="0%" stopColor={color} stopOpacity={0.16} /><stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient>
       </defs>
       <Grid /><XA dataKey={xKey} /><YA fmt={pf} />{tip(pf)}
       {target !== undefined && <ReferenceLine y={target} stroke={C.amber} strokeDasharray="4 4" label={{ value: `Target ${target}%`, fill: C.amber, fontSize: 10, position: 'insideTopRight' }} />}
       <ReferenceLine y={0} stroke="var(--border-subtle)" />
-      <Area type="monotone" dataKey={dataKey} name={name} stroke={color} strokeWidth={2.5} fill={`url(#${uid})`} dot={{ r: 3, fill: color, strokeWidth: 0 }} />
+      <Area type="monotone" dataKey={dataKey} name={name} stroke={color} strokeWidth={2} fill={`url(#${uid})`} dot={{ r: 3, fill: color, strokeWidth: 0 }} />
     </AreaChart>);
 }
 
@@ -248,7 +248,7 @@ function PieBase({ data, height, fmt = defaultFmt, inner, centerLabel, centerVal
     <div style={{ width: '100%', height: height ?? '100%', position: 'relative' }}>
       <ResponsiveContainer width="100%" height="100%">
         <RPie>
-          <Pie data={rows} dataKey="value" nameKey="name" innerRadius={`${inner}%`} outerRadius="82%" paddingAngle={inner ? 3 : 1.5}
+          <Pie data={rows} dataKey="value" nameKey="name" innerRadius={`${inner}%`} outerRadius="82%" paddingAngle={inner ? 2 : 1}
             cornerRadius={inner ? 5 : 3} stroke="var(--bg-card)" strokeWidth={inner ? 0 : 2}>
             {rows.map((r: any, i: number) => <Cell key={i} fill={r.color || PALETTE[i % PALETTE.length]} />)}
           </Pie>
@@ -257,14 +257,14 @@ function PieBase({ data, height, fmt = defaultFmt, inner, centerLabel, centerVal
       </ResponsiveContainer>
       {inner > 0 && (centerLabel || centerValue) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none" style={{ paddingBottom: legend ? 26 : 0 }}>
-          <span className="text-[10px] text-text-muted">{centerLabel}</span>
-          <span className="text-sm font-bold text-text-main font-mono">{centerValue}</span>
+          <span className="text-xs text-text-muted">{centerLabel}</span>
+          <span className="text-base font-semibold text-text-main tabular-nums">{centerValue}</span>
         </div>
       )}
     </div>
   );
 }
-const DoughnutBase = (p: Base & { centerLabel?: string; centerValue?: string }) => <PieBase {...p} inner={62} />;
+const DoughnutBase = (p: Base & { centerLabel?: string; centerValue?: string }) => <PieBase {...p} inner={52} />;
 const PieChartBase = (p: Base) => <PieBase {...p} inner={0} />;
 
 /* 13 ─ Polar area (hand-drawn SVG: equal angles, radius = value) */
@@ -420,11 +420,11 @@ function CumulativeChartBase({ data, series = [], xKey = 'name', height, fmt = d
     <AreaChart data={rows} margin={M}>
       <defs>{series.map((s, i) => (
         <linearGradient key={s.key} id={`${uid}-${i}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={colorOf(s, i)} stopOpacity={0.35} /><stop offset="100%" stopColor={colorOf(s, i)} stopOpacity={0} />
+          <stop offset="0%" stopColor={colorOf(s, i)} stopOpacity={0.18} /><stop offset="100%" stopColor={colorOf(s, i)} stopOpacity={0} />
         </linearGradient>))}
       </defs>
       <Grid /><XA dataKey={xKey} /><YA fmt={fmt} />{tip(fmt)}{leg(legend && series.length > 1)}
-      {series.map((s, i) => <Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2.5} fill={`url(#${uid}-${i})`} />)}
+      {series.map((s, i) => <Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, i)} strokeWidth={2} fill={`url(#${uid}-${i})`} />)}
     </AreaChart>);
 }
 
@@ -440,24 +440,29 @@ function DualAxisChartBase({ data, series = [], xKey = 'name', height, fmt = def
       <YAxis yAxisId="l" tick={tick} axisLine={false} tickLine={false} tickFormatter={fmt} width={64} />
       <YAxis yAxisId="r" orientation="right" tick={tick} axisLine={false} tickLine={false} tickFormatter={rightFmt} width={45} />
       {tip(fmt)}{leg(legend)}
-      {left.map((s, i) => <Bar key={s.key} yAxisId="l" dataKey={s.key} name={s.name} fill={colorOf(s, i)} radius={[5, 5, 0, 0]} maxBarSize={24} fillOpacity={0.9} />)}
-      {right.map((s, i) => <Line key={s.key} yAxisId="r" type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, left.length + i)} strokeWidth={2.5} dot={{ r: 3, strokeWidth: 0 }} />)}
+      {left.map((s, i) => <Bar key={s.key} yAxisId="l" dataKey={s.key} name={s.name} fill={colorOf(s, i)} radius={[6, 6, 0, 0]} maxBarSize={24} fillOpacity={0.9} />)}
+      {right.map((s, i) => <Line key={s.key} yAxisId="r" type="monotone" dataKey={s.key} name={s.name} stroke={colorOf(s, left.length + i)} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />)}
     </ComposedChart>);
 }
 
 /* ─ Reusable titled card so every page looks consistent ─ */
-export function ChartCard({ title, subtitle, badge, children, className = '', h = 260 }:
-  { title: string; subtitle?: string; badge?: string; children: React.ReactNode; className?: string; h?: number }) {
+export function ChartCard({ title, subtitle, children, className = '', h = 260, icon: Icon, action }:
+  { title: string; subtitle?: string; badge?: string; children: React.ReactNode; className?: string; h?: number; icon?: React.ComponentType<{ className?: string }>; action?: React.ReactNode }) {
   return (
-    <div className={`bg-bg-card border border-border-subtle rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs card-move card-rise ${className}`}>
-      <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-border-subtle">
-        <div className="min-w-0">
-          <h3 className="font-semibold text-xs text-text-main truncate">{title}</h3>
-          {subtitle && <p className="text-[11px] text-text-muted font-normal truncate">{subtitle}</p>}
+    <div className={`bg-bg-card border border-border-subtle rounded-lg card-rise ${className}`}>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border-subtle min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="grid place-items-center w-8 h-8 rounded-lg bg-brand-primary/10 text-brand-primary shrink-0">
+            {Icon ? <Icon className="w-4 h-4" /> : <span className="w-2.5 h-2.5 rounded-sm bg-brand-primary" />}
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-bold text-[16px] text-text-main truncate leading-tight">{title}</h3>
+            {subtitle && <p className="text-xs text-text-muted truncate">{subtitle}</p>}
+          </div>
         </div>
-        {badge && <span className="text-[10px] font-mono text-text-muted bg-bg-alt px-2 py-0.5 rounded border border-border-subtle shrink-0">{badge}</span>}
+        {action}
       </div>
-      <div style={{ height: h }} className="w-full">{children}</div>
+      <div className="p-4"><div style={{ height: h }} className="w-full">{children}</div></div>
     </div>
   );
 }
@@ -492,7 +497,7 @@ export const PieChart = stable(PieChartBase as React.ComponentType<any>) as Reac
 export function monthlySeries<T>(rows: T[], getDate: (r: T) => any, getVals: (r: T) => Record<string, number>, last = 6) {
   const m: Record<string, any> = {};
   const now = new Date();
-  
+
   // Pre-seed continuous monthly timeline so every chart displays smooth continuous data
   for (let i = last - 1; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);

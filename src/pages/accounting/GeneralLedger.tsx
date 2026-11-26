@@ -16,7 +16,7 @@ interface GeneralLedgerProps {
 export default function GeneralLedger({ type = 'all', title = 'General Ledger' }: GeneralLedgerProps) {
   const { tenant } = useAuthStore();
   const { accounts, entries, subscribeAccounts, subscribeEntries } = useAccountingStore();
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedAccount, setSelectedAccount] = useState<string>('all');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
@@ -60,10 +60,10 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
         const matchesAccount = selectedAccount === 'all' 
           ? filteredAccounts.some(fa => fa.id === e.accountId)
           : e.accountId === selectedAccount;
-        
+
         const matchesSearch = e.description.toLowerCase().includes(searchTerm.toLowerCase()) || 
                              e.reference.toLowerCase().includes(searchTerm.toLowerCase());
-        
+
         let matchesDate = true;
         if (e.date) {
           const entryDate = toDate(e.date);
@@ -78,7 +78,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
             if (entryDate > endDate) matchesDate = false;
           }
         }
-        
+
         return matchesAccount && matchesSearch && matchesDate;
       })
       .sort((a, b) => {
@@ -110,11 +110,9 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
           <h1 className="text-xl sm:text-2xl font-bold text-text-main tracking-tight font-display">
             {title}
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            Audit trail and ledger entries for financial verification and reporting.
-          </p>
+
         </div>
-        
+
         <div className="flex items-center gap-3">
           <button 
             onClick={() => {
@@ -215,7 +213,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
           <span className="text-[10px] text-text-muted block truncate mt-2">Filtered journal lines</span>
         </div>
       </div>
- 
+
       <div className="card-minimal overflow-hidden mb-8">
         <div className="p-6 border-b border-border-subtle flex flex-wrap items-center gap-4 bg-bg-alt/30">
           <div className="relative flex-1 min-w-[260px] group">
@@ -227,7 +225,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
               onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
- 
+
           <div className="relative min-w-[240px]">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
             <select 
@@ -241,7 +239,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
               ))}
             </select>
           </div>
- 
+
           <div className="flex items-center gap-3 bg-bg-card border border-border-subtle rounded-xl px-4 py-2.5">
             <Calendar className="w-4 h-4 text-brand-primary" />
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
@@ -261,7 +259,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
             </div>
           </div>
         </div>
- 
+
         <ScrollArrows variant="strip">
           <table className="w-full border-collapse">
             <thead>
@@ -323,7 +321,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
               })}
             </tbody>
           </table>
-          
+
           {ledgerData.length === 0 && (
             <div className="py-40 text-center bg-bg-alt/10">
                <div className="inline-flex flex-col items-center gap-6">
@@ -336,7 +334,7 @@ export default function GeneralLedger({ type = 'all', title = 'General Ledger' }
             </div>
           )}
         </ScrollArrows>
- 
+
         <div className="p-10 border-t-2 border-text-main bg-bg-alt/30 flex flex-col md:flex-row justify-between items-center gap-10">
            <div className="flex gap-16">
               <div className="space-y-1">

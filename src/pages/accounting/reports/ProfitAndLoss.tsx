@@ -82,9 +82,9 @@ export default function ProfitAndLoss() {
           <h1 className="text-2xl font-bold text-text-main tracking-tight uppercase font-display">
             Profit & Loss Statement
           </h1>
-          <p className="text-xs text-text-muted font-medium">Real-time revenue, expense breakdown, net profit margin, and financial performance statements.</p>
+
         </div>
-        
+
         <div className="flex flex-wrap items-center gap-3">
           <button 
             onClick={() => exportProfitAndLossPDF(income, opexList, totalIncome, totalExpenses, netProfit, tenant, cogsList, totalCogs, grossProfit)}
@@ -120,7 +120,7 @@ export default function ProfitAndLoss() {
 
         <div className="bg-bg-card border border-border-subtle p-5 rounded-2xl shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-text-muted">Cost of Goods Sold (COGS)</span>
+            <span className="text-xs font-semibold text-text-muted">Cost of Goods Sold</span>
             <ShoppingBag className="w-4 h-4 text-amber-600" />
           </div>
           <div className="mt-3">
@@ -185,7 +185,7 @@ export default function ProfitAndLoss() {
           <WaterfallChart data={waterfallData} fmt={(v) => formatCurrencyCompact(v, tenant?.currency)} />
         </div>
       </div>
- 
+
       {/* Accounts Breakdown Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Income Accounts */}
@@ -224,7 +224,7 @@ export default function ProfitAndLoss() {
           <div className="flex items-center justify-between border-b border-border-subtle pb-3">
              <div className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-amber-600" />
-                <h2 className="text-sm font-bold text-text-main font-display">Cost of Goods (COGS)</h2>
+                <h2 className="text-sm font-bold text-text-main font-display">Cost of Goods</h2>
              </div>
              <span className="text-[10px] text-text-muted font-medium font-mono">{cogsList.length} accounts</span>
           </div>
@@ -251,7 +251,7 @@ export default function ProfitAndLoss() {
             </div>
           </div>
         </section>
-    
+
         {/* Operating Expense Accounts */}
         <section className="bg-bg-card border border-border-subtle rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-border-subtle pb-3">

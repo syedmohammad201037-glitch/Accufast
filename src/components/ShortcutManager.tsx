@@ -65,7 +65,7 @@ export default function ShortcutManager() {
     },
     {
       keys: ['Alt', 'P'],
-      label: 'Point of Sale (POS)',
+      label: 'Point of Sale',
       description: 'Open the sales checkout cash register register',
       category: 'Navigation',
       icon: ShoppingCart,
