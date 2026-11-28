@@ -241,7 +241,7 @@ export default function Receivables() {
 
           <button
             onClick={() => navigate('/app/sales/invoices')}
-            className="px-4 py-2 bg-brand-primary text-bg-main hover:opacity-90 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+            className="px-4 py-2 bg-brand-primary text-white hover:opacity-90 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Invoice</span>
@@ -338,7 +338,7 @@ export default function Receivables() {
               className={cn(
                 "px-3 py-1.5 rounded-xl text-xs font-semibold   transition-all whitespace-nowrap cursor-pointer",
                 filterStatus === tab.id
-                  ? "bg-brand-primary text-bg-main shadow-sm"
+                  ? "bg-brand-primary text-white shadow-sm"
                   : "bg-bg-alt text-text-muted hover:text-text-main hover:bg-bg-card border border-border-subtle"
               )}
             >

@@ -107,7 +107,7 @@ export default function SecuritySettings() {
         {/* Integrity Verification Card */}
         <section className="bg-bg-card p-8 rounded-[32px] border border-border-subtle shadow-sm space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-bg-main">
+            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-white">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
@@ -202,7 +202,7 @@ export default function SecuritySettings() {
         {/* Resilience Card & Danger Zone */}
         <section className="bg-bg-card p-8 rounded-[32px] border border-border-subtle shadow-sm space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-bg-main">
+            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-white">
               <Database className="w-6 h-6" />
             </div>
             <div>

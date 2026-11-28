@@ -22,7 +22,10 @@ import { useReturnStore } from '../../store/useReturnStore';
 import { useInventoryStore } from '../../store/useInventoryStore';
 import { useContactStore } from '../../store/useContactStore';
 import { usePurchaseStore } from '../../store/usePurchaseStore';
+import { useAccountingStore } from '../../store/useAccountingStore';
 import { useUIStore } from '../../store/useUIStore';
+import { recordPurchaseReturn, recordStandalonePurchaseReturn } from '../../lib/accounting-engine';
+import { deduplicateAccounts, isLiquidPaymentAccount, getCashAccounts, getBankAccounts } from '../../lib/account-utils';
 import type { PurchaseReturn, ReturnItem, Product } from '../../types';
 import { formatCurrency, toDate } from '../../lib/utils';
 import { ChartCard, GroupedBarChart, PieChart as PieViz, HorizontalBarChart, monthlySeries, sumBy, C } from '../../components/charts';
@@ -32,9 +35,10 @@ import ScrollArrows from '../../components/ScrollArrows';
 export default function PurchaseReturns() {
   const { tenant, user } = useAuthStore();
   const { purchaseReturns, subscribePurchaseReturns } = useReturnStore();
-  const { products } = useInventoryStore();
-  const { contacts } = useContactStore();
-  const { purchases } = usePurchaseStore();
+  const { products, subscribeProducts } = useInventoryStore();
+  const { contacts, subscribeContacts } = useContactStore();
+  const { purchases, subscribePurchases } = usePurchaseStore();
+  const { accounts, subscribeAccounts } = useAccountingStore();
   const { addToast } = useUIStore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -48,16 +52,20 @@ export default function PurchaseReturns() {
   const [billNumber, setBillNumber] = useState('');
   const [returnItems, setReturnItems] = useState<ReturnItem[]>([]);
   const [refundMethod, setRefundMethod] = useState<'cash' | 'bank' | 'vendor_credit' | 'payable_deduction'>('payable_deduction');
+  const [refundAccountId, setRefundAccountId] = useState('');
   const [deductInventory, setDeductInventory] = useState(true);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (tenant?.id) {
-      const unsub = subscribePurchaseReturns(tenant.id);
-      return () => unsub();
-    }
-  }, [tenant?.id, subscribePurchaseReturns]);
+    if (!tenant?.id) return;
+    const u1 = subscribePurchaseReturns(tenant.id);
+    const u2 = subscribeProducts(tenant.id);
+    const u3 = subscribeContacts(tenant.id);
+    const u4 = subscribePurchases(tenant.id);
+    const u5 = subscribeAccounts(tenant.id);
+    return () => { u1(); u2(); u3(); u4(); u5(); };
+  }, [tenant?.id, subscribePurchaseReturns, subscribeProducts, subscribeContacts, subscribePurchases, subscribeAccounts]);
 
   const suppliersList = contacts.filter((c) => c.type === 'supplier');
 
@@ -107,98 +115,63 @@ export default function PurchaseReturns() {
 
   const handleSubmitReturn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tenant?.id || returnItems.length === 0) return;
+    if (!tenant?.id || !user || returnItems.length === 0) return;
 
     setIsSubmitting(true);
     try {
       const debitNoteNumber = `DN-${Date.now().toString().slice(-6)}`;
-      const newReturn: Omit<PurchaseReturn, 'id'> = {
-        returnNumber: debitNoteNumber,
-        debitNoteNumber,
-        date: new Date(),
-        supplierId: supplierId || undefined,
-        supplierName: supplierName || 'General Vendor',
-        originalBillNumber: billNumber || undefined,
-        items: returnItems,
-        subtotal: totalRefundAmount,
-        taxAmount: 0,
-        totalRefundAmount,
-        refundMethod,
-        status: 'completed',
-        refundStatus: 'completed',
-        deductInventory,
-        notes: notes || undefined,
-        createdAt: serverTimestamp()
-      };
+      const matchedPurchase = billNumber.trim()
+        ? purchases.find(p => !p.isVoided && !p.isDeleted && p.billNumber?.toLowerCase() === billNumber.trim().toLowerCase())
+        : undefined;
 
-      // Atomic transaction: Save Purchase Return, deduct product stock, and record stock movement
-      await runTransaction(db, async (transaction) => {
-        const returnDocRef = doc(collection(db, `tenants/${tenant.id}/purchaseReturns`));
+      const channelAccs = refundMethod === 'cash' ? getCashAccounts(accounts) : getBankAccounts(accounts);
+      const chosenAccId = refundAccountId || channelAccs[0]?.id;
 
-        // 1. Reads
-        const productSnapshots: Record<string, { ref: any; data: Product }> = {};
-        if (deductInventory) {
-          for (const it of returnItems) {
-            if (it.productId && !productSnapshots[it.productId]) {
-              const prodRef = doc(db, `tenants/${tenant.id}/products`, it.productId);
-              const prodSnap = await transaction.get(prodRef);
-              if (prodSnap.exists()) {
-                productSnapshots[it.productId] = { ref: prodRef, data: prodSnap.data() as Product };
-              }
-            }
+      if (matchedPurchase) {
+        await recordPurchaseReturn(
+          tenant.id,
+          matchedPurchase.id,
+          notes || 'Vendor purchase return',
+          { id: user.uid, email: user.email || '' },
+          {
+            debitNoteNumber,
+            refundAccountId: chosenAccId,
+            refundMethod: refundMethod === 'cash' || refundMethod === 'bank' ? refundMethod : 'supplier_balance',
+            returnItems: returnItems.map(it => ({
+              productId: it.productId,
+              quantity: it.quantity,
+              cost: it.unitPrice
+            }))
           }
-        }
+        );
+      } else {
+        await recordStandalonePurchaseReturn(
+          tenant.id,
+          {
+            debitNoteNumber,
+            supplierId: supplierId || undefined,
+            supplierName: supplierName || 'General Vendor',
+            originalBillNumber: billNumber.trim() || undefined,
+            items: returnItems,
+            refundMethod,
+            refundAccountId: chosenAccId,
+            deductInventory,
+            notes: notes || undefined
+          },
+          { id: user.uid, email: user.email || '' }
+        );
+      }
 
-        // 2. Writes
-        transaction.set(returnDocRef, {
-          ...newReturn,
-          id: returnDocRef.id
-        });
-
-        if (deductInventory) {
-          for (const it of returnItems) {
-            if (it.productId) {
-              const prod = productSnapshots[it.productId];
-              if (prod) {
-                const prodData = prod.data;
-                const multiplier = (it as any).unitMultiplier || (prodData as any).unitMultiplier || 1;
-                const baseQty = (it as any).baseQuantity !== undefined 
-                  ? Number((it as any).baseQuantity) 
-                  : Number((it.quantity * multiplier).toFixed(4));
-                const currentStock = prodData.stockLevel || 0;
-                const newStock = Math.max(0, currentStock - baseQty);
-
-                transaction.update(prod.ref, {
-                  stockLevel: newStock,
-                  updatedAt: serverTimestamp()
-                });
-
-                await recordStockMovement(transaction, tenant.id, {
-                  productId: it.productId,
-                  type: 'return',
-                  quantity: -baseQty,
-                  unitCost: it.costPrice || prodData.cost || 0,
-                  referenceId: returnDocRef.id,
-                  reason: `Purchase Return: Debit Note ${debitNoteNumber}`,
-                  userId: user?.uid || 'system',
-                  previousStock: currentStock,
-                  newStock,
-                  skipProductStockUpdate: true
-                }, { ...prodData, stockLevel: newStock });
-              }
-            }
-          }
-        }
-      });
-
+      addToast(`Debit Note ${debitNoteNumber} recorded and posted to ledger.`, 'success');
       setModalOpen(false);
       setReturnItems([]);
       setSupplierId('');
       setSupplierName('');
       setBillNumber('');
+      setRefundAccountId('');
       setNotes('');
-    } catch (err) {
-      console.error('Failed to submit purchase return:', err);
+    } catch (err: any) {
+      addToast(err?.message || 'Failed to submit purchase return.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -244,7 +217,7 @@ export default function PurchaseReturns() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setModalOpen(true)}
-            className="px-4 py-2 bg-text-main text-bg-main rounded-lg text-xs font-semibold transition-all flex items-center gap-2 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
+            className="px-4 py-2 bg-brand-primary text-white rounded-lg text-xs font-semibold transition-all flex items-center gap-2 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>New Vendor Return</span>
@@ -437,15 +410,28 @@ export default function PurchaseReturns() {
 
                 <div>
                   <label className="text-xs font-semibold text-text-main mb-1.5 block ">
-                    Original Bill / PO #
+                    Original Bill #
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={billNumber}
-                    onChange={(e) => setBillNumber(e.target.value)}
-                    placeholder="e.g. BILL-2026-004"
+                    onChange={(e) => {
+                      const bNo = e.target.value;
+                      setBillNumber(bNo);
+                      const matched = purchases.find(p => p.billNumber === bNo);
+                      if (matched) {
+                        if (matched.supplierId) setSupplierId(matched.supplierId);
+                        if (matched.supplierName) setSupplierName(matched.supplierName);
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs font-mono text-text-main focus:border-brand-primary"
-                  />
+                  >
+                    <option value="">Direct Return (No Bill)</option>
+                    {purchases.filter(p => !p.isVoided && !p.isDeleted).slice(0, 50).map(p => (
+                      <option key={p.id} value={p.billNumber}>
+                        {p.billNumber} — {p.supplierName || 'Vendor'} ({formatCurrency(p.totalAmount || 0, tenant?.currency || 'USD')})
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -458,7 +444,7 @@ export default function PurchaseReturns() {
                   <button
                     type="button"
                     onClick={() => setScannerOpen(true)}
-                    className="px-3 py-1.5 bg-brand-primary text-text-contrast rounded-xl text-xs font-semibold hover:bg-brand-primary/90 flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    className="px-3 py-1.5 bg-brand-primary text-white rounded-xl text-xs font-semibold hover:bg-brand-primary/90 flex items-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <ScanBarcode className="w-3.5 h-3.5" />
                     <span>Scan Item Barcode</span>
@@ -545,17 +531,41 @@ export default function PurchaseReturns() {
                   </label>
                   <select
                     value={refundMethod}
-                    onChange={(e) => setRefundMethod(e.target.value as any)}
+                    onChange={(e) => { setRefundMethod(e.target.value as any); setRefundAccountId(''); }}
                     className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main"
                   >
                     <option value="payable_deduction">Deduct from Accounts Payable</option>
                     <option value="vendor_credit">Vendor Credit Note Balance</option>
                     <option value="cash">Direct Cash Refund Received</option>
-                    <option value="bank">Direct Bank Wire Refund</option>
+                    <option value="bank">Direct Bank Transfer Refund</option>
                   </select>
                 </div>
 
-                <div className="flex items-center gap-3 pt-6">
+                {(refundMethod === 'cash' || refundMethod === 'bank') && (() => {
+                  const list = refundMethod === 'cash' ? getCashAccounts(accounts) : getBankAccounts(accounts);
+                  const opts = list.length > 0 ? list : deduplicateAccounts(accounts).filter(isLiquidPaymentAccount);
+                  return (
+                    <div>
+                      <label className="text-xs font-semibold text-text-main mb-1.5 block">
+                        Deposit Account
+                      </label>
+                      <select
+                        value={refundAccountId}
+                        onChange={(e) => setRefundAccountId(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main"
+                      >
+                        <option value="">Default ({refundMethod === 'cash' ? 'Cash' : 'Bank'}) Account</option>
+                        {opts.map(a => (
+                          <option key={a.id} value={a.id}>
+                            [{a.code}] {a.name} ({formatCurrency(a.balance || 0, tenant?.currency || 'USD')})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })()}
+
+                <div className="flex items-center gap-3 pt-2 sm:col-span-2">
                   <input
                     type="checkbox"
                     id="deductCheck"
@@ -601,7 +611,7 @@ export default function PurchaseReturns() {
                   <button
                     type="submit"
                     disabled={isSubmitting || returnItems.length === 0}
-                    className="px-6 py-2.5 bg-brand-primary text-text-contrast rounded-xl text-xs font-semibold hover:bg-brand-primary/90 transition-colors disabled:opacity-40"
+                    className="px-6 py-2.5 bg-brand-primary text-white rounded-xl text-xs font-semibold hover:bg-brand-primary/90 transition-colors disabled:opacity-40"
                   >
                     {isSubmitting ? 'Processing...' : 'Issue Debit Note'}
                   </button>

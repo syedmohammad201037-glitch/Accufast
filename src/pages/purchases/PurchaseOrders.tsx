@@ -314,12 +314,12 @@ export default function PurchaseOrders() {
       <div className="p-8 max-w-7xl mx-auto animate-in slide-in-from-bottom duration-500 pb-20">
         <div className="flex items-center justify-between mb-10">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-brand-primary rounded-2xl flex items-center justify-center shadow-sm ">
-              <Plus className="text-bg-main w-8 h-8" />
+            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center shadow-sm">
+              <Plus className="text-white w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-4xl font-semibold text-text-main tracking-tighter italic ">
-                New <span className="text-text-muted not-italic font-normal">Purchase Order</span>
+              <h1 className="text-2xl font-semibold text-text-main tracking-tight">
+                New Purchase Order
               </h1>
 
             </div>
@@ -450,29 +450,30 @@ export default function PurchaseOrders() {
 
                    <button
                      type="submit"
-                     className="w-full bg-brand-primary text-bg-main font-semibold py-3.5 rounded-xl hover:bg-brand-accent transition-all text-xs"
+                     className="w-full bg-brand-primary text-white font-semibold py-3 rounded-xl hover:opacity-90 transition-all text-xs cursor-pointer"
                    >
                      Add New Product to PO
                    </button>
                  </form>
                ) : (
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                 <div className="bg-bg-alt/40 border border-border-subtle rounded-xl divide-y divide-border-subtle max-h-72 overflow-y-auto">
                    {products.map(product => (
                      <button
                        key={product.id}
+                       type="button"
                        onClick={() => addToCart(product)}
-                       className="flex items-center justify-between p-5 rounded-2xl border border-border-subtle bg-bg-alt/50 hover:bg-bg-alt hover:border-brand-primary transition-all text-left group relative overflow-hidden"
+                       className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-bg-card transition-colors text-left group cursor-pointer"
                      >
-                       <div className="flex items-center gap-4 relative z-10">
-                         <div className="w-10 h-10 rounded-xl bg-bg-card border border-border-subtle flex items-center justify-center group-hover:bg-brand-primary transition-all shadow-sm group-hover:">
-                           <Package className="w-5 h-5 text-text-muted group-hover:text-white transition-colors" />
+                       <div className="flex items-center gap-3 min-w-0">
+                         <div className="w-8 h-8 rounded-lg bg-bg-card border border-border-subtle flex items-center justify-center group-hover:bg-brand-primary group-hover:text-white transition-colors shrink-0">
+                           <Package className="w-4 h-4 text-text-muted group-hover:text-white" />
                          </div>
-                         <div>
-                           <p className="zb-body font-semibold">{product.name}</p>
-                           <p className="zb-meta mt-1">Stock Level: {product.stockLevel}</p>
+                         <div className="min-w-0">
+                           <p className="text-xs font-semibold text-text-main truncate">{product.name}</p>
+                           <p className="text-[11px] text-text-muted">Stock: {product.stockLevel}</p>
                          </div>
                        </div>
-                       <Plus className="w-4 h-4 text-text-muted group-hover:text-brand-primary transition-all group-hover:rotate-90" />
+                       <Plus className="w-4 h-4 text-text-muted group-hover:text-brand-primary shrink-0" />
                      </button>
                    ))}
                  </div>
@@ -544,11 +545,11 @@ export default function PurchaseOrders() {
           </div>
 
           <div className="space-y-8">
-            <div className="bg-brand-primary text-bg-main p-10 rounded-2xl shadow-sm relative overflow-hidden italic">
-              <div className="absolute top-0 right-0 p-8 opacity-10">
-                 <FileText className="w-40 h-40 text-bg-main" />
+            <div className="bg-brand-primary text-white p-6 rounded-2xl shadow-sm relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-6 opacity-10">
+                 <FileText className="w-32 h-32 text-white" />
               </div>
-              <h2 className="text-xs font-medium tracking-[0.4em] text-bg-main opacity-40 mb-10 relative z-10">Order Details</h2>
+              <h2 className="text-xs font-semibold text-white/80 mb-6 relative z-10">Order Details</h2>
 
               <div className="space-y-6 relative z-10">
                 <div>
@@ -724,97 +725,105 @@ export default function PurchaseOrders() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6">
-        {purchaseOrders.map(order => {
-          const supplier = contacts.find(c => c.id === order.supplierId);
-          return (
-            <div key={order.id} className="bg-bg-card border border-border-subtle rounded-2xl p-8 hover:shadow-sm hover: transition-all group relative overflow-hidden">
-               <div className="absolute top-0 left-0 w-2 h-full bg-brand-primary opacity-20" />
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-                <div className="flex items-start gap-6">
-                  <div className={cn(
-                    "w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border border-border-subtle shadow-sm",
-                    order.status === 'draft' ? "bg-bg-alt text-text-muted" :
-                    order.status === 'sent' ? "bg-brand-primary/10 text-brand-primary" :
-                    order.status === 'billed' ? "bg-brand-emerald/10 text-brand-emerald" :
-                    "bg-brand-rose/10 text-brand-rose"
-                  )}>
-                    {order.status === 'draft' && <Clock className="w-6 h-6" />}
-                    {order.status === 'sent' && <Send className="w-6 h-6" />}
-                    {order.status === 'billed' && <FileCheck className="w-6 h-6" />}
-                    {order.status === 'cancelled' && <XCircle className="w-6 h-6" />}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="text-[11px] font-mono font-semibold tracking-[0.2em] text-text-muted opacity-40">#{order.orderNumber}</span>
-                      <span className={cn(
-                        "text-xs font-medium   px-3 py-1 rounded-full border italic",
-                        order.status === 'draft' ? "border-border-subtle text-text-muted bg-bg-alt" :
-                        order.status === 'sent' ? "border-brand-primary/20 text-brand-primary bg-brand-primary/5" :
-                        order.status === 'billed' ? "border-brand-emerald/20 text-brand-emerald bg-brand-emerald/5" :
-                        "border-brand-rose/20 text-brand-rose bg-brand-rose/5"
-                      )}>
-                        {order.status}
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-semibold text-text-main italic tracking-tight">{supplier?.name || 'Unknown Supplier'}</h3>
-                    <p className="text-[11px] text-text-muted mt-1 font-semibold opacity-60">
-                      {order.items.length} Products/Services • <span className="text-text-main">{formatCurrency(order.totalAmount, tenant?.currency || 'USD')}</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  {order.status === 'draft' && (
-                    <button 
-                      onClick={() => updateStatus(order.id, 'sent')}
-                      className="px-5 py-3 rounded-xl bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-(--on-primary) transition-all text-xs font-medium italic border border-brand-primary/20"
-                    >
-                      Send Order
-                    </button>
-                  )}
-                  {order.status === 'sent' && (
-                    <button 
-                      onClick={() => convertToBill(order)}
-                      className="px-6 py-3 rounded-xl bg-brand-primary text-text-contrast hover:opacity-90 transition-all text-xs font-medium italic flex items-center gap-2 shadow-sm cursor-pointer"
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                      Convert to Bill
-                    </button>
-                  )}
-                   {order.status !== 'billed' && (
-                    <button 
-                      onClick={() => updateStatus(order.id, 'cancelled')}
-                      className="px-5 py-3 rounded-xl bg-bg-alt text-text-muted hover:text-brand-rose hover:bg-brand-rose/10 transition-all text-xs font-medium italic border border-border-subtle"
-                    >
-                      Cancel PO
-                    </button>
-                  )}
-                  <button 
-                    onClick={() => deleteOrder(order.id, order.orderNumber)}
-                    className="p-3 rounded-xl bg-bg-alt text-text-muted hover:text-brand-rose hover:bg-brand-rose/10 transition-all border border-border-subtle"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {purchaseOrders.length === 0 && (
-          <div className="bg-bg-card border-2 border-dashed border-border-subtle rounded-2xl p-24 text-center">
-            <div className="w-20 h-20 bg-bg-alt rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner border border-border-subtle">
-              <FileText className="text-text-muted opacity-20 w-10 h-10" />
-            </div>
-            <h3 className="text-xl font-semibold text-text-main mb-2 italic tracking-tight">No Purchase Orders</h3>
-            <p className="text-text-muted text-sm max-w-xs mx-auto mb-10 italic leading-relaxed">No purchase orders have been created yet.</p>
-            <button 
+      <div className="bg-bg-card border border-border-subtle rounded-2xl overflow-hidden shadow-xs">
+        {purchaseOrders.length === 0 ? (
+          <div className="p-10 text-center">
+            <FileText className="text-text-muted opacity-30 w-10 h-10 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-text-main mb-1">No Purchase Orders</h3>
+            <p className="text-text-muted text-xs max-w-xs mx-auto mb-5">Create a purchase order to start tracking supplier orders.</p>
+            <button
+              type="button"
               onClick={() => setIsAdding(true)}
-              className="bg-brand-primary text-text-contrast px-10 py-4 rounded-2xl text-xs font-medium italic shadow-sm hover:scale-105 transition-all cursor-pointer"
+              className="bg-brand-primary text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:opacity-90 transition-all cursor-pointer"
             >
               Create First Order
             </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-bg-alt/70 border-b border-border-subtle text-[11px] font-semibold text-text-muted">
+                  <th className="py-3 px-4">Order #</th>
+                  <th className="py-3 px-4">Supplier</th>
+                  <th className="py-3 px-4 hidden sm:table-cell">Items</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Total</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle text-xs">
+                {purchaseOrders.map(order => {
+                  const supplier = contacts.find(c => c.id === order.supplierId);
+                  return (
+                    <tr key={order.id} className="hover:bg-bg-alt/40 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-text-main whitespace-nowrap">
+                        #{order.orderNumber}
+                      </td>
+                      <td className="py-3 px-4 font-semibold text-text-main">
+                        {supplier?.name || 'Unknown Supplier'}
+                      </td>
+                      <td className="py-3 px-4 hidden sm:table-cell text-text-muted">
+                        {order.items.length} items
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={cn(
+                          "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border capitalize",
+                          order.status === 'draft' ? "border-border-subtle text-text-muted bg-bg-alt" :
+                          order.status === 'sent' ? "border-brand-primary/20 text-brand-primary bg-brand-primary/5" :
+                          order.status === 'billed' ? "border-brand-emerald/20 text-brand-emerald bg-brand-emerald/5" :
+                          "border-brand-rose/20 text-brand-rose bg-brand-rose/5"
+                        )}>
+                          {order.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-text-main whitespace-nowrap">
+                        {formatCurrency(order.totalAmount, tenant?.currency || 'USD')}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {order.status === 'draft' && (
+                            <button
+                              type="button"
+                              onClick={() => updateStatus(order.id, 'sent')}
+                              className="px-2.5 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white transition-colors font-medium cursor-pointer"
+                            >
+                              Send
+                            </button>
+                          )}
+                          {order.status === 'sent' && (
+                            <button
+                              type="button"
+                              onClick={() => convertToBill(order)}
+                              className="px-2.5 py-1.5 rounded-lg bg-brand-primary text-white hover:opacity-90 transition-colors font-medium inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <CheckCircle className="w-3.5 h-3.5" />
+                              Bill
+                            </button>
+                          )}
+                          {order.status !== 'billed' && (
+                            <button
+                              type="button"
+                              onClick={() => updateStatus(order.id, 'cancelled')}
+                              className="px-2.5 py-1.5 rounded-lg bg-bg-alt text-text-muted hover:text-brand-rose transition-colors border border-border-subtle cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => deleteOrder(order.id, order.orderNumber)}
+                            className="p-1.5 rounded-lg text-text-muted hover:text-brand-rose hover:bg-brand-rose/10 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

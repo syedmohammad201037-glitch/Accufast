@@ -465,7 +465,7 @@ export default function Analytics() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 text-violet-600 border border-violet-500/20 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-violet-600 animate-pulse" /> Live Intelligence
+              <Sparkles className="w-3 h-3 text-violet-600" /> Live Intelligence
             </span>
             <span className="text-xs text-text-muted font-medium">• Financial Analytics Hub</span>
           </div>
@@ -495,7 +495,7 @@ export default function Analytics() {
                 className={cn(
                   "px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer",
                   timeRange === item.id 
-                    ? "bg-brand-primary text-bg-main shadow-xs font-bold" 
+                    ? "bg-brand-primary text-white shadow-xs font-bold" 
                     : "text-text-muted hover:text-text-main hover:bg-bg-card"
                 )}
               >
@@ -590,7 +590,7 @@ export default function Analytics() {
                   <div className="h-[340px] w-full font-mono text-[11px]">
                     {salesRevenueTrend.length === 0 ? (
                       <div className="h-full flex flex-col items-center justify-center p-8 text-center text-text-muted opacity-80">
-                        <Shield className="w-8 h-8 mb-3 text-text-muted/60 animate-pulse" />
+                        <Shield className="w-8 h-8 mb-3 text-text-muted/60" />
                         <p className="font-semibold text-xs uppercase tracking-wider">Awaiting ledger transactions...</p>
                         <p className="text-[11px] font-sans mt-1">Add sales entries to view monthly trends</p>
                       </div>
@@ -682,7 +682,7 @@ export default function Analytics() {
                   <div className="h-[280px] w-full font-mono text-[11px] flex items-center justify-center">
                     {inflowOutflowMoM.length === 0 ? (
                       <div className="text-center p-6 text-text-muted opacity-80 font-sans">
-                        <Activity className="w-8 h-8 mx-auto mb-2 text-text-muted/40 animate-pulse" />
+                        <Activity className="w-8 h-8 mx-auto mb-2 text-text-muted/40" />
                         <p className="font-semibold text-xs uppercase tracking-wider">No Transaction Activity</p>
 
                       </div>
@@ -998,7 +998,7 @@ export default function Analytics() {
         </div>
         <div className="flex items-center gap-3 font-mono text-[11px]">
           <span>Diagnostic Unit: Active</span>
-          <div className="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-ping" />
+          <div className="w-1.5 h-1.5 rounded-full bg-brand-emerald" />
           <span className="text-text-muted">Version: 2.15.0</span>
         </div>
       </footer>

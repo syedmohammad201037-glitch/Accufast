@@ -240,13 +240,17 @@ export default function RestaurantHub() {
   return (
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs">
+        <div>
+          <h2 className="text-base font-semibold text-text-main">Restaurant &amp; Kitchen</h2>
+          <p className="text-xs text-text-muted">Manage floor tables, active checks, and kitchen tickets.</p>
+        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === 'tables' && (
             <button
               onClick={() => setIsNewTableModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Table
@@ -256,7 +260,7 @@ export default function RestaurantHub() {
           {activeTab === 'kds' && (
             <button
               onClick={() => setIsNewTicketModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               New Kitchen Ticket
@@ -268,15 +272,15 @@ export default function RestaurantHub() {
             className="px-3.5 py-2 rounded-xl bg-bg-alt hover:bg-bg-alt/80 border border-border-subtle text-xs font-semibold text-text-main flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-            Import Menu / Recipes
+            Import Menu
           </button>
 
           <button
             onClick={() => navigate('/app/pos')}
-            className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" />
-            Quick Touch POS
+            Quick POS
           </button>
         </div>
       </div>
@@ -284,69 +288,71 @@ export default function RestaurantHub() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Occupied Tables</span>
-          <p className="text-xl font-bold text-text-main mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Occupied Tables</span>
+          <p className="text-xl font-bold text-text-main mt-1">
             {tables.filter(t => t.status === 'occupied').length} / {tables.length}
           </p>
-          <span className="text-[11px] text-amber-600 font-semibold">Active Floor</span>
+          <span className="text-[11px] text-amber-600 font-medium">Active floor</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Open Checks Value</span>
+          <span className="text-xs font-medium text-text-muted">Open Checks</span>
           <p className="text-xl font-bold text-emerald-600 mt-1 font-mono">
             {formatCurrency(tables.reduce((acc, t) => acc + (t.currentTotal || 0), 0), tenant?.currency)}
           </p>
-          <span className="text-[11px] text-text-muted">Live unbilled sales</span>
+          <span className="text-[11px] text-text-muted">Unbilled total</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">KDS Tickets Cooking</span>
-          <p className="text-xl font-bold text-rose-500 mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Kitchen Queue</span>
+          <p className="text-xl font-bold text-rose-500 mt-1">
             {kdsTickets.filter(t => t.status === 'cooking' || t.status === 'pending').length}
           </p>
-          <span className="text-[11px] text-rose-500 font-semibold">In Kitchen Queue</span>
+          <span className="text-[11px] text-rose-500 font-medium">Active tickets</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Avg Prep Speed</span>
-          <p className="text-xl font-bold text-brand-primary mt-1 font-display">14 mins</p>
-          <span className="text-[11px] text-emerald-600 font-medium">On Target</span>
+          <span className="text-xs font-medium text-text-muted">Total Seats</span>
+          <p className="text-xl font-bold text-brand-primary mt-1">
+            {tables.reduce((acc, t) => acc + (t.capacity || 0), 0)}
+          </p>
+          <span className="text-[11px] text-text-muted">Floor capacity</span>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-3">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab('tables')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'tables'
                 ? 'bg-brand-primary text-white shadow-xs'
                 : 'bg-bg-alt text-text-muted hover:text-text-main'
             }`}
           >
-            Dine-in Floor Plan & Tables
+            Floor Tables
           </button>
           <button
             onClick={() => setActiveTab('kds')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'kds'
                 ? 'bg-brand-primary text-white shadow-xs'
                 : 'bg-bg-alt text-text-muted hover:text-text-main'
             }`}
           >
             <ChefHat className="w-4 h-4" />
-            Kitchen Display System
+            Kitchen Tickets
           </button>
         </div>
 
         {activeTab === 'tables' && (
-          <div className="flex items-center gap-1 bg-bg-alt p-1 rounded-xl border border-border-subtle text-xs">
+          <div className="flex items-center gap-1 bg-bg-alt p-1 rounded-xl border border-border-subtle text-xs overflow-x-auto">
             {sections.map((sec) => (
               <button
                 key={sec}
                 onClick={() => setSelectedSection(sec)}
-                className={`px-3 py-1 rounded-lg font-semibold transition-colors ${
+                className={`px-3 py-1 rounded-lg font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   selectedSection === sec ? 'bg-bg-card text-brand-primary shadow-xs' : 'text-text-muted hover:text-text-main'
                 }`}
               >
@@ -357,205 +363,194 @@ export default function RestaurantHub() {
         )}
       </div>
 
-      {/* Tables Floor Plan View */}
+      {/* Tables Floor List View */}
       {activeTab === 'tables' && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
           {filteredTables.length === 0 ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center bg-bg-card border border-border-subtle rounded-3xl col-span-full">
-              <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
-                <UtensilsCrossed className="w-6 h-6" />
+            <div className="p-10 text-center flex flex-col items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
+                <UtensilsCrossed className="w-5 h-5" />
               </div>
-              <h4 className="text-sm font-bold text-text-main">No Dining Tables Configured</h4>
-
+              <h4 className="text-sm font-semibold text-text-main">No Dining Tables Configured</h4>
               <button
                 onClick={() => setIsNewTableModalOpen(true)}
-                className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Add First Table
+                <Plus className="w-3.5 h-3.5" /> Add Table
               </button>
             </div>
           ) : (
-            filteredTables.map((table) => {
-              const isOccupied = table.status === 'occupied';
-              const isBilled = table.status === 'billed';
-              const isReserved = table.status === 'reserved';
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Table</th>
+                    <th className="py-3 px-4">Section</th>
+                    <th className="py-3 px-4">Capacity</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Current Check</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {filteredTables.map((table) => {
+                    const isOccupied = table.status === 'occupied';
+                    const isBilled = table.status === 'billed';
+                    const isReserved = table.status === 'reserved';
 
-              let statusColor = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600';
-              if (isOccupied) statusColor = 'bg-amber-500/10 border-amber-500/40 text-amber-600';
-              if (isBilled) statusColor = 'bg-blue-500/10 border-blue-500/40 text-blue-600';
-              if (isReserved) statusColor = 'bg-purple-500/10 border-purple-500/40 text-purple-600';
+                    let statusColor = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600';
+                    if (isOccupied) statusColor = 'bg-amber-500/10 border-amber-500/40 text-amber-600';
+                    if (isBilled) statusColor = 'bg-blue-500/10 border-blue-500/40 text-blue-600';
+                    if (isReserved) statusColor = 'bg-purple-500/10 border-purple-500/40 text-purple-600';
 
-              return (
-                <div
-                  key={table.id}
-                  onClick={() => handleTableClick(table)}
-                  className={`p-5 rounded-3xl border cursor-pointer hover:scale-[1.02] transition-all bg-bg-card flex flex-col justify-between min-h-[160px] shadow-xs ${
-                    isOccupied ? 'border-amber-500/40' : 'border-border-subtle'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="text-base font-bold text-text-main font-display">{table.name}</h3>
-                        <span className="text-[10px] text-text-muted">{table.section}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <select
-                          value={table.status}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={(e) => handleUpdateTableStatus(table.id, e.target.value as any, e as any)}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase cursor-pointer ${statusColor}`}
-                        >
-                          <option value="vacant">Vacant</option>
-                          <option value="occupied">Occupied</option>
-                          <option value="billed">Billed</option>
-                          <option value="reserved">Reserved</option>
-                        </select>
-                        {(isOccupied || isBilled) && (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setActionTable(table); }}
-                            className="px-2 py-0.5 rounded-lg bg-brand-primary/10 text-brand-primary text-[10px] font-bold hover:bg-brand-primary/20 transition-colors cursor-pointer"
-                            title="Transfer, merge or split this check"
+                    return (
+                      <tr
+                        key={table.id}
+                        onClick={() => handleTableClick(table)}
+                        className="hover:bg-bg-alt/30 transition-colors cursor-pointer"
+                      >
+                        <td className="py-3 px-4 font-semibold text-text-main">{table.name}</td>
+                        <td className="py-3 px-4 text-text-muted">{table.section}</td>
+                        <td className="py-3 px-4 text-text-muted">
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5" /> {table.capacity} seats
+                            {table.guestCount ? ` (${table.guestCount} guests)` : ''}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <select
+                            value={table.status}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => handleUpdateTableStatus(table.id, e.target.value as any, e as any)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${statusColor}`}
                           >
-                            Move / Split
-                          </button>
-                        )}
-                        <button
-                          onClick={(e) => handleDeleteTable(table.id, e)}
-                          className="p-1 text-text-muted hover:text-rose-500 rounded transition-colors cursor-pointer"
-                          title="Delete Table"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex items-center gap-2 text-xs text-text-muted">
-                      <Users className="w-3.5 h-3.5" />
-                      <span>{table.capacity} Seats</span>
-                      {table.guestCount && (
-                        <span className="font-bold text-text-main">({table.guestCount} Guests)</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-border-subtle/50 flex items-center justify-between">
-                    {table.currentTotal ? (
-                      <div>
-                        <div className="text-[10px] text-text-muted">Current Check</div>
-                        <div className="text-sm font-bold text-text-main font-mono">
-                          {formatCurrency(table.currentTotal, tenant?.currency)}
-                        </div>
-                      </div>
-                    ) : (
-                      <span className="text-[11px] text-emerald-600 font-semibold">Ready for Seating</span>
-                    )}
-                    <span className="p-1.5 bg-bg-alt rounded-lg text-text-muted hover:text-brand-primary">
-                      <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </div>
-              );
-            })
+                            <option value="vacant">Vacant</option>
+                            <option value="occupied">Occupied</option>
+                            <option value="billed">Billed</option>
+                            <option value="reserved">Reserved</option>
+                          </select>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-semibold text-text-main whitespace-nowrap">
+                          {table.currentTotal ? formatCurrency(table.currentTotal, tenant?.currency) : '—'}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            {(isOccupied || isBilled) && (
+                              <button
+                                onClick={(e) => { e.stopPropagation(); setActionTable(table); }}
+                                className="px-2.5 py-1 rounded-lg bg-brand-primary/10 text-brand-primary text-[11px] font-semibold hover:bg-brand-primary/20 transition-colors cursor-pointer"
+                                title="Transfer, merge or split this check"
+                              >
+                                Move / Split
+                              </button>
+                            )}
+                            <button
+                              onClick={(e) => handleDeleteTable(table.id, e)}
+                              className="p-1 text-text-muted hover:text-rose-500 rounded transition-colors cursor-pointer"
+                              title="Delete Table"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}
 
-      {/* Live KDS Screen */}
+      {/* Live KDS List */}
       {activeTab === 'kds' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
           {kdsTickets.length === 0 ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center bg-bg-card border border-border-subtle rounded-3xl col-span-full">
-              <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
-                <ChefHat className="w-6 h-6" />
+            <div className="p-10 text-center flex flex-col items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
+                <ChefHat className="w-5 h-5" />
               </div>
-              <h4 className="text-sm font-bold text-text-main">Kitchen Order Queue Empty</h4>
-
+              <h4 className="text-sm font-semibold text-text-main">Kitchen Queue Empty</h4>
               <button
                 onClick={() => setIsNewTicketModalOpen(true)}
-                className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Queue Test Kitchen Order
+                <Plus className="w-3.5 h-3.5" /> New Kitchen Ticket
               </button>
             </div>
           ) : (
-            kdsTickets.map((ticket) => (
-            <div
-              key={ticket.id}
-              className={`bg-bg-card rounded-3xl p-5 border shadow-md flex flex-col justify-between ${
-                ticket.status === 'cooking'
-                  ? 'border-amber-500/50 bg-amber-500/5'
-                  : ticket.status === 'ready'
-                  ? 'border-emerald-500/50 bg-emerald-500/5'
-                  : 'border-border-subtle'
-              }`}
-            >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between border-b border-border-subtle pb-3">
-                  <div>
-                    <span className="text-xs font-mono font-bold text-brand-primary">{ticket.id}</span>
-                    <h3 className="text-lg font-bold text-text-main font-display">{ticket.tableNumber}</h3>
-                    <p className="text-[11px] text-text-muted">Server: {ticket.serverName}</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="flex items-center gap-1 text-xs font-bold text-rose-500">
-                      <Clock className="w-3.5 h-3.5" /> {ticket.timeElapsed}
-                    </span>
-                    <span
-                      className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        ticket.status === 'ready'
-                          ? 'bg-emerald-500/20 text-emerald-600'
-                          : ticket.status === 'cooking'
-                          ? 'bg-amber-500/20 text-amber-600'
-                          : 'bg-rose-500/20 text-rose-600'
-                      }`}
-                    >
-                      {ticket.status}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Items */}
-                <div className="space-y-2">
-                  {ticket.items.map((item, idx) => (
-                    <div key={idx} className="flex items-start justify-between text-xs">
-                      <div>
-                        <span className="font-bold text-text-main mr-2">{item.qty}x</span>
-                        <span className="font-medium text-text-main">{item.name}</span>
-                        {item.notes && (
-                          <div className="text-[10px] text-amber-600 font-semibold ml-5">
-                            Note: {item.notes}
-                          </div>
-                        )}
-                      </div>
-                      {item.isReady && (
-                        <span className="text-[10px] text-emerald-600 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded">
-                          Done
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Ticket #</th>
+                    <th className="py-3 px-4">Table &amp; Server</th>
+                    <th className="py-3 px-4">Items</th>
+                    <th className="py-3 px-4">Time</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {kdsTickets.map((ticket) => (
+                    <tr key={ticket.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-brand-primary whitespace-nowrap">{ticket.id}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-text-main">{ticket.tableNumber}</div>
+                        <div className="text-[11px] text-text-muted">{ticket.serverName}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="space-y-0.5">
+                          {ticket.items.map((item, idx) => (
+                            <div key={idx}>
+                              <span className="font-semibold text-text-main mr-1.5">{item.qty}x</span>
+                              <span className="text-text-main">{item.name}</span>
+                              {item.notes && <span className="text-[11px] text-amber-600 ml-1.5">({item.notes})</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-rose-500 font-medium whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" /> {ticket.timeElapsed}
                         </span>
-                      )}
-                    </div>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                            ticket.status === 'ready'
+                              ? 'bg-emerald-500/20 text-emerald-600'
+                              : ticket.status === 'cooking'
+                              ? 'bg-amber-500/20 text-amber-600'
+                              : 'bg-rose-500/20 text-rose-600'
+                          }`}
+                        >
+                          {ticket.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => handleAdvanceKDSTicket(ticket)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-all inline-flex items-center gap-1 cursor-pointer ${
+                            ticket.status === 'pending'
+                              ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                              : ticket.status === 'cooking'
+                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                              : 'bg-bg-alt text-text-muted hover:bg-bg-alt/80'
+                          }`}
+                        >
+                          {ticket.status === 'pending' && <>Start Cooking <Flame className="w-3.5 h-3.5" /></>}
+                          {ticket.status === 'cooking' && <>Mark Ready <CheckCircle2 className="w-3.5 h-3.5" /></>}
+                          {ticket.status === 'ready' && <>Clear</>}
+                        </button>
+                      </td>
+                    </tr>
                   ))}
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-border-subtle mt-4">
-                <button
-                  onClick={() => handleAdvanceKDSTicket(ticket)}
-                  className={`w-full py-2.5 rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    ticket.status === 'pending'
-                      ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                      : ticket.status === 'cooking'
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                      : 'bg-bg-alt text-text-muted hover:bg-bg-alt/80'
-                  }`}
-                >
-                  {ticket.status === 'pending' && <>Start Cooking <Flame className="w-4 h-4" /></>}
-                  {ticket.status === 'cooking' && <>Mark Order Ready <CheckCircle2 className="w-4 h-4" /></>}
-                  {ticket.status === 'ready' && <>Order Served & Clear</>}
-                </button>
-              </div>
+                </tbody>
+              </table>
             </div>
-          )))}
+          )}
         </div>
       )}
 

@@ -540,7 +540,7 @@ export default function Estimates() {
                     className="px-3 py-1.5 bg-bg-main border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary w-full sm:w-48 font-sans"
                   />
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[220px] overflow-y-auto pr-1">
+                <div className="bg-bg-main border border-border-subtle rounded-xl divide-y divide-border-subtle max-h-[220px] overflow-y-auto">
                   {products
                     .filter(p => !p.isDeleted && p.name.toLowerCase().includes(productSearch.toLowerCase()))
                     .map(prod => (
@@ -548,24 +548,24 @@ export default function Estimates() {
                         key={prod.id}
                         type="button"
                         onClick={() => handleAddItem(prod.id)}
-                        className="bg-bg-main hover:bg-hover-soft border border-border-subtle rounded-xl p-3 text-left transition-all active:scale-95 text-xs group flex flex-col justify-between cursor-pointer"
+                        className="w-full px-3.5 py-2.5 hover:bg-hover-soft text-left transition-colors text-xs group flex items-center justify-between gap-3 cursor-pointer"
                       >
-                        <span className="font-bold text-text-main truncate w-full group-hover:text-brand-primary">
+                        <span className="font-semibold text-text-main truncate group-hover:text-brand-primary">
                           {prod.name}
                         </span>
-                        <div className="flex justify-between items-center w-full mt-2">
-                          <span className="text-[10px] text-text-muted font-mono">
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="text-xs text-text-muted font-mono">
                             {formatCurrency(prod.price, tenant?.currency || 'PKR')}
                           </span>
-                          <span className="text-[9px] bg-brand-primary/10 text-brand-primary font-mono px-1.5 py-0.5 rounded uppercase">
+                          <span className="text-[11px] bg-brand-primary/10 text-brand-primary font-semibold px-2 py-0.5 rounded">
                             + Add
                           </span>
                         </div>
                       </button>
                     ))}
                   {products.filter(p => !p.isDeleted && p.name.toLowerCase().includes(productSearch.toLowerCase())).length === 0 && (
-                    <div className="col-span-full py-4 text-center text-xs text-text-muted italic">
-                      No products found matching "{productSearch}"
+                    <div className="py-4 text-center text-xs text-text-muted">
+                      No products matching "{productSearch}"
                     </div>
                   )}
                 </div>
@@ -737,8 +737,8 @@ export default function Estimates() {
                           {est.status !== 'invoiced' && (
                             <button
                               onClick={() => handleConvertToInvoice(est)}
-                              className="bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-bg-main px-2.5 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                              title="Convert directly to accounts receivable invoice"
+                              className="bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer"
+                              title="Convert to invoice"
                             >
                               Convert to Invoice
                             </button>

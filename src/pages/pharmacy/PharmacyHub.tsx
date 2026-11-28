@@ -302,13 +302,16 @@ export default function PharmacyHub() {
   return (
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs">
+        <div>
+          <h2 className="text-base font-semibold text-text-main">Pharmacy Hub</h2>
+          <p className="text-xs text-text-muted">Manage prescriptions, patient files, doctors, and stock batches.</p>
+        </div>
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === 'prescriptions' && (
             <button
               onClick={() => setIsNewRxModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               New Prescription
@@ -318,26 +321,26 @@ export default function PharmacyHub() {
           {activeTab === 'patients' && (
             <button
               onClick={() => setIsNewPatientModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Add Patient Profile
+              Add Patient
             </button>
           )}
 
           {activeTab === 'doctors' && (
             <button
               onClick={() => setIsNewDoctorModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Register Doctor
+              Add Doctor
             </button>
           )}
 
           <button
             onClick={() => navigate('/app/pos')}
-            className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" />
             Dispensary POS
@@ -348,37 +351,37 @@ export default function PharmacyHub() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Prescriptions Today</span>
-          <p className="text-xl font-bold text-rose-500 mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Prescriptions</span>
+          <p className="text-xl font-bold text-rose-500 mt-1">
             {prescriptions.length}
           </p>
           <span className="text-[11px] text-text-muted">
-            {prescriptions.filter(r => r.dispenseStatus === 'pending').length} Pending Dispense
+            {prescriptions.filter(r => r.dispenseStatus === 'pending').length} Pending
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Patient Profiles</span>
-          <p className="text-xl font-bold text-text-main mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Patients</span>
+          <p className="text-xl font-bold text-text-main mt-1">
             {patients.length}
           </p>
-          <span className="text-[11px] text-emerald-600 font-semibold">Medical Records</span>
+          <span className="text-[11px] text-emerald-600 font-medium">Records</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Affiliated Doctors</span>
-          <p className="text-xl font-bold text-blue-600 mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Doctors</span>
+          <p className="text-xl font-bold text-blue-600 mt-1">
             {doctors.length}
           </p>
-          <span className="text-[11px] text-text-muted">Registered Clinicians</span>
+          <span className="text-[11px] text-text-muted">Registered</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Medicine Formulations</span>
-          <p className="text-xl font-bold text-brand-primary mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Medicines</span>
+          <p className="text-xl font-bold text-brand-primary mt-1">
             {products.length}
           </p>
-          <span className="text-[11px] text-emerald-600 font-medium">FEFO Controlled</span>
+          <span className="text-[11px] text-emerald-600 font-medium">In stock</span>
         </div>
       </div>
 
@@ -386,217 +389,233 @@ export default function PharmacyHub() {
       <div className="flex items-center gap-2 border-b border-border-subtle pb-3 overflow-x-auto scrollbar-none">
         <button
           onClick={() => setActiveTab('prescriptions')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'prescriptions'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <FileText className="w-4 h-4" />
-          Prescription Dispensing ({prescriptions.length})
+          Prescriptions ({prescriptions.length})
         </button>
 
         <button
           onClick={() => setActiveTab('patients')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'patients'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <Users className="w-4 h-4" />
-          Patient Medical Files ({patients.length})
+          Patients ({patients.length})
         </button>
 
         <button
           onClick={() => setActiveTab('doctors')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'doctors'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <Stethoscope className="w-4 h-4" />
-          Physicians &amp; Clinics ({doctors.length})
+          Doctors ({doctors.length})
         </button>
 
         <button
           onClick={() => setActiveTab('batches')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'batches'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <Pill className="w-4 h-4" />
-          Medicine Batches &amp; FEFO ({products.length})
+          Medicine Stock ({products.length})
         </button>
       </div>
 
-      {/* TAB 1: PRESCRIPTION DISPENSING */}
+      {/* TAB 1: PRESCRIPTION DISPENSING (LIST) */}
       {activeTab === 'prescriptions' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {prescriptions.length === 0 ? (
-              <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
-                <FileText className="w-10 h-10 text-text-muted mx-auto" />
-                <h4 className="text-sm font-bold text-text-main">No Prescriptions Logged</h4>
-
-                <button
-                  onClick={() => setIsNewRxModalOpen(true)}
-                  className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
-                >
-                  Create First Prescription
-                </button>
-              </div>
-            ) : (
-              prescriptions.map((rx) => (
-                <div key={rx.id} className="p-5 rounded-3xl bg-bg-card border border-border-subtle space-y-4 shadow-xs">
-                  <div className="flex items-start justify-between border-b border-border-subtle pb-3">
-                    <div>
-                      <span className="font-mono text-xs font-bold text-brand-primary">{rx.rxNumber}</span>
-                      <h3 className="text-sm font-bold text-text-main font-display mt-0.5">{rx.patientName}</h3>
-                      <p className="text-[11px] text-text-muted">Doctor: {rx.doctorName} ({rx.doctorLicense})</p>
-                    </div>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      rx.dispenseStatus === 'dispensed'
-                        ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
-                        : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
-                    }`}>
-                      {rx.dispenseStatus}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-text-muted uppercase">Prescribed Drug Regimen</span>
-                    {rx.items.map((it, iIdx) => (
-                      <div key={iIdx} className="p-2 rounded-xl bg-bg-alt/60 text-xs flex items-center justify-between">
-                        <div>
-                          <span className="font-bold text-text-main">{it.medicineName}</span>
-                          <span className="text-[10px] text-text-muted block">{it.frequency} • {it.instructions}</span>
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+          {prescriptions.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <FileText className="w-9 h-9 text-text-muted mx-auto" />
+              <h4 className="text-sm font-semibold text-text-main">No Prescriptions</h4>
+              <button
+                onClick={() => setIsNewRxModalOpen(true)}
+                className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
+              >
+                New Prescription
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Rx #</th>
+                    <th className="py-3 px-4">Patient</th>
+                    <th className="py-3 px-4">Doctor</th>
+                    <th className="py-3 px-4">Medicines</th>
+                    <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {prescriptions.map((rx) => (
+                    <tr key={rx.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-brand-primary whitespace-nowrap">{rx.rxNumber}</td>
+                      <td className="py-3 px-4 font-semibold text-text-main">{rx.patientName}</td>
+                      <td className="py-3 px-4 text-text-muted">
+                        <div>{rx.doctorName}</div>
+                        {rx.doctorLicense && <div className="text-[11px] font-mono">{rx.doctorLicense}</div>}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="space-y-0.5">
+                          {rx.items.map((it, iIdx) => (
+                            <div key={iIdx} className="text-xs text-text-main">
+                              <span className="font-medium">{it.medicineName}</span>
+                              <span className="text-text-muted"> • Qty {it.quantity} ({it.frequency})</span>
+                            </div>
+                          ))}
+                          {rx.pharmacistNotes && (
+                            <div className="text-[11px] text-amber-700 flex items-center gap-1 pt-0.5">
+                              <ShieldAlert className="w-3 h-3 shrink-0" /> {rx.pharmacistNotes}
+                            </div>
+                          )}
                         </div>
-                        <span className="font-mono font-bold text-brand-primary">Qty: {it.quantity}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {rx.pharmacistNotes && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 text-[11px] text-amber-700 flex items-start gap-1.5 font-medium">
-                      <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <span>{rx.pharmacistNotes}</span>
-                    </div>
-                  )}
-
-                  <div className="pt-3 border-t border-border-subtle flex items-center justify-between">
-                    <span className="text-[10px] text-text-muted">{rx.prescribedDate}</span>
-                    {rx.dispenseStatus === 'pending' && (
-                      <button
-                        onClick={() => handleDispensePrescription(rx)}
-                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1 shadow-xs"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Dispense &amp; Bill
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+                      </td>
+                      <td className="py-3 px-4 text-text-muted whitespace-nowrap">{rx.prescribedDate}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                          rx.dispenseStatus === 'dispensed'
+                            ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                            : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
+                        }`}>
+                          {rx.dispenseStatus}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {rx.dispenseStatus === 'pending' && (
+                          <button
+                            onClick={() => handleDispensePrescription(rx)}
+                            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1 shadow-xs"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Dispense &amp; Bill
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 2: PATIENTS */}
+      {/* TAB 2: PATIENTS (LIST) */}
       {activeTab === 'patients' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {patients.length === 0 ? (
-              <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
-                <Users className="w-10 h-10 text-text-muted mx-auto" />
-                <h4 className="text-sm font-bold text-text-main">No Patient Health Records</h4>
-
-                <button
-                  onClick={() => setIsNewPatientModalOpen(true)}
-                  className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
-                >
-                  Create Patient File
-                </button>
-              </div>
-            ) : (
-              patients.map((p) => (
-                <div key={p.id} className="p-5 rounded-3xl bg-bg-card border border-border-subtle space-y-3 shadow-xs">
-                  <div className="flex items-start justify-between border-b border-border-subtle pb-3">
-                    <div>
-                      <span className="font-mono text-xs font-bold text-brand-primary">{p.mrNumber}</span>
-                      <h3 className="text-sm font-bold text-text-main font-display mt-0.5">{p.fullName}</h3>
-                      <p className="text-[11px] text-text-muted">{p.phone} • {p.age} yrs ({p.gender})</p>
-                    </div>
-                    <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 font-mono text-xs font-bold">
-                      {p.bloodGroup}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1 text-xs">
-                    <div className="text-[11px] text-text-muted">
-                      Allergies: <strong className="text-rose-500">{p.knownAllergies || 'None Recorded'}</strong>
-                    </div>
-                    <div className="text-[11px] text-text-muted">
-                      Conditions: <strong className="text-text-main">{p.chronicConditions || 'General Health'}</strong>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+          {patients.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <Users className="w-9 h-9 text-text-muted mx-auto" />
+              <h4 className="text-sm font-semibold text-text-main">No Patient Records</h4>
+              <button
+                onClick={() => setIsNewPatientModalOpen(true)}
+                className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
+              >
+                Add Patient
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">MR #</th>
+                    <th className="py-3 px-4">Patient Name</th>
+                    <th className="py-3 px-4">Phone</th>
+                    <th className="py-3 px-4">Age / Gender</th>
+                    <th className="py-3 px-4">Blood Group</th>
+                    <th className="py-3 px-4">Allergies</th>
+                    <th className="py-3 px-4">Conditions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {patients.map((p) => (
+                    <tr key={p.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-brand-primary whitespace-nowrap">{p.mrNumber}</td>
+                      <td className="py-3 px-4 font-semibold text-text-main">{p.fullName}</td>
+                      <td className="py-3 px-4 text-text-muted font-mono">{p.phone}</td>
+                      <td className="py-3 px-4 text-text-muted">{p.age} yrs ({p.gender})</td>
+                      <td className="py-3 px-4">
+                        <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 font-mono text-xs font-semibold">
+                          {p.bloodGroup}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-rose-600 font-medium">{p.knownAllergies || 'None'}</td>
+                      <td className="py-3 px-4 text-text-main">{p.chronicConditions || 'None'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 3: DOCTORS */}
+      {/* TAB 3: DOCTORS (LIST) */}
       {activeTab === 'doctors' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {doctors.length === 0 ? (
-              <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
-                <Stethoscope className="w-10 h-10 text-text-muted mx-auto" />
-                <h4 className="text-sm font-bold text-text-main">No Prescribing Doctors Enrolled</h4>
-
-                <button
-                  onClick={() => setIsNewDoctorModalOpen(true)}
-                  className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
-                >
-                  Register Doctor
-                </button>
-              </div>
-            ) : (
-              doctors.map((d) => (
-                <div key={d.id} className="p-5 rounded-3xl bg-bg-card border border-border-subtle space-y-3 shadow-xs">
-                  <div className="flex items-start justify-between border-b border-border-subtle pb-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-text-main font-display">{d.name}</h3>
-                      <p className="text-[11px] text-brand-primary font-semibold">{d.specialization}</p>
-                    </div>
-                    <span className="font-mono text-[10px] text-text-muted bg-bg-alt px-2 py-0.5 rounded border border-border-subtle">
-                      {d.licenseNumber}
-                    </span>
-                  </div>
-                  <div className="text-xs text-text-muted space-y-1">
-                    <p>Hospital/Clinic: <strong className="text-text-main">{d.hospitalClinic}</strong></p>
-                    <p>Contact: <strong className="text-text-main">{d.phone}</strong></p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+          {doctors.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <Stethoscope className="w-9 h-9 text-text-muted mx-auto" />
+              <h4 className="text-sm font-semibold text-text-main">No Doctors Registered</h4>
+              <button
+                onClick={() => setIsNewDoctorModalOpen(true)}
+                className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
+              >
+                Add Doctor
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Doctor</th>
+                    <th className="py-3 px-4">Specialization</th>
+                    <th className="py-3 px-4">License #</th>
+                    <th className="py-3 px-4">Hospital / Clinic</th>
+                    <th className="py-3 px-4">Phone</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {doctors.map((d) => (
+                    <tr key={d.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-semibold text-text-main">{d.name}</td>
+                      <td className="py-3 px-4 text-brand-primary font-medium">{d.specialization}</td>
+                      <td className="py-3 px-4 font-mono text-text-muted">{d.licenseNumber}</td>
+                      <td className="py-3 px-4 text-text-main">{d.hospitalClinic}</td>
+                      <td className="py-3 px-4 font-mono text-text-muted">{d.phone}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 4: MEDICINE BATCHES & FEFO */}
+      {/* TAB 4: MEDICINE STOCK LIST */}
       {activeTab === 'batches' && (
         <div className="space-y-4">
           <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle flex items-center justify-between">
-            <div>
-              <h4 className="text-xs font-bold text-text-main">First-Expired, First-Out Auditing</h4>
-
-            </div>
+            <h4 className="text-xs font-semibold text-text-main">First-Expired, First-Out Stock List</h4>
             <button
               onClick={() => navigate('/app/inventory/batches')}
               className="px-3.5 py-1.5 rounded-xl bg-bg-alt border border-border-subtle text-xs font-semibold hover:bg-bg-alt/80 cursor-pointer"
@@ -605,24 +624,35 @@ export default function PharmacyHub() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {products.slice(0, 9).map((p) => (
-              <div key={p.id} className="p-4 rounded-2xl bg-bg-card border border-border-subtle text-xs space-y-2">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h5 className="font-bold text-text-main">{p.name}</h5>
-                    <span className="text-[10px] text-text-muted font-mono">{p.sku}</span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary text-[10px] font-bold">
-                    Stock: {p.stockLevel || 0}
-                  </span>
-                </div>
-                <div className="pt-2 border-t border-border-subtle flex items-center justify-between text-[11px] text-text-muted">
-                  <span>Batch: <strong className="text-text-main font-mono">LOT-2026-A</strong></span>
-                  <span className="text-emerald-600 font-semibold">Valid 14 Months</span>
-                </div>
-              </div>
-            ))}
+          <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Medicine</th>
+                    <th className="py-3 px-4">SKU</th>
+                    <th className="py-3 px-4 text-right">Stock Level</th>
+                    <th className="py-3 px-4 text-right">Price</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {products.map((p) => (
+                    <tr key={p.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-semibold text-text-main">{p.name}</td>
+                      <td className="py-3 px-4 font-mono text-text-muted">{p.sku}</td>
+                      <td className="py-3 px-4 text-right">
+                        <span className="px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary text-[11px] font-semibold font-mono">
+                          {p.stockLevel || 0}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-text-main">
+                        {formatCurrency(p.price || 0, tenant?.currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

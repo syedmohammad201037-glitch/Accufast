@@ -1,5 +1,50 @@
 {
   "entities": {
+    "user": {
+      "title": "User",
+      "description": "App user profile and tenant role assignment",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "enum": ["owner", "admin", "accountant", "cashier"] },
+        "tenantId": { "type": "string" },
+        "approved": { "type": "boolean" },
+        "status": { "type": "string" },
+        "allowedPages": { "type": "array" },
+        "photoURL": { "type": "string" },
+        "language": { "type": "string" }
+      },
+      "required": ["uid", "email", "role", "tenantId"]
+    },
+    "tenant": {
+      "title": "Tenant",
+      "description": "Tenant organization workspace configuration",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "currency": { "type": "string" },
+        "industry": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "status": { "type": "string" },
+        "plan": { "type": "string" }
+      },
+      "required": ["name", "ownerId"]
+    },
+    "inviteCode": {
+      "title": "Invite Code",
+      "description": "Invite code lookup mapping to a tenant ID",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["tenantId"]
+    },
     "account": {
       "title": "Account",
       "description": "Chart of Accounts entry",
@@ -16,22 +61,38 @@
     },
     "journalEntry": {
       "title": "Journal Entry",
-      "description": "Financial double-entry record",
+      "description": "Immutable double-entry financial ledger voucher",
       "type": "object",
       "properties": {
-        "description": { "type": "string" },
-        "reference": { "type": "string" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "reference": { "type": "string", "maxLength": 128 },
         "status": { "enum": ["draft", "posted", "voided"] },
         "approvalStatus": { "enum": ["pending", "approved", "rejected"] },
         "lines": { "type": "array" },
+        "date": { "type": "string" },
         "isVoided": { "type": "boolean" },
         "isDeleted": { "type": "boolean" }
       },
-      "required": ["description", "status", "lines"]
+      "required": ["description", "lines"]
+    },
+    "auditLog": {
+      "title": "Audit Log",
+      "description": "Append-only operational and accounting audit trail",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "userRole": { "type": "string", "maxLength": 64 },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["action", "userId"]
     },
     "product": {
       "title": "Product",
-      "description": "Inventory item",
+      "description": "Inventory catalog item",
       "type": "object",
       "properties": {
         "name": { "type": "string" },
@@ -53,66 +114,100 @@
         "name": { "type": "string" },
         "email": { "type": "string" },
         "phone": { "type": "string" },
-        "type": { "enum": ["customer", "supplier"] },
+        "type": { "enum": ["customer", "supplier", "both"] },
         "balance": { "type": "number" },
         "deleted": { "type": "boolean" }
       },
       "required": ["name", "type"]
     },
     "sale": {
-      "title": "Sale",
-      "description": "Invoiced sale record",
+      "title": "Sale / Purchase Document",
+      "description": "Invoiced sale or supplier purchase bill",
       "type": "object",
       "properties": {
         "invoiceNumber": { "type": "string" },
         "totalAmount": { "type": "number" },
-        "paymentStatus": { "type": "string" },
+        "totalPaid": { "type": "number" },
+        "paymentStatus": { "enum": ["paid", "partial", "unpaid"] },
+        "paymentMethod": { "type": "string" },
         "items": { "type": "array" },
         "deleted": { "type": "boolean" }
       }
     },
-    "user": {
-      "title": "User",
-      "description": "App User profile",
+    "payment": {
+      "title": "Payment",
+      "description": "Customer receipt or supplier disbursement payment record",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "name": { "type": "string" },
-        "email": { "type": "string" },
-        "role": { "type": "string" },
-        "tenantId": { "type": "string" }
+        "amount": { "type": "number" },
+        "method": { "type": "string" },
+        "accountId": { "type": "string" },
+        "targetType": { "enum": ["sale", "purchase", "expense", "other"] },
+        "targetId": { "type": "string" },
+        "date": { "type": "string" }
       },
-      "required": ["uid", "name", "email", "role", "tenantId"]
+      "required": ["amount", "date"]
     },
     "expense": {
       "title": "Expense",
-      "description": "Expense records for track",
+      "description": "Operating expense record",
       "type": "object",
       "properties": {
         "amount": { "type": "number" },
         "category": { "type": "string" },
         "date": { "type": "string" },
         "description": { "type": "string" },
-        "payee": { "type": "string" }
+        "payee": { "type": "string" },
+        "paymentStatus": { "type": "string" }
       },
       "required": ["amount", "category", "date"]
     },
-    "salesInquiry": {
-      "title": "Sales Inquiry",
-      "description": "Visitor contact/sales inquiry submission from landing page",
+    "fixedAsset": {
+      "title": "Fixed Asset",
+      "description": "Capitalized fixed asset with depreciation tracking",
       "type": "object",
       "properties": {
         "name": { "type": "string" },
-        "email": { "type": "string" },
-        "companyName": { "type": "string" },
-        "message": { "type": "string" },
-        "status": { "enum": ["pending", "answered"] },
-        "answer": { "type": "string" },
-        "createdAt": { "type": "string" },
-        "answeredAt": { "type": "string" },
-        "answeredBy": { "type": "string" }
+        "assetCode": { "type": "string" },
+        "cost": { "type": "number" },
+        "accumulatedDepreciation": { "type": "number" },
+        "status": { "type": "string" }
       },
-      "required": ["name", "email", "message", "status"]
+      "required": ["name", "cost"]
+    },
+    "operationalRecord": {
+      "title": "Operational Record",
+      "description": "Tenant-scoped operational, logistics, industry, or workflow record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "payrollRun": {
+      "title": "Payroll Run",
+      "description": "Restricted payroll cycle disbursement batch",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string" },
+        "totalNetPay": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["period"]
+    },
+    "employee": {
+      "title": "Employee",
+      "description": "Staff and HR directory record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "salary": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["name"]
     },
     "department": {
       "title": "Department",
@@ -124,102 +219,331 @@
         "description": { "type": "string" },
         "manager": { "type": "string" },
         "budgetLimit": { "type": "number" },
-        "createdAt": { "type": "string" },
         "isDeleted": { "type": "boolean" }
       },
       "required": ["name", "code"]
     },
     "budget": {
       "title": "Budget",
-      "description": "Enterprise performance budget targets",
+      "description": "Department or account budget allocation",
       "type": "object",
       "properties": {
         "accountId": { "type": "string" },
         "period": { "type": "string" },
-        "budgetAmount": { "type": "number" },
-        "createdAt": { "type": "string" }
+        "budgetAmount": { "type": "number" }
       },
       "required": ["accountId", "period", "budgetAmount"]
     },
     "chatChannel": {
       "title": "Chat Channel",
-      "description": "Store, department or direct message conversation channel",
+      "description": "Team or direct message conversation channel",
       "type": "object",
       "properties": {
         "name": { "type": "string" },
         "type": { "enum": ["channel", "direct"] },
         "branchId": { "type": "string" },
-        "participantIds": { "type": "array" },
-        "createdAt": { "type": "string" }
+        "participantIds": { "type": "array" }
       },
       "required": ["name", "type"]
     },
     "chatMessage": {
       "title": "Chat Message",
-      "description": "Real-time communication message between store employees",
+      "description": "Message sent within a tenant chat channel",
       "type": "object",
       "properties": {
         "conversationId": { "type": "string" },
         "senderId": { "type": "string" },
         "senderName": { "type": "string" },
-        "content": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "content": { "type": "string" }
       },
       "required": ["conversationId", "senderId", "content"]
+    },
+    "salesInquiry": {
+      "title": "Sales Inquiry",
+      "description": "Visitor contact/sales inquiry submission from landing page",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "companyName": { "type": "string" },
+        "message": { "type": "string", "maxLength": 3000 },
+        "status": { "enum": ["pending", "answered"] }
+      },
+      "required": ["name", "email", "message"]
+    },
+    "systemConfig": {
+      "title": "System Configuration",
+      "description": "Platform-wide administrative configuration",
+      "type": "object",
+      "properties": {
+        "autoApprove": { "type": "boolean" }
+      }
     }
   },
   "firestore": {
-    "sales_inquiries/{inquiryId}": {
-      "schema": "salesInquiry",
-      "description": "Contact Sales inquiry submissions"
-    },
     "users/{userId}": {
       "schema": "user",
-      "description": "User profile records"
+      "description": "User profile records and tenant role bindings"
+    },
+    "tenants/{tenantId}": {
+      "schema": "tenant",
+      "description": "Tenant organization root documents"
+    },
+    "inviteCodes/{code}": {
+      "schema": "inviteCode",
+      "description": "Invite code lookup table for joining a tenant"
+    },
+    "sales_inquiries/{inquiryId}": {
+      "schema": "salesInquiry",
+      "description": "Public contact sales inquiry submissions"
+    },
+    "system/{document}": {
+      "schema": "systemConfig",
+      "description": "Platform-wide system flags"
+    },
+    "system_config/{configId}": {
+      "schema": "systemConfig",
+      "description": "Platform-wide system settings"
     },
     "tenants/{tenantId}/accounts/{accountId}": {
       "schema": "account",
-      "description": "Ledger accounts"
+      "description": "Chart of accounts ledger"
     },
     "tenants/{tenantId}/journalEntries/{entryId}": {
       "schema": "journalEntry",
-      "description": "Journal entries"
+      "description": "Immutable double-entry journal vouchers"
+    },
+    "tenants/{tenantId}/auditLogs/{logId}": {
+      "schema": "auditLog",
+      "description": "Append-only audit trail"
     },
     "tenants/{tenantId}/products/{productId}": {
       "schema": "product",
-      "description": "Inventory products"
+      "description": "Inventory catalog products"
     },
     "tenants/{tenantId}/contacts/{contactId}": {
       "schema": "contact",
-      "description": "Customers and Suppliers"
+      "description": "Customers and suppliers"
     },
     "tenants/{tenantId}/sales/{saleId}": {
       "schema": "sale",
-      "description": "Sales invoices"
+      "description": "Sales and POS invoices"
     },
     "tenants/{tenantId}/purchases/{purchaseId}": {
       "schema": "sale",
-      "description": "Purchase bills"
+      "description": "Supplier purchase bills"
+    },
+    "tenants/{tenantId}/payments/{paymentId}": {
+      "schema": "payment",
+      "description": "Recorded payments and receipts"
     },
     "tenants/{tenantId}/expenses/{expenseId}": {
       "schema": "expense",
-      "description": "Outflow expense items"
+      "description": "Operating expense records"
+    },
+    "tenants/{tenantId}/salesReturns/{returnId}": {
+      "schema": "operationalRecord",
+      "description": "Customer sales return credit notes"
+    },
+    "tenants/{tenantId}/purchaseReturns/{returnId}": {
+      "schema": "operationalRecord",
+      "description": "Supplier purchase return debit notes"
+    },
+    "tenants/{tenantId}/stockMovements/{movementId}": {
+      "schema": "operationalRecord",
+      "description": "Inventory stock movement ledger"
+    },
+    "tenants/{tenantId}/fixedAssets/{assetId}": {
+      "schema": "fixedAsset",
+      "description": "Fixed assets register"
+    },
+    "tenants/{tenantId}/payroll_runs/{runId}": {
+      "schema": "payrollRun",
+      "description": "Payroll runs (restricted to accountant+)"
+    },
+    "tenants/{tenantId}/payroll/{docId}": {
+      "schema": "payrollRun",
+      "description": "Legacy payroll records (restricted to accountant+)"
+    },
+    "tenants/{tenantId}/employees/{employeeId}": {
+      "schema": "employee",
+      "description": "Employee directory"
+    },
+    "tenants/{tenantId}/attendance/{attId}": {
+      "schema": "operationalRecord",
+      "description": "Staff attendance logs"
     },
     "tenants/{tenantId}/departments/{departmentId}": {
       "schema": "department",
-      "description": "Corporate departments / cost centers"
+      "description": "Business departments / cost centers"
     },
     "tenants/{tenantId}/budgets/{budgetId}": {
       "schema": "budget",
-      "description": "Corporate target budget allocations"
+      "description": "Account and department budgets"
+    },
+    "tenants/{tenantId}/warehouses/{warehouseId}": {
+      "schema": "operationalRecord",
+      "description": "Warehouse depots"
+    },
+    "tenants/{tenantId}/branches/{branchId}": {
+      "schema": "operationalRecord",
+      "description": "Retail and store branches"
+    },
+    "tenants/{tenantId}/estimates/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Customer quotes and estimates"
+    },
+    "tenants/{tenantId}/purchaseOrders/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Supplier purchase orders"
+    },
+    "tenants/{tenantId}/recurringInvoices/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Recurring billing templates"
+    },
+    "tenants/{tenantId}/documents/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Archived documents and attachments"
+    },
+    "tenants/{tenantId}/approvals/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Approval workflow requests"
+    },
+    "tenants/{tenantId}/projects/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Service and construction projects"
+    },
+    "tenants/{tenantId}/timesheets/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Employee and contractor timesheets"
+    },
+    "tenants/{tenantId}/contractors/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Sub-contractor profiles and payouts"
+    },
+    "tenants/{tenantId}/realestate_units/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Real estate units and leases"
+    },
+    "tenants/{tenantId}/members/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Membership plans and subscribers"
+    },
+    "tenants/{tenantId}/appointments/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Scheduled appointments and bookings"
+    },
+    "tenants/{tenantId}/doctors/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Pharmacy prescribing doctors"
+    },
+    "tenants/{tenantId}/patients/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Pharmacy patient profiles"
+    },
+    "tenants/{tenantId}/prescriptions/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Pharmacy prescriptions"
+    },
+    "tenants/{tenantId}/restaurant_tables/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Restaurant floor tables"
+    },
+    "tenants/{tenantId}/restaurant_orders/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Kitchen display and dine-in tickets"
+    },
+    "tenants/{tenantId}/boms/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Manufacturing bills of materials"
+    },
+    "tenants/{tenantId}/production_orders/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Manufacturing production orders"
+    },
+    "tenants/{tenantId}/warehouse_transfers/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Inter-warehouse stock transfers"
+    },
+    "tenants/{tenantId}/stock_adjustments/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Inventory quantity adjustments"
+    },
+    "tenants/{tenantId}/serial_numbers/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Serial and IMEI tracking numbers"
+    },
+    "tenants/{tenantId}/batch_records/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Lot and batch expiry records"
+    },
+    "tenants/{tenantId}/product_variants/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Product variant matrix items"
+    },
+    "tenants/{tenantId}/dispatch_orders/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Wholesale dispatch runs"
+    },
+    "tenants/{tenantId}/sales_reps/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Wholesale sales representatives"
+    },
+    "tenants/{tenantId}/goods_received_notes/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Supplier goods received notes"
+    },
+    "tenants/{tenantId}/pos_promotions/{docId}": {
+      "schema": "operationalRecord",
+      "description": "POS discounts and promotions"
+    },
+    "tenants/{tenantId}/loyalty_members/{docId}": {
+      "schema": "operationalRecord",
+      "description": "POS customer loyalty balances"
+    },
+    "tenants/{tenantId}/cashier_shifts/{docId}": {
+      "schema": "operationalRecord",
+      "description": "POS register open/close shifts"
+    },
+    "tenants/{tenantId}/crm_activities/{docId}": {
+      "schema": "operationalRecord",
+      "description": "CRM notes and follow-up activities"
+    },
+    "tenants/{tenantId}/customer_groups/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Customer pricing tiers and groups"
+    },
+    "tenants/{tenantId}/transfers/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Internal bank/cash fund transfers"
+    },
+    "tenants/{tenantId}/bankAccounts/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Linked bank account metadata"
+    },
+    "tenants/{tenantId}/api_keys/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Tenant API keys (admin only)"
+    },
+    "tenants/{tenantId}/webhooks/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Tenant webhook endpoints (admin only)"
+    },
+    "tenants/{tenantId}/uniqueness/{docId}": {
+      "schema": "operationalRecord",
+      "description": "Idempotency / duplicate-reference guards"
+    },
+    "tenants/{tenantId}/notifications/{docId}": {
+      "schema": "operationalRecord",
+      "description": "In-app notifications"
     },
     "tenants/{tenantId}/chatChannels/{channelId}": {
       "schema": "chatChannel",
-      "description": "Store and team chat conversation channels"
+      "description": "Team chat channels"
     },
     "tenants/{tenantId}/chatMessages/{messageId}": {
       "schema": "chatMessage",
-      "description": "Messages sent between team members in channels or DMs"
+      "description": "Team chat messages"
     }
   }
 }

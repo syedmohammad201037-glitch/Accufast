@@ -493,153 +493,142 @@ export default function Contacts({ type }: { type: 'customer' | 'supplier' }) {
         </div>
       </div>
 
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <AnimatePresence mode="popLayout">
-          {filteredContacts.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="col-span-full py-32 flex flex-col items-center justify-center gap-8 bg-bg-alt/30 rounded-2xl sm:rounded-2xl border-2 border-dashed border-border-subtle opacity-40 shadow-inner group"
-            >
-              <Users2 className="w-20 h-20 text-brand-primary/20 shrink-0" />
-              <div className="text-center px-4">
-                <p className="text-2xl font-semibold text-text-muted mb-2">No {type}s Found</p>
-                <p className="text-xs font-medium text-text-muted leading-none">Get started by adding your first {type} below.</p>
-              </div>
-            </motion.div>
-          ) : (
-            paginatedContacts.map((contact) => (
-              <div
-                key={contact.id}
-                className="bg-bg-card p-6 sm:p-8 rounded-2xl sm:rounded-2xl border border-border-subtle hover:border-brand-primary transition-all group relative overflow-hidden h-full flex flex-col min-w-0"
-              >
-                {/* Card Header */}
-                <div className="flex items-start justify-between mb-6 relative z-10 gap-3">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-14 h-14 shrink-0 rounded-2xl bg-bg-alt border-2 border-border-subtle flex items-center justify-center text-text-main group-hover:bg-brand-primary group-hover:text-bg-main group-hover:rotate-6 transition-all relative overflow-hidden">
-                      <span className="text-xl font-semibold relative z-10">{contact.name[0]}</span>
-                      <Activity className="absolute bottom-1 right-1 w-3 h-3 text-brand-primary/20" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-lg font-semibold text-text-main group-hover:text-brand-primary transition-colors tracking-tight leading-tight truncate underline decoration-brand-primary/0 group-hover:decoration-brand-primary decoration-4 underline-offset-4">
-                        {contact.name}
-                      </h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <div className="w-2 h-2 shrink-0 rounded-full bg-brand-emerald animate-pulse" />
-                        <p className="text-xs font-medium text-text-muted opacity-60 truncate">Active</p>
-                      </div>
-                    </div>
-                  </div>
-                  {(user?.role === 'admin' || user?.role === 'owner') && (
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
-                      <button
-                        onClick={() => {
-                          setEditingContact(contact);
-                          setEditForm({
-                            name: contact.name,
-                            email: contact.email || '',
-                            phone: contact.phone || '',
-                            address: contact.address || '',
-                            creditLimit: contact.creditLimit || 0
-                          });
-                        }}
-                        className="text-text-muted hover:text-brand-primary p-2 rounded-xl hover:bg-brand-primary/5 transition-colors"
-                        title="Edit Contact"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(contact.id, contact.name)}
-                        className="text-text-muted hover:text-brand-rose p-2 rounded-xl hover:bg-brand-rose/5 transition-colors"
-                        title="Archive Contact"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
+      {/* Contacts List */}
+      <div className="bg-bg-card border border-border-subtle rounded-2xl overflow-hidden shadow-xs">
+        {filteredContacts.length === 0 ? (
+          <div className="py-16 px-4 flex flex-col items-center justify-center gap-3 text-center">
+            <Users2 className="w-12 h-12 text-text-muted/30 shrink-0" />
+            <div>
+              <p className="text-base font-semibold text-text-main">No {type}s Found</p>
+              <p className="text-xs text-text-muted mt-1">Add your first {type} to get started.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-bg-alt/70 border-b border-border-subtle text-[11px] font-semibold text-text-muted">
+                  <th className="py-3 px-4">Name</th>
+                  <th className="py-3 px-4 hidden md:table-cell">Contact</th>
+                  <th className="py-3 px-4 text-right">Balance</th>
+                  <th className="py-3 px-4 text-right hidden sm:table-cell">
+                    {type === 'customer' ? 'Total Sales' : 'Total Purchases'}
+                  </th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle text-xs">
+                {paginatedContacts.map((contact) => {
+                  const totalVolume =
+                    type === 'customer'
+                      ? sales.filter((s) => s.customerId === contact.id).reduce((sum, s) => sum + s.totalAmount, 0)
+                      : purchases.filter((p) => p.supplierId === contact.id).reduce((sum, p) => sum + p.totalAmount, 0);
 
-                {/* Balance Block */}
-                <div className="flex-1 space-y-4 relative z-10">
-                  <div className="bg-bg-alt p-5 sm:p-6 rounded-2xl border border-border-subtle shadow-inner group-hover:bg-bg-card group-hover:border-brand-primary/20 transition-all">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-medium text-text-muted opacity-60">Current Balance</span>
-                      <Star className="w-3 h-3 text-brand-primary shrink-0" />
-                    </div>
-                    <div className="flex items-baseline gap-2 min-w-0">
-                      <p className={cn("text-3xl font-semibold tracking-tight font-mono truncate", contact.balance > 0 ? "text-brand-emerald" : "text-text-main")}>
-                        {formatCurrency(contact.balance, tenant?.currency || 'USD')}
-                      </p>
-                      <span className="text-xs font-medium text-text-muted/30 shrink-0">{tenant?.currency || 'USD'}</span>
-                    </div>
+                  return (
+                    <tr key={contact.id} className="hover:bg-bg-alt/40 transition-colors group">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 shrink-0 rounded-xl bg-bg-alt border border-border-subtle flex items-center justify-center text-text-main font-semibold group-hover:bg-brand-primary group-hover:text-white group-hover:border-brand-primary transition-colors">
+                            {contact.name?.[0] || '?'}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-text-main truncate">{contact.name}</p>
+                            <div className="flex items-center gap-2 text-[11px] text-text-muted">
+                              <span className="inline-flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-brand-emerald" />
+                                Active
+                              </span>
+                              {contact.creditLimit > 0 && (
+                                <span className="hidden lg:inline font-mono">
+                                  • Limit {formatCurrency(contact.creditLimit, tenant?.currency || 'USD')}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-                    <div className="mt-3 pt-3 border-t border-border-subtle/30 space-y-2">
-                      <div className="flex justify-between items-center gap-2">
-                        <span className="text-xs font-medium text-text-muted opacity-40 truncate">
-                          {type === 'customer' ? 'Total Purchased' : 'Total Supplies'}
-                        </span>
-                        <span className="text-xs font-semibold text-brand-primary shrink-0 font-mono">
-                          {formatCurrency(
-                            type === 'customer'
-                              ? sales.filter(s => s.customerId === contact.id).reduce((sum, s) => sum + s.totalAmount, 0)
-                              : purchases.filter(p => p.supplierId === contact.id).reduce((sum, p) => sum + p.totalAmount, 0),
-                            tenant?.currency || 'USD'
+                      <td className="py-3 px-4 hidden md:table-cell text-text-muted">
+                        <div className="space-y-0.5 max-w-[220px]">
+                          {contact.phone && (
+                            <div className="flex items-center gap-1.5 truncate">
+                              <Phone className="w-3 h-3 text-brand-primary shrink-0" />
+                              <span className="truncate">{contact.phone}</span>
+                            </div>
                           )}
+                          {contact.email && (
+                            <div className="flex items-center gap-1.5 truncate">
+                              <Mail className="w-3 h-3 text-brand-primary shrink-0" />
+                              <span className="truncate">{contact.email}</span>
+                            </div>
+                          )}
+                          {!contact.phone && !contact.email && contact.address && (
+                            <div className="flex items-center gap-1.5 truncate">
+                              <MapPin className="w-3 h-3 text-brand-primary shrink-0" />
+                              <span className="truncate">{contact.address}</span>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-4 text-right font-mono font-semibold whitespace-nowrap">
+                        <span className={contact.balance > 0 ? 'text-brand-emerald' : 'text-text-main'}>
+                          {formatCurrency(contact.balance, tenant?.currency || 'USD')}
                         </span>
-                      </div>
-                      {contact.creditLimit > 0 && (
-                        <div className="flex justify-between items-center gap-2 pt-2 border-t border-border-subtle/10">
-                          <span className="text-xs font-medium text-text-muted opacity-40 truncate">Credit Limit</span>
-                          <span className="text-xs font-semibold text-text-muted shrink-0 font-mono">{formatCurrency(contact.creditLimit, tenant?.currency || 'USD')} Max</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                      </td>
 
-                  {/* Contact Details */}
-                  <div className="grid grid-cols-1 gap-3 opacity-60 group-hover:opacity-100 transition-opacity">
-                    {contact.email && (
-                      <div className="flex items-center gap-3 text-[13px] text-text-muted font-semibold group-hover:text-text-main transition-colors min-w-0">
-                        <div className="w-7 h-7 shrink-0 rounded-xl bg-bg-alt flex items-center justify-center border border-border-subtle">
-                          <Mail className="w-3 h-3 text-brand-primary" />
-                        </div>
-                        <span className="truncate">{contact.email}</span>
-                      </div>
-                    )}
-                    {contact.phone && (
-                      <div className="flex items-center gap-3 text-[13px] text-text-muted font-semibold group-hover:text-text-main transition-colors min-w-0">
-                        <div className="w-7 h-7 shrink-0 rounded-xl bg-bg-alt flex items-center justify-center border border-border-subtle">
-                          <Phone className="w-3 h-3 text-brand-primary" />
-                        </div>
-                        <span className="truncate">{contact.phone}</span>
-                      </div>
-                    )}
-                    {contact.address && (
-                      <div className="flex items-center gap-3 text-[13px] text-text-muted font-semibold group-hover:text-text-main transition-colors min-w-0">
-                        <div className="w-7 h-7 shrink-0 rounded-xl bg-bg-alt flex items-center justify-center border border-border-subtle">
-                          <MapPin className="w-3 h-3 text-brand-primary" />
-                        </div>
-                        <span className="truncate">{contact.address}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                      <td className="py-3 px-4 text-right font-mono text-text-muted hidden sm:table-cell whitespace-nowrap">
+                        {formatCurrency(totalVolume, tenant?.currency || 'USD')}
+                      </td>
 
-                {/* CTA */}
-                <div className="mt-6 relative z-10">
-                  <button
-                    onClick={() => window.location.href = `/app/contacts/${contact.id}/statement`}
-                    className="w-full flex items-center justify-between p-4 bg-text-main text-bg-card rounded-2xl text-xs font-medium hover:bg-brand-primary transition-all group/btn active:scale-95"
-                  >
-                    <span>View Statement</span>
-                    <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform shrink-0" />
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </AnimatePresence>
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => (window.location.href = `/app/contacts/${contact.id}/statement`)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <span>Statement</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                          {(user?.role === 'admin' || user?.role === 'owner') && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingContact(contact);
+                                  setEditForm({
+                                    name: contact.name,
+                                    email: contact.email || '',
+                                    phone: contact.phone || '',
+                                    address: contact.address || '',
+                                    creditLimit: contact.creditLimit || 0,
+                                  });
+                                }}
+                                className="p-1.5 text-text-muted hover:text-brand-primary rounded-lg hover:bg-bg-alt transition-colors cursor-pointer"
+                                title="Edit Contact"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(contact.id, contact.name)}
+                                className="p-1.5 text-text-muted hover:text-brand-rose rounded-lg hover:bg-brand-rose/10 transition-colors cursor-pointer"
+                                title="Archive Contact"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Pagination Controls */}

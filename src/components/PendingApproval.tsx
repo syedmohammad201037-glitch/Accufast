@@ -91,7 +91,7 @@ export default function PendingApproval() {
                 <div className="text-[12px]">
                   <p className="font-bold text-text-main leading-none flex items-center gap-1.5">
                     Admin Verification
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500" />
                   </p>
                   <p className="text-[10px] text-text-muted mt-0.5">Pending approval from <span className="font-bold text-brand-primary">system administrator</span></p>
                 </div>

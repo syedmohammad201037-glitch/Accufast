@@ -1,46 +1,46 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore, confirmAction } from '../store/useUIStore';
-import { db } from '../lib/firebase';
-import { 
-  collection, 
-  onSnapshot, 
-  doc, 
-  setDoc, 
-  deleteDoc, 
-  serverTimestamp 
+import { db, auth } from '../lib/firebase';
+import {
+  collection,
+  onSnapshot,
+  doc,
+  setDoc,
+  deleteDoc,
+  serverTimestamp
 } from 'firebase/firestore';
-import type { AppUser } from '../types';
+import { sendEmailVerification } from 'firebase/auth';
+import type { AppUser, Tenant } from '../types';
 import { handleFirestoreError, OperationType } from '../lib/firestore-errors';
-import { 
-  ShieldAlert, 
-  ShieldCheck, 
-  Clock, 
-  UserCheck, 
-  UserX, 
-  Search, 
-  Trash2, 
-  Sliders, 
-  Grid, 
-  Layout, 
-  Eye, 
-  EyeOff, 
-  RefreshCw, 
-  ArrowLeftRight,
-  Sparkles,
+import { MAIN_ADMIN_EMAIL } from '../lib/admin-config';
+import {
+  ShieldAlert,
+  ShieldCheck,
+  Clock,
+  UserCheck,
+  UserX,
+  Search,
+  Trash2,
+  Sliders,
+  RefreshCw,
   Lock,
   LogOut,
   Building2,
   Mail,
   User,
   CheckCircle2,
-  XCircle,
   HelpCircle,
   MessageSquare,
   Send,
   Inbox,
-  MessageCircle,
-  Building
+  Building,
+  Layers,
+  ExternalLink,
+  Check,
+  Settings,
+  Megaphone
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { callAdminApi } from '../lib/admin-api';
@@ -60,44 +60,57 @@ export interface SalesInquiry {
 }
 
 const PAGE_PERMISSIONS = [
-  { id: 'dashboard', label: 'Dashboard', category: 'General' },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'accounts', label: 'Chart of Accounts' },
+  { id: 'customers', label: 'Customers' },
+  { id: 'suppliers', label: 'Suppliers' },
+  { id: 'inventory', label: 'Inventory' },
+  { id: 'pos', label: 'POS' },
+  { id: 'invoices', label: 'Invoices' },
+  { id: 'orders', label: 'Purchase Orders' },
+  { id: 'bills', label: 'Purchase Bills' },
+  { id: 'expenses', label: 'Expenses' },
+  { id: 'receipts', label: 'Receipts' },
+  { id: 'payments', label: 'Payments' },
+  { id: 'journal', label: 'Journal Entries' },
+  { id: 'ledger', label: 'General Ledger' },
+  { id: 'cash-book', label: 'Cash Book' },
+  { id: 'bank-book', label: 'Bank Book' },
+  { id: 'transfers', label: 'Bank Transfers' },
+  { id: 'assets', label: 'Fixed Assets' },
+  { id: 'reports', label: 'Reports' },
+  { id: 'settings', label: 'Settings' },
+];
 
-  // Masters
-  { id: 'accounts', label: 'Chart of Accounts', category: 'Masters' },
-  { id: 'customers', label: 'Customers', category: 'Masters' },
-  { id: 'suppliers', label: 'Suppliers', category: 'Masters' },
-  { id: 'inventory', label: 'Products & Services', category: 'Masters' },
-
-  // Transactions
-  { id: 'pos', label: 'Sales', category: 'Transactions' },
-  { id: 'invoices', label: 'Sales', category: 'Transactions' },
-  { id: 'orders', label: 'Purchase Orders', category: 'Transactions' },
-  { id: 'bills', label: 'Purchase Bills', category: 'Transactions' },
-  { id: 'expenses', label: 'Expenses', category: 'Transactions' },
-  { id: 'receipts', label: 'Receipts', category: 'Transactions' },
-  { id: 'payments', label: 'Payments', category: 'Transactions' },
-
-  // Accounting
-  { id: 'journal', label: 'Journal Entries / Equity', category: 'Accounting' },
-  { id: 'ledger', label: 'General Ledger', category: 'Accounting' },
-  { id: 'cash-book', label: 'Cash Book', category: 'Accounting' },
-  { id: 'bank-book', label: 'Bank Book', category: 'Accounting' },
-  { id: 'transfers', label: 'Bank Transfers', category: 'Accounting' },
-  { id: 'assets', label: 'Assets Tracking', category: 'Accounting' },
-  { id: 'reconciliation', label: 'Bank Reconciliation', category: 'Accounting' },
-
-  // System & Reports
-  { id: 'reports', label: 'Financial Reports', category: 'Reports' },
-  { id: 'settings', label: 'Settings', category: 'System' },
+const TOGGLEABLE_MODULES = [
+  'pos',
+  'inventory',
+  'warehouses',
+  'branches',
+  'crm',
+  'payroll',
+  'budgets',
+  'assets',
+  'recurring_invoices',
+  'approvals',
+  'documents',
+  'chat',
+  'manufacturing',
+  'projects',
+  'restaurant',
+  'appointments',
+  'memberships',
+  'properties'
 ];
 
 export default function GlobalAdmin() {
-  const { user: currentUser, firebaseUser, isGlobalAdmin, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const { user: currentUser, firebaseUser, isGlobalAdmin, setTenant, setAdminViewMode, logout } = useAuthStore();
   const { addToast } = useUIStore();
 
-  // Tab control
-  const [activeTab, setActiveTab] = useState<'users' | 'inquiries'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'tenants' | 'inquiries' | 'platform'>('users');
 
+  // Users state
   const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -105,11 +118,16 @@ export default function GlobalAdmin() {
   const [selectedUser, setSelectedUser] = useState<AppUser | null>(null);
   const [actioningUserId, setActioningUserId] = useState<string | null>(null);
   const [showDeleteConfirmId, setShowDeleteConfirmId] = useState<string | null>(null);
-  const [newAdminEmail, setNewAdminEmail] = useState('');
-  const [isGrantingAdmin, setIsGrantingAdmin] = useState(false);
   const [isBulkApproving, setIsBulkApproving] = useState(false);
 
-  // Sales Inquiries states
+  // Tenants state
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [tenantsLoading, setTenantsLoading] = useState(true);
+  const [tenantSearch, setTenantSearch] = useState('');
+  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+  const [actioningTenantId, setActioningTenantId] = useState<string | null>(null);
+
+  // Sales Inquiries state
   const [inquiries, setInquiries] = useState<SalesInquiry[]>([]);
   const [inquiriesLoading, setInquiriesLoading] = useState(true);
   const [inquirySearchQuery, setInquirySearchQuery] = useState('');
@@ -118,25 +136,118 @@ export default function GlobalAdmin() {
   const [answerText, setAnswerText] = useState('');
   const [answeringInquiryId, setAnsweringInquiryId] = useState<string | null>(null);
 
-  // Auto-approve states
+  // Platform settings state
   const [globalAutoApprove, setGlobalAutoApprove] = useState(false);
   const [isTogglingAutoApprove, setIsTogglingAutoApprove] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [isSavingPlatform, setIsSavingPlatform] = useState(false);
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [isGrantingAdmin, setIsGrantingAdmin] = useState(false);
+  const [sendingVerifyEmail, setSendingVerifyEmail] = useState(false);
 
-  // Strictly enforce global admin authorization via Firebase Custom Claims / server authority
   const isAuthorized = isGlobalAdmin;
+  const isUnverifiedMainEmail =
+    !isAuthorized &&
+    !!firebaseUser &&
+    (firebaseUser.email || '').trim().toLowerCase() === MAIN_ADMIN_EMAIL &&
+    !firebaseUser.emailVerified;
 
-  // Subscribe to global config settings
+  // Subscribe to system config
   useEffect(() => {
     if (!isAuthorized) return;
     const unsub = onSnapshot(doc(db, 'system', 'config'), (snapshot) => {
       if (snapshot.exists()) {
-        setGlobalAutoApprove(!!snapshot.data().autoApprove);
+        const data = snapshot.data();
+        setGlobalAutoApprove(!!data.autoApprove);
+        setAnnouncement(data.announcement || '');
       }
     });
     return () => unsub();
   }, [isAuthorized]);
 
-  // Handle global auto-approve toggling and batch updates
+  // Subscribe to all users
+  useEffect(() => {
+    if (!isAuthorized) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    const unsub = onSnapshot(collection(db, 'users'), (snapshot) => {
+      const userList = snapshot.docs.map(d => {
+        const data = d.data() as AppUser;
+        const approved = data.approved !== false;
+        const status = (data.role === 'owner' || data.role === 'superadmin') ? 'approved' : (data.status || 'approved');
+        return { ...data, uid: data.uid || d.id, approved, status } as AppUser;
+      });
+      setUsers(userList);
+      setSelectedUser(prev => prev ? (userList.find(u => u.uid === prev.uid) || null) : null);
+      setLoading(false);
+    }, (error) => {
+      console.error('Failed to load users:', error);
+      setLoading(false);
+      try {
+        handleFirestoreError(error, OperationType.GET, 'users');
+      } catch (e) {
+        console.error('Gracefully logged users subscribe error', e);
+      }
+    });
+
+    return () => unsub();
+  }, [isAuthorized]);
+
+  // Subscribe to all tenants
+  useEffect(() => {
+    if (!isAuthorized) {
+      setTenantsLoading(false);
+      return;
+    }
+
+    setTenantsLoading(true);
+    const unsub = onSnapshot(collection(db, 'tenants'), (snapshot) => {
+      const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Tenant));
+      setTenants(list);
+      setSelectedTenant(prev => prev ? (list.find(t => t.id === prev.id) || null) : null);
+      setTenantsLoading(false);
+    }, (error) => {
+      console.error('Failed to load tenants:', error);
+      setTenantsLoading(false);
+    });
+
+    return () => unsub();
+  }, [isAuthorized]);
+
+  // Subscribe to sales inquiries
+  useEffect(() => {
+    if (!isAuthorized) {
+      setInquiriesLoading(false);
+      return;
+    }
+
+    setInquiriesLoading(true);
+    const unsub = onSnapshot(collection(db, 'sales_inquiries'), (snapshot) => {
+      const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as SalesInquiry));
+      list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      setInquiries(list);
+      setInquiriesLoading(false);
+    }, (error) => {
+      console.error('Failed to load inquiries:', error);
+      setInquiriesLoading(false);
+    });
+
+    return () => unsub();
+  }, [isAuthorized]);
+
+  const ownerEmailByTenant = useMemo(() => {
+    const map: Record<string, string> = {};
+    users.forEach(u => {
+      if (u.tenantId && (u.role === 'owner' || !map[u.tenantId])) {
+        map[u.tenantId] = u.email;
+      }
+    });
+    return map;
+  }, [users]);
+
   const handleToggleGlobalAutoApprove = async () => {
     setIsTogglingAutoApprove(true);
     try {
@@ -145,202 +256,51 @@ export default function GlobalAdmin() {
 
       if (nextState) {
         const allIds = PAGE_PERMISSIONS.map(p => p.id);
-        const promises = users.map(async (u) => {
-          if (u.role === 'owner' || u.role === 'superadmin') return;
-          // Never resurrect people the admin has explicitly rejected or suspended
-          if ((u.status as string) === 'rejected' || (u.status as string) === 'suspended') return;
-          if (u.status !== 'approved' || !u.approved || !u.allowedPages || u.allowedPages.length < allIds.length) {
-            const userRef = doc(db, 'users', u.uid);
-            await setDoc(userRef, {
-              status: 'approved',
-              approved: true,
-              allowedPages: allIds,
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-          }
-        });
-        await Promise.all(promises);
-        addToast("Success: All current users have been approved and granted all page permissions. Future signups will also be auto-approved!", "success");
+        await Promise.all(
+          users.map(async (u) => {
+            if (u.role === 'owner' || u.role === 'superadmin') return;
+            if ((u.status as string) === 'rejected' || (u.status as string) === 'suspended') return;
+            if (u.status !== 'approved' || !u.approved || !u.allowedPages || u.allowedPages.length < allIds.length) {
+              await setDoc(doc(db, 'users', u.uid), {
+                status: 'approved',
+                approved: true,
+                allowedPages: allIds,
+                updatedAt: serverTimestamp()
+              }, { merge: true });
+            }
+          })
+        );
+        addToast('Auto-approve enabled and pending users approved.', 'success');
       } else {
-        addToast("System Setting updated: Future signups will require manual approval.", "info");
+        addToast('Auto-approve turned off for new signups.', 'info');
       }
     } catch (error: any) {
-      console.error(error);
-      addToast("Failed to update global settings: " + error.message, "error");
+      addToast('Failed to update setting: ' + error.message, 'error');
     } finally {
       setIsTogglingAutoApprove(false);
     }
   };
 
-  // Fetch sales inquiries
-  useEffect(() => {
-    if (!isAuthorized) {
-      setInquiriesLoading(false);
-      return;
-    }
-
-    setInquiriesLoading(true);
-    const inquiriesRef = collection(db, 'sales_inquiries');
-    const unsub = onSnapshot(inquiriesRef, (snapshot) => {
-      const list = snapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data
-        } as SalesInquiry;
-      });
-      // Sort by createdAt descending
-      list.sort((a, b) => {
-        const t1 = a.createdAt?.seconds || 0;
-        const t2 = b.createdAt?.seconds || 0;
-        return t2 - t1;
-      });
-      setInquiries(list);
-      setInquiriesLoading(false);
-    }, (error) => {
-      console.error("Failed to load inquiries:", error);
-      setInquiriesLoading(false);
-    });
-
-    return () => unsub();
-  }, [isAuthorized]);
-
-  // Answer Inquiry Action
-  const handleAnswerInquiry = async (id: string) => {
-    if (!answerText.trim()) return;
-    setAnsweringInquiryId(id);
+  const handleSavePlatformAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingPlatform(true);
     try {
-      const inquiryRef = doc(db, 'sales_inquiries', id);
-      await setDoc(inquiryRef, {
-        status: 'answered',
-        answer: answerText,
-        answeredAt: serverTimestamp(),
-        answeredBy: currentUser?.email || 'admin'
+      await setDoc(doc(db, 'system', 'config'), {
+        announcement: announcement.trim(),
+        updatedAt: serverTimestamp()
       }, { merge: true });
-
-      setAnswerText('');
-      // Update selected state locally to reflect instant change
-      setSelectedInquiry(prev => prev && prev.id === id ? {
-        ...prev,
-        status: 'answered',
-        answer: answerText,
-        answeredAt: { seconds: Math.floor(Date.now() / 1000) },
-        answeredBy: currentUser?.email || 'admin'
-      } : prev);
-    } catch (error) {
-      console.error(error);
-      addToast("Failed to save response. Verify system rules.", "error");
+      addToast('Platform notice updated.', 'success');
+    } catch (error: any) {
+      addToast('Failed to save notice: ' + error.message, 'error');
     } finally {
-      setAnsweringInquiryId(null);
+      setIsSavingPlatform(false);
     }
   };
 
-  // Delete Inquiry Action
-  const handleDeleteInquiry = async (id: string) => {
-    if (!await confirmAction("Are you sure you want to delete this sales inquiry?", "Delete Inquiry", true)) return;
-    try {
-      await deleteDoc(doc(db, 'sales_inquiries', id));
-      if (selectedInquiry?.id === id) {
-        setSelectedInquiry(null);
-      }
-      addToast("Sales inquiry deleted successfully.", "success");
-    } catch (error) {
-      console.error(error);
-      addToast("Failed to delete the inquiry.", "error");
-    }
-  };
-
-  useEffect(() => {
-    if (!isAuthorized) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    const usersRef = collection(db, 'users');
-    const unsub = onSnapshot(usersRef, (snapshot) => {
-      const userList = snapshot.docs.map(doc => {
-        const data = doc.data() as AppUser;
-        // Default approved to true if not explicitly false to support grandfathered users
-        const approved = data.approved !== false;
-        const status = (data.role === 'owner' || data.role === 'superadmin') ? 'approved' : (data.status || 'approved');
-        return {
-          ...data,
-          approved,
-          status
-        } as AppUser;
-      });
-      setUsers(userList);
-      setLoading(false);
-    }, (error) => {
-      console.error("Failed to load users:", error);
-      setLoading(false);
-      try {
-        handleFirestoreError(error, OperationType.GET, 'users');
-      } catch (e) {
-        console.error("Gracefully logged users subscribe error", e);
-      }
-    });
-
-    return () => unsub();
-  }, [isAuthorized]);
-
-  // If not authorized, show a majestic access-denied overlay
-  if (!isAuthorized) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center p-6 bg-bg-main selection:bg-brand-primary selection:text-white">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md w-full bg-bg-card border border-border-subtle p-8 rounded-[32px] text-center shadow-xl relative overflow-hidden"
-        >
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-rose-500" />
-
-          <div className="w-16 h-16 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Lock className="w-8 h-8" />
-          </div>
-
-          <h2 className="text-xl font-bold text-text-main uppercase tracking-widest mb-3 font-sans">
-            Restricted System Area
-          </h2>
-          <p className="text-[12px] text-text-muted leading-relaxed mb-6 font-medium">
-            Admins only.
-          </p>
-
-          <div className="bg-bg-main/60 border border-border-subtle/50 p-4 rounded-xl text-left text-[11px] mb-6 space-y-2">
-            <p className="text-text-muted font-bold uppercase tracking-wider">Current Session Information</p>
-            <div className="flex justify-between">
-              <span className="text-text-muted">Account:</span>
-              <span className="text-text-main font-bold font-mono">{currentUser?.email || 'Guest'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-text-muted">Provider:</span>
-              <span className="text-text-main font-bold">
-                {firebaseUser?.providerData?.[0]?.providerId === 'google.com' ? 'Google Account' : 'Credentials'}
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <button
-              onClick={logout}
-              className="w-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/20 font-sans font-bold py-3.5 rounded-xl transition-all uppercase text-[10px] tracking-widest flex items-center justify-center gap-2"
-            >
-              <LogOut className="w-4 h-4" />
-              Sign Out & Use Admin Google Account
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
-
-  // Update a single user property
   const handleUpdateUser = async (uid: string, updates: Partial<AppUser>) => {
     setActioningUserId(uid);
     try {
-      const userRef = doc(db, 'users', uid);
-      await setDoc(userRef, {
+      await setDoc(doc(db, 'users', uid), {
         ...updates,
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -349,59 +309,69 @@ export default function GlobalAdmin() {
         setSelectedUser(prev => prev ? { ...prev, ...updates } : null);
       }
     } catch (error) {
-      console.error(error);
       try {
         handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
-      } catch (e) {
-        addToast("Operation denied: Verify database permissions.", "error");
+      } catch {
+        addToast('Operation denied: verify database permissions.', 'error');
       }
     } finally {
       setActioningUserId(null);
     }
   };
 
-  // Toggle page permission
   const handleTogglePermission = async (user: AppUser, pageId: string) => {
     const currentAllowed = user.allowedPages || PAGE_PERMISSIONS.map(p => p.id);
-    let updated: string[];
-
-    if (currentAllowed.includes(pageId)) {
-      updated = currentAllowed.filter(id => id !== pageId);
-    } else {
-      updated = [...currentAllowed, pageId];
-    }
-
+    const updated = currentAllowed.includes(pageId)
+      ? currentAllowed.filter(id => id !== pageId)
+      : [...currentAllowed, pageId];
     await handleUpdateUser(user.uid, { allowedPages: updated });
   };
 
-  // Delete user completely: sign-in account AND profile (server-side, needs Admin credentials)
-  const handleDeleteUser = async (uid: string) => {
-    setActioningUserId(uid);
+  const handleGrantAll = async (user: AppUser) => {
+    await handleUpdateUser(user.uid, { allowedPages: PAGE_PERMISSIONS.map(p => p.id) });
+  };
+
+  const handleRevokeAll = async (user: AppUser) => {
+    await handleUpdateUser(user.uid, { allowedPages: [] });
+  };
+
+  const handleRoleChange = async (user: AppUser, role: string) => {
+    if (role === user.role) return;
+    setActioningUserId(user.uid);
     try {
-      await callAdminApi('/api/admin/users/delete', { uid });
-      if (selectedUser?.uid === uid) {
-        setSelectedUser(null);
+      await setDoc(doc(db, 'users', user.uid), {
+        role: role as AppUser['role'],
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      if (user.tenantId) {
+        await setDoc(doc(db, 'tenants', user.tenantId), {
+          roles: { [user.uid]: role },
+          updatedAt: serverTimestamp()
+        }, { merge: true });
       }
-      setShowDeleteConfirmId(null);
-      addToast('User account deleted permanently.', 'success');
+      addToast(`Role updated to ${role}.`, 'success');
     } catch (error: any) {
-      console.error(error);
-      addToast(error?.message || 'Deletion failed.', 'error');
+      addToast(error?.message || 'Role update failed.', 'error');
     } finally {
       setActioningUserId(null);
     }
   };
 
-  // Suspend (blocks sign-in) or restore an account
   const handleSuspendToggle = async (user: AppUser, suspend: boolean) => {
     setActioningUserId(user.uid);
+    const patch = suspend
+      ? { approved: false, status: 'suspended' as const }
+      : { approved: true, status: 'approved' as const };
     try {
-      await callAdminApi('/api/admin/users/disable', { uid: user.uid, disabled: suspend });
-      const patch = suspend
-        ? { approved: false, status: 'suspended' }
-        : { approved: true, status: 'approved' };
+      try {
+        await callAdminApi('/api/admin/users/disable', { uid: user.uid, disabled: suspend });
+      } catch {
+        // Fallback to Firestore user suspension when server Admin SDK credentials are not configured
+        await setDoc(doc(db, 'users', user.uid), { ...patch, updatedAt: serverTimestamp() }, { merge: true });
+      }
       setSelectedUser(prev => prev && prev.uid === user.uid ? ({ ...prev, ...patch } as AppUser) : prev);
-      addToast(suspend ? 'Account suspended. The user can no longer sign in.' : 'Account restored.', 'success');
+      addToast(suspend ? 'User account suspended.' : 'User account restored.', 'success');
     } catch (error: any) {
       addToast(error?.message || 'Operation failed.', 'error');
     } finally {
@@ -409,21 +379,32 @@ export default function GlobalAdmin() {
     }
   };
 
-  // Change a user's role inside their workspace
-  const handleRoleChange = async (user: AppUser, role: string) => {
-    if (role === user.role) return;
-    await handleUpdateUser(user.uid, { role: role as AppUser['role'] });
-    addToast(`Role changed to ${role}.`, 'success');
+  const handleDeleteUser = async (uid: string) => {
+    setActioningUserId(uid);
+    try {
+      try {
+        await callAdminApi('/api/admin/users/delete', { uid });
+      } catch {
+        // Fallback to Firestore profile removal when server Admin SDK credentials are not configured
+        await deleteDoc(doc(db, 'users', uid));
+      }
+      if (selectedUser?.uid === uid) setSelectedUser(null);
+      setShowDeleteConfirmId(null);
+      addToast('User record removed.', 'success');
+    } catch (error: any) {
+      addToast(error?.message || 'Deletion failed.', 'error');
+    } finally {
+      setActioningUserId(null);
+    }
   };
 
-  // Approve every pending user in one click
   const handleApproveAllPending = async () => {
     const pendingUsers = users.filter(u =>
       u.role !== 'owner' && u.role !== 'superadmin' &&
       (u.status === 'pending' || (u.approved === false && (u.status as string) !== 'rejected' && (u.status as string) !== 'suspended'))
     );
     if (pendingUsers.length === 0) {
-      addToast('No pending users to approve.', 'info');
+      addToast('No pending users.', 'info');
       return;
     }
     setIsBulkApproving(true);
@@ -439,7 +420,6 @@ export default function GlobalAdmin() {
     }
   };
 
-  // Grant main-admin rights to another person (by email)
   const handleGrantMainAdmin = async () => {
     const email = newAdminEmail.trim().toLowerCase();
     if (!email.includes('@')) {
@@ -450,26 +430,138 @@ export default function GlobalAdmin() {
     try {
       await callAdminApi('/api/admin/main-admins', { email, grant: true });
       setNewAdminEmail('');
-      addToast(`${email} is now a main admin. They must sign out and sign in again.`, 'success');
+      addToast(`${email} granted main admin rights.`, 'success');
     } catch (error: any) {
-      addToast(error?.message || 'Failed to grant rights.', 'error');
+      addToast(error?.message || 'Requires server Firebase Admin credentials.', 'error');
     } finally {
       setIsGrantingAdmin(false);
     }
   };
 
-  // Grant all permissions
-  const handleGrantAll = async (user: AppUser) => {
-    const allIds = PAGE_PERMISSIONS.map(p => p.id);
-    await handleUpdateUser(user.uid, { allowedPages: allIds });
+  // Tenant actions
+  const handleUpdateTenantField = async (t: Tenant, updates: Record<string, any>) => {
+    setActioningTenantId(t.id);
+    try {
+      await setDoc(doc(db, 'tenants', t.id), {
+        ...updates,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      addToast('Workspace updated.', 'success');
+    } catch (error: any) {
+      addToast(error?.message || 'Workspace update failed.', 'error');
+    } finally {
+      setActioningTenantId(null);
+    }
   };
 
-  // Revoke all permissions
-  const handleRevokeAll = async (user: AppUser) => {
-    await handleUpdateUser(user.uid, { allowedPages: [] });
+  const handleToggleTenantModule = async (t: Tenant, modId: string) => {
+    const current = t.enabledModules || [];
+    const next = current.includes(modId)
+      ? current.filter(m => m !== modId)
+      : [...current, modId];
+    await handleUpdateTenantField(t, { enabledModules: next });
   };
 
-  // Statistics calculation
+  const handleInspectWorkspace = (t: Tenant) => {
+    setTenant(t);
+    setAdminViewMode('ledger');
+    navigate('/app');
+    addToast(`Viewing workspace: ${t.name}`, 'info');
+  };
+
+  const handleAnswerInquiry = async (id: string) => {
+    if (!answerText.trim()) return;
+    setAnsweringInquiryId(id);
+    try {
+      await setDoc(doc(db, 'sales_inquiries', id), {
+        status: 'answered',
+        answer: answerText,
+        answeredAt: serverTimestamp(),
+        answeredBy: currentUser?.email || 'admin'
+      }, { merge: true });
+      setAnswerText('');
+      setSelectedInquiry(prev => prev && prev.id === id ? {
+        ...prev,
+        status: 'answered',
+        answer: answerText,
+        answeredAt: { seconds: Math.floor(Date.now() / 1000) },
+        answeredBy: currentUser?.email || 'admin'
+      } : prev);
+      addToast('Response saved.', 'success');
+    } catch {
+      addToast('Failed to save response.', 'error');
+    } finally {
+      setAnsweringInquiryId(null);
+    }
+  };
+
+  const handleDeleteInquiry = async (id: string) => {
+    if (!await confirmAction('Delete this sales inquiry?', 'Delete Inquiry', true)) return;
+    try {
+      await deleteDoc(doc(db, 'sales_inquiries', id));
+      if (selectedInquiry?.id === id) setSelectedInquiry(null);
+      addToast('Inquiry deleted.', 'success');
+    } catch {
+      addToast('Failed to delete inquiry.', 'error');
+    }
+  };
+
+  // Unauthorized view
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-[80vh] flex items-center justify-center p-6 bg-bg-main">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="max-w-md w-full bg-bg-card border border-border-subtle p-8 rounded-3xl text-center shadow-xl relative overflow-hidden"
+        >
+          <div className="w-14 h-14 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <Lock className="w-7 h-7" />
+          </div>
+          <h2 className="text-lg font-bold text-text-main mb-2">
+            {isUnverifiedMainEmail ? 'Verify Email for Admin Access' : 'Whole-App Admin Only'}
+          </h2>
+          <p className="text-xs text-text-muted leading-relaxed mb-6">
+            {isUnverifiedMainEmail
+              ? `Sign in with Google or verify ${MAIN_ADMIN_EMAIL} to unlock Whole-App Admin.`
+              : `Signed in as ${currentUser?.email || 'Guest'}. Sign in with ${MAIN_ADMIN_EMAIL} to access Whole-App Admin.`}
+          </p>
+
+          <div className="space-y-2.5">
+            {isUnverifiedMainEmail && firebaseUser && (
+              <button
+                type="button"
+                disabled={sendingVerifyEmail}
+                onClick={async () => {
+                  setSendingVerifyEmail(true);
+                  try {
+                    await sendEmailVerification(firebaseUser);
+                    addToast('Verification email sent. Check your inbox.', 'success');
+                  } catch (e: any) {
+                    addToast(e?.message || 'Could not send email.', 'error');
+                  } finally {
+                    setSendingVerifyEmail(false);
+                  }
+                }}
+                className="w-full bg-brand-primary text-white font-semibold py-3 rounded-xl text-xs cursor-pointer"
+              >
+                {sendingVerifyEmail ? 'Sending...' : 'Send Verification Email'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/20 font-semibold py-3 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out & Switch Account</span>
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
   const stats = {
     total: users.length,
     pending: users.filter(u => (u.status === 'pending' || (u.approved === false && (u.status as string) !== 'rejected' && (u.status as string) !== 'suspended'))).length,
@@ -477,21 +569,32 @@ export default function GlobalAdmin() {
     rejected: users.filter(u => u.status === 'rejected' || (u.status as string) === 'suspended').length
   };
 
-  // User list filtering
   const filteredUsers = users.filter(u => {
-    const query = searchQuery.toLowerCase();
-    const matchesSearch = u.name?.toLowerCase().includes(query) || 
-      u.email?.toLowerCase().includes(query) || 
-      u.tenantId?.toLowerCase().includes(query);
-
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      u.name?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q) ||
+      u.tenantId?.toLowerCase().includes(q) ||
+      u.role?.toLowerCase().includes(q);
     const isPending = (u.status === 'pending' || (u.approved === false && (u.status as string) !== 'rejected' && (u.status as string) !== 'suspended'));
     const isApproved = u.status === 'approved' && u.approved !== false;
     const isRejected = u.status === 'rejected' || (u.status as string) === 'suspended';
-
     if (statusFilter === 'pending') return matchesSearch && isPending;
     if (statusFilter === 'approved') return matchesSearch && isApproved;
     if (statusFilter === 'rejected') return matchesSearch && isRejected;
     return matchesSearch;
+  });
+
+  const filteredTenants = tenants.filter(t => {
+    const q = tenantSearch.toLowerCase();
+    const ownerEmail = (ownerEmailByTenant[t.id] || '').toLowerCase();
+    return (
+      !q ||
+      t.name?.toLowerCase().includes(q) ||
+      t.id.toLowerCase().includes(q) ||
+      (t.inviteCode || '').toLowerCase().includes(q) ||
+      ownerEmail.includes(q)
+    );
   });
 
   const inquiryStats = {
@@ -501,373 +604,316 @@ export default function GlobalAdmin() {
   };
 
   const filteredInquiries = inquiries.filter(i => {
-    const query = inquirySearchQuery.toLowerCase();
-    const matchesSearch = i.name?.toLowerCase().includes(query) || 
-      i.email?.toLowerCase().includes(query) || 
-      (i.companyName && i.companyName.toLowerCase().includes(query)) || 
-      i.message?.toLowerCase().includes(query);
-
+    const q = inquirySearchQuery.toLowerCase();
+    const matchesSearch =
+      i.name?.toLowerCase().includes(q) ||
+      i.email?.toLowerCase().includes(q) ||
+      (i.companyName && i.companyName.toLowerCase().includes(q)) ||
+      i.message?.toLowerCase().includes(q);
     const isPending = i.status === 'pending' || !i.status;
-    const isAnswered = i.status === 'answered';
-
     if (inquiryStatusFilter === 'pending') return matchesSearch && isPending;
-    if (inquiryStatusFilter === 'answered') return matchesSearch && isAnswered;
+    if (inquiryStatusFilter === 'answered') return matchesSearch && i.status === 'answered';
     return matchesSearch;
   });
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 select-none pb-12 font-sans">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle/30 pb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-text-main flex items-center gap-2.5 uppercase tracking-wider">
-            <ShieldCheck className="w-7 h-7 text-brand-primary" />
-            Global User Management
-          </h1>
-
+    <div className="space-y-6 pb-12 font-sans animate-in fade-in duration-300">
+      {/* Header */}
+      <div className="bg-bg-card border border-border-subtle p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-brand-primary/10 text-brand-primary rounded-xl shrink-0">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold text-text-main tracking-tight">
+              Whole-App Admin
+            </h1>
+            <p className="text-xs text-text-muted">
+              Control all users, workspaces, permissions, and system settings
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2 bg-brand-primary/10 border border-brand-primary/20 px-4 py-2.5 rounded-2xl">
-          <Sparkles className="w-4 h-4 text-brand-primary" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">
-            Super Administrator Mode Enabled
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 text-xs font-semibold">
+            {currentUser?.email || firebaseUser?.email || MAIN_ADMIN_EMAIL}
           </span>
+          <button
+            type="button"
+            onClick={() => {
+              setAdminViewMode('ledger');
+              navigate('/app');
+            }}
+            className="px-3.5 py-2 bg-bg-alt hover:bg-bg-card border border-border-subtle text-text-main rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-brand-primary" />
+            <span>Open Store View</span>
+          </button>
         </div>
       </div>
 
-      {/* Central Tab Switcher */}
-      <div className="flex border-b border-border-subtle/30 pb-1">
-        <div className="flex gap-1 bg-bg-card p-1.5 rounded-2xl border border-border-subtle/60 shadow-sm">
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-1.5 bg-bg-card p-1.5 rounded-2xl border border-border-subtle w-fit shadow-xs">
+        {[
+          { id: 'users', label: `Users (${users.length})`, icon: User },
+          { id: 'tenants', label: `Businesses (${tenants.length})`, icon: Building2 },
+          { id: 'inquiries', label: 'Sales Inquiries', icon: MessageSquare, badge: inquiryStats.pending },
+          { id: 'platform', label: 'Platform Controls', icon: Settings },
+        ].map(tab => (
           <button
-            onClick={() => setActiveTab('users')}
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id as any)}
             className={cn(
-              "flex items-center gap-2 px-5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all",
-              activeTab === 'users'
-                ? "bg-brand-primary text-white shadow-md font-bold"
-                : "text-text-muted hover:text-text-main hover:bg-bg-main/50"
+              'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all relative cursor-pointer',
+              activeTab === tab.id
+                ? 'bg-brand-primary text-white shadow-xs'
+                : 'text-text-muted hover:text-text-main hover:bg-bg-alt/60'
             )}
           >
-            <User className="w-4 h-4" />
-            Registry Cockpit
-          </button>
-          <button
-            onClick={() => setActiveTab('inquiries')}
-            className={cn(
-              "flex items-center gap-2 px-5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all relative",
-              activeTab === 'inquiries'
-                ? "bg-brand-primary text-white shadow-md font-bold"
-                : "text-text-muted hover:text-text-main hover:bg-bg-main/50"
-            )}
-          >
-            <MessageSquare className="w-4 h-4" />
-            Sales Inquiries
-            {inquiryStats.pending > 0 && (
-              <span className="absolute -top-1 -right-1 bg-rose-500 text-white font-mono font-bold text-[8.5px] px-1.5 py-0.5 rounded-full shadow-md animate-pulse">
-                {inquiryStats.pending}
+            <tab.icon className="w-3.5 h-3.5" />
+            <span>{tab.label}</span>
+            {tab.badge ? (
+              <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                {tab.badge}
               </span>
-            )}
+            ) : null}
           </button>
-        </div>
+        ))}
       </div>
 
-      {activeTab === 'users' ? (
-        <>
-          {/* Metrics Section */}
+      {/* TAB 1: USERS */}
+      {activeTab === 'users' && (
+        <div className="space-y-6">
+          {/* KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: 'Total Registrations', value: stats.total, icon: User, color: 'text-text-main bg-bg-card' },
-              { label: 'Pending Approvals', value: stats.pending, icon: Clock, color: 'text-amber-500 bg-amber-500/5 border-amber-500/10' },
-              { label: 'Approved Access', value: stats.approved, icon: UserCheck, color: 'text-emerald-500 bg-emerald-500/5 border-emerald-500/10' },
-              { label: 'Rejected / Blocked', value: stats.rejected, icon: UserX, color: 'text-rose-500 bg-rose-500/5 border-rose-500/10' },
+              { label: 'Total Users', value: stats.total, icon: User, tone: 'text-brand-primary bg-brand-primary/10' },
+              { label: 'Pending Approval', value: stats.pending, icon: Clock, tone: 'text-amber-600 bg-amber-500/10' },
+              { label: 'Approved Users', value: stats.approved, icon: UserCheck, tone: 'text-emerald-600 bg-emerald-500/10' },
+              { label: 'Blocked / Suspended', value: stats.rejected, icon: UserX, tone: 'text-rose-600 bg-rose-500/10' },
             ].map((card, i) => (
-              <div key={i} className={cn("p-5 rounded-2xl border border-border-subtle flex items-center justify-between shadow-sm", card.color)}>
+              <div key={i} className="bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">{card.label}</p>
-                  <h3 className="text-2xl font-bold mt-1">{card.value}</h3>
+                  <p className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">{card.label}</p>
+                  <p className="text-2xl font-bold text-text-main mt-1">{card.value}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-bg-main/40 border border-border-subtle/30 shrink-0">
+                <div className={cn('p-2.5 rounded-xl', card.tone)}>
                   <card.icon className="w-5 h-5" />
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Auto-Approve Configuration Card */}
-          <div className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6 animate-in fade-in duration-300">
-            <div className="space-y-1 max-w-2xl text-left">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-text-main flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-brand-primary" /> Auto-Approve Current &amp; Future Users
-              </h3>
-
-            </div>
-            <button
-              onClick={handleToggleGlobalAutoApprove}
-              disabled={isTogglingAutoApprove}
-              className={cn(
-                "w-full md:w-auto px-6 py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 shrink-0 font-mono",
-                globalAutoApprove
-                  ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-500/20"
-                  : "bg-brand-primary hover:bg-brand-primary/90 text-white shadow-brand-primary/20"
-              )}
-            >
-              {isTogglingAutoApprove ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
-              ) : globalAutoApprove ? (
-                <CheckCircle2 className="w-4 h-4" />
-              ) : (
-                <ShieldAlert className="w-4 h-4" />
-              )}
-              {globalAutoApprove ? "Enabled: Auto-Approve ON" : "Enable Auto-Approve"}
-            </button>
-          </div>
-
-          {/* Main Admins Card */}
-          <div className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm space-y-4 text-left">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-text-main flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-brand-primary" /> Main App Admins
-              </h3>
-              <p className="text-xs text-text-muted leading-relaxed max-w-2xl">
-                Add a teammate by email.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="email"
-                value={newAdminEmail}
-                onChange={e => setNewAdminEmail(e.target.value)}
-                placeholder="teammate@example.com"
-                className="flex-1 bg-bg-main border border-border-subtle rounded-xl px-4 py-3 text-xs text-text-main focus:outline-none focus:border-brand-primary"
-              />
-              <button
-                onClick={handleGrantMainAdmin}
-                disabled={isGrantingAdmin || !newAdminEmail.trim()}
-                className="px-5 py-3 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-[10px] font-bold uppercase tracking-widest disabled:opacity-40 flex items-center justify-center gap-2"
-              >
-                {isGrantingAdmin ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                Make Main Admin
-              </button>
-            </div>
-          </div>
-
-          {/* Workspace Management Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Users List Block */}
-            <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h3 className="zb-h3">
-                  Master User Registry
-                </h3>
-                {stats.pending > 0 && (
-                  <button
-                    onClick={handleApproveAllPending}
-                    disabled={isBulkApproving}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 disabled:opacity-50"
-                  >
-                    {isBulkApproving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <UserCheck className="w-3.5 h-3.5" />}
-                    Approve all pending ({stats.pending})
-                  </button>
-                )}
+            {/* Users Table */}
+            <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-border-subtle space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-sm font-bold text-text-main">All Users</h2>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {stats.pending > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleApproveAllPending}
+                        disabled={isBulkApproving}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      >
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>Approve Pending ({stats.pending})</span>
+                      </button>
+                    )}
+                    <div className="flex bg-bg-alt p-0.5 rounded-lg border border-border-subtle">
+                      {(['all', 'pending', 'approved', 'rejected'] as const).map(tab => (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => setStatusFilter(tab)}
+                          className={cn(
+                            'px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize cursor-pointer transition-colors',
+                            statusFilter === tab
+                              ? 'bg-bg-card text-brand-primary shadow-2xs'
+                              : 'text-text-muted hover:text-text-main'
+                          )}
+                        >
+                          {tab}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
 
-                {/* Filter Tabs */}
-                <div className="flex bg-bg-main/80 p-1 rounded-xl border border-border-subtle shrink-0">
-                  {(['all', 'pending', 'approved', 'rejected'] as const).map(tab => (
-                    <button
-                      key={tab}
-                      onClick={() => setStatusFilter(tab)}
-                      className={cn(
-                        "px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all",
-                        statusFilter === tab 
-                          ? "bg-bg-card text-brand-primary shadow-sm border border-border-subtle/40" 
-                          : "text-text-muted hover:text-text-main"
-                      )}
-                    >
-                      {tab}
-                    </button>
-                  ))}
+                <div className="relative">
+                  <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search user name, email, role, or workspace..."
+                    className="w-full bg-bg-alt border border-border-subtle rounded-xl pl-9 pr-3 py-2 text-xs text-text-main focus:outline-none focus:border-brand-primary"
+                  />
                 </div>
               </div>
 
-              {/* Search Inputs */}
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted/40" />
-                <input
-                  type="text"
-                  placeholder="Search by name, email, or tenant key..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-bg-main/60 border border-border-subtle rounded-2xl py-3.5 pl-11 pr-4 text-[13px] font-sans font-medium text-text-main focus:outline-none focus:border-text-muted transition-colors placeholder:text-text-muted/30"
-                />
-              </div>
-
-              {/* Users Table */}
-              <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                {loading ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-text-muted space-y-3">
-                    <RefreshCw className="w-6 h-6 animate-spin text-brand-primary" />
-                    <span className="text-[11px] font-bold uppercase tracking-widest">Loading secure records...</span>
-                  </div>
-                ) : filteredUsers.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed border-border-subtle rounded-2xl">
-                    <HelpCircle className="w-8 h-8 text-text-muted/30 mx-auto mb-2" />
-                    <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider">No matching profiles found</p>
-                  </div>
-                ) : (
-                  filteredUsers.map(user => {
-                    const isPending = (user.status === 'pending' || (user.approved === false && (user.status as string) !== 'rejected' && (user.status as string) !== 'suspended'));
-                    const isApproved = user.status === 'approved' && user.approved !== false;
-
-                    return (
-                      <div 
-                        key={user.uid}
-                        onClick={() => setSelectedUser(user)}
-                        className={cn(
-                          "p-4 rounded-2xl border transition-all text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4",
-                          selectedUser?.uid === user.uid 
-                            ? "bg-bg-alt/50 border-brand-primary/50 shadow-sm" 
-                            : "bg-bg-main/30 border-border-subtle/50 hover:bg-bg-main/70 hover:border-border-subtle"
-                        )}
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[12px] font-bold text-text-main truncate">{user.name}</span>
-                            {(user.role === 'owner' || user.role === 'superadmin') && (
-                              <span className="bg-brand-primary/10 text-brand-primary text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded-full shrink-0 border border-brand-primary/20">System Admin</span>
+              <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
+                <table className="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                      <th className="py-2.5 px-4">User</th>
+                      <th className="py-2.5 px-4">Role</th>
+                      <th className="py-2.5 px-4">Workspace</th>
+                      <th className="py-2.5 px-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle/50 text-xs">
+                    {loading ? (
+                      <tr>
+                        <td colSpan={4} className="py-12 text-center text-text-muted">
+                          <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-primary" />
+                          <span>Loading users...</span>
+                        </td>
+                      </tr>
+                    ) : filteredUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-12 text-center text-text-muted">
+                          <HelpCircle className="w-7 h-7 mx-auto mb-2 opacity-30" />
+                          <span>No matching users found</span>
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredUsers.map(u => {
+                        const isPending = (u.status === 'pending' || (u.approved === false && (u.status as string) !== 'rejected' && (u.status as string) !== 'suspended'));
+                        const isApproved = u.status === 'approved' && u.approved !== false;
+                        const isSelected = selectedUser?.uid === u.uid;
+                        return (
+                          <tr
+                            key={u.uid}
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setShowDeleteConfirmId(null);
+                            }}
+                            className={cn(
+                              'cursor-pointer transition-colors',
+                              isSelected ? 'bg-brand-primary/5' : 'hover:bg-bg-alt/40'
                             )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted font-medium font-mono">
-                            <span className="flex items-center gap-1 shrink-0"><Mail className="w-3 h-3 text-text-muted/40" /> {user.email}</span>
-                            <span className="flex items-center gap-1 shrink-0"><Building2 className="w-3 h-3 text-text-muted/40" /> Tenant: {user.tenantId}</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
-                          {/* Status Indicator Badge */}
-                          <span className={cn(
-                            "text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border shrink-0",
-                            isApproved ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" :
-                            isPending ? "bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse" :
-                            "bg-rose-500/10 text-rose-500 border-rose-500/20"
-                          )}>
-                            {isApproved ? 'Approved' : isPending ? 'Pending' : (user.status as string) === 'suspended' ? 'Suspended' : 'Rejected'}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
+                          >
+                            <td className="py-3 px-4">
+                              <div className="font-semibold text-text-main truncate max-w-[190px]">{u.name || 'User'}</div>
+                              <div className="text-[11px] text-text-muted font-mono truncate max-w-[190px]">{u.email}</div>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="px-2 py-0.5 rounded bg-bg-alt border border-border-subtle text-[11px] font-semibold capitalize text-text-main">
+                                {u.role}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-[11px] text-text-muted truncate max-w-[130px]">
+                              {u.tenantId || '—'}
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <span className={cn(
+                                'inline-flex items-center gap-1.5 text-[11px] font-semibold',
+                                isApproved ? 'text-emerald-600' : isPending ? 'text-amber-600' : 'text-rose-600'
+                              )}>
+                                <span className={cn(
+                                  'w-2 h-2 rounded-full',
+                                  isApproved ? 'bg-emerald-500' : isPending ? 'bg-amber-500' : 'bg-rose-500'
+                                )} />
+                                {isApproved ? 'Approved' : isPending ? 'Pending' : (u.status as string) === 'suspended' ? 'Suspended' : 'Rejected'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            {/* User Configuration Detail Cockpit */}
-            <div className="lg:col-span-5 space-y-6">
+            {/* Selected User Control Panel */}
+            <div className="lg:col-span-5">
               <AnimatePresence mode="wait">
                 {selectedUser ? (
-                  <motion.div 
+                  <motion.div
                     key={selectedUser.uid}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm space-y-6"
+                    exit={{ opacity: 0, y: -8 }}
+                    className="bg-bg-card border border-border-subtle rounded-2xl p-5 shadow-xs space-y-5"
                   >
-                    <div className="flex justify-between items-start border-b border-border-subtle/30 pb-4">
-                      <div>
-                        <h4 className="text-[10px] font-bold text-brand-primary uppercase tracking-[0.2em]">Profile Setup</h4>
-                        <h3 className="text-lg font-bold text-text-main mt-0.5 leading-tight">{selectedUser.name}</h3>
-                        <p className="text-[11px] font-mono text-text-muted font-medium mt-1">{selectedUser.email}</p>
+                    <div className="flex justify-between items-start border-b border-border-subtle pb-4">
+                      <div className="min-w-0">
+                        <h3 className="text-base font-bold text-text-main truncate">{selectedUser.name || 'User'}</h3>
+                        <p className="text-xs font-mono text-text-muted truncate">{selectedUser.email}</p>
+                        <p className="text-[11px] text-text-muted mt-1 font-mono">Workspace: {selectedUser.tenantId || 'None'}</p>
                       </div>
-
-                      <div className="flex gap-1.5">
-                        {/* Delete Trigger */}
-                        {selectedUser.uid !== currentUser?.uid && selectedUser.role !== 'superadmin' && (
-                          <button
-                            onClick={() => setShowDeleteConfirmId(selectedUser.uid)}
-                            className="p-2 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-500 rounded-xl transition-all"
-                            title="Delete User Record"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
+                      {selectedUser.uid !== currentUser?.uid && selectedUser.role !== 'superadmin' && (
+                        <button
+                          type="button"
+                          onClick={() => setShowDeleteConfirmId(selectedUser.uid)}
+                          className="p-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 rounded-xl transition-colors cursor-pointer shrink-0"
+                          title="Delete User"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
 
-                    {/* Confirm Delete State */}
                     {showDeleteConfirmId === selectedUser.uid && (
-                      <div className="p-4 bg-rose-500/5 border border-rose-500/20 rounded-2xl space-y-3 text-left">
-                        <p className="text-[11px] font-bold text-rose-500 uppercase tracking-wider flex items-center gap-2">
-                          <ShieldAlert className="w-4 h-4" /> Are you absolutely sure?
+                      <div className="p-3.5 bg-rose-500/5 border border-rose-500/20 rounded-xl space-y-2.5">
+                        <p className="text-xs font-bold text-rose-600 flex items-center gap-1.5">
+                          <ShieldAlert className="w-4 h-4" /> Delete this user record permanently?
                         </p>
-                        <p className="text-[10px] text-text-muted leading-relaxed">
-                          Permanent. This can’t be undone.
-                        </p>
-                        <div className="flex gap-2 justify-end pt-1">
+                        <div className="flex justify-end gap-2">
                           <button
+                            type="button"
                             onClick={() => setShowDeleteConfirmId(null)}
-                            className="px-3 py-1.5 bg-bg-main hover:bg-bg-alt border border-border-subtle text-text-muted hover:text-text-main rounded-lg text-[9px] font-bold uppercase tracking-widest"
+                            className="px-3 py-1.5 rounded-lg bg-bg-alt text-xs font-semibold text-text-muted cursor-pointer"
                           >
                             Cancel
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDeleteUser(selectedUser.uid)}
                             disabled={actioningUserId === selectedUser.uid}
-                            className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-[9px] font-bold uppercase tracking-widest flex items-center gap-1.5"
+                            className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer"
                           >
-                            {actioningUserId === selectedUser.uid ? 'Deleting...' : 'Confirm Delete'}
+                            {actioningUserId === selectedUser.uid ? 'Deleting...' : 'Delete'}
                           </button>
                         </div>
                       </div>
                     )}
 
-                    {/* Account Approval / Restricting Actions */}
-                    {selectedUser.role !== 'owner' && selectedUser.role !== 'superadmin' && (
-                      <div className="space-y-2">
-                        <h5 className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em] pl-1">
-                          Access Status Controls
-                        </h5>
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            onClick={() => handleUpdateUser(selectedUser.uid, { approved: true, status: 'approved' })}
-                            disabled={actioningUserId === selectedUser.uid || selectedUser.status === 'approved'}
-                            className={cn(
-                              "flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest border transition-all",
-                              selectedUser.status === 'approved'
-                                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500 cursor-not-allowed"
-                                : "bg-bg-main hover:bg-emerald-500/10 border-border-subtle hover:border-emerald-500/30 text-text-main hover:text-emerald-500"
-                            )}
-                          >
-                            <UserCheck className="w-4 h-4" />
-                            Approve User
-                          </button>
-
-                          <button
-                            onClick={() => handleUpdateUser(selectedUser.uid, { approved: false, status: 'rejected' })}
-                            disabled={actioningUserId === selectedUser.uid || selectedUser.status === 'rejected'}
-                            className={cn(
-                              "flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest border transition-all",
-                              selectedUser.status === 'rejected'
-                                ? "bg-rose-500/10 border-rose-500/20 text-rose-500 cursor-not-allowed"
-                                : "bg-bg-main hover:bg-rose-500/10 border-border-subtle hover:border-rose-500/30 text-text-main hover:text-rose-500"
-                            )}
-                          >
-                            <UserX className="w-4 h-4" />
-                            Reject / Suspend
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Full user control: role, suspend / restore (not available on your own account) */}
+                    {/* Approval & Suspension */}
                     {selectedUser.uid !== currentUser?.uid && selectedUser.role !== 'superadmin' && (
                       <div className="space-y-3">
-                        <h5 className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em] pl-1">
-                          Role &amp; Account Control
-                        </h5>
-                        <div className="flex items-center gap-3">
-                          <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider shrink-0">Role</label>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Access Control</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateUser(selectedUser.uid, { approved: true, status: 'approved' })}
+                            disabled={actioningUserId === selectedUser.uid || (selectedUser.status === 'approved' && selectedUser.approved !== false)}
+                            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-45 cursor-pointer"
+                          >
+                            <UserCheck className="w-3.5 h-3.5" /> Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateUser(selectedUser.uid, { approved: false, status: 'rejected' })}
+                            disabled={actioningUserId === selectedUser.uid || selectedUser.status === 'rejected'}
+                            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-rose-500/30 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 disabled:opacity-45 cursor-pointer"
+                          >
+                            <UserX className="w-3.5 h-3.5" /> Reject
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <label className="text-xs font-semibold text-text-muted shrink-0 w-16">Role</label>
                           <select
                             value={selectedUser.role}
                             onChange={e => handleRoleChange(selectedUser, e.target.value)}
                             disabled={actioningUserId === selectedUser.uid}
-                            className="flex-1 bg-bg-main border border-border-subtle rounded-xl px-3 py-2.5 text-xs text-text-main focus:outline-none focus:border-brand-primary"
+                            className="flex-1 bg-bg-alt border border-border-subtle rounded-xl px-3 py-2 text-xs font-semibold text-text-main focus:outline-none focus:border-brand-primary cursor-pointer"
                           >
                             <option value="owner">Owner</option>
                             <option value="admin">Admin</option>
@@ -875,258 +921,551 @@ export default function GlobalAdmin() {
                             <option value="cashier">Cashier</option>
                           </select>
                         </div>
+
                         {(selectedUser.status as string) === 'suspended' ? (
                           <button
+                            type="button"
                             onClick={() => handleSuspendToggle(selectedUser, false)}
                             disabled={actioningUserId === selectedUser.uid}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest border bg-emerald-500/10 border-emerald-500/20 text-emerald-500 hover:bg-emerald-500/20"
+                            className="w-full py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <UserCheck className="w-4 h-4" /> Restore Account
+                            <UserCheck className="w-3.5 h-3.5" /> Restore Account
                           </button>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => handleSuspendToggle(selectedUser, true)}
                             disabled={actioningUserId === selectedUser.uid}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest border bg-bg-main border-border-subtle text-text-main hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-500"
+                            className="w-full py-2.5 rounded-xl text-xs font-semibold border border-border-subtle bg-bg-alt hover:bg-rose-500/10 hover:text-rose-600 hover:border-rose-500/30 text-text-main flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                           >
-                            <Lock className="w-4 h-4" /> Suspend Account
+                            <Lock className="w-3.5 h-3.5" /> Suspend Account
                           </button>
                         )}
                       </div>
                     )}
+
+                    {/* Page Permissions Control */}
+                    <div className="space-y-3 pt-4 border-t border-border-subtle">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                          Page Permissions
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleGrantAll(selectedUser)}
+                            className="text-[11px] font-semibold text-brand-primary hover:underline cursor-pointer"
+                          >
+                            Grant All
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRevokeAll(selectedUser)}
+                            className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+
+                      {(selectedUser.role === 'owner' || selectedUser.role === 'admin' || selectedUser.role === 'superadmin') && (
+                        <p className="text-[11px] text-text-muted bg-bg-alt px-3 py-2 rounded-lg">
+                          Owners and Admins automatically have access to all workspace pages. Change role to Accountant or Cashier to restrict pages.
+                        </p>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
+                        {PAGE_PERMISSIONS.map(perm => {
+                          const allowed = (selectedUser.allowedPages || PAGE_PERMISSIONS.map(p => p.id)).includes(perm.id);
+                          return (
+                            <button
+                              key={perm.id}
+                              type="button"
+                              disabled={actioningUserId === selectedUser.uid}
+                              onClick={() => handleTogglePermission(selectedUser, perm.id)}
+                              className={cn(
+                                'flex items-center gap-2 px-2.5 py-2 rounded-lg border text-left text-[11px] font-medium transition-colors cursor-pointer',
+                                allowed
+                                  ? 'bg-brand-primary/10 border-brand-primary/30 text-brand-primary font-semibold'
+                                  : 'bg-bg-alt/50 border-border-subtle text-text-muted hover:text-text-main'
+                              )}
+                            >
+                              <span className={cn(
+                                'w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border',
+                                allowed ? 'bg-brand-primary border-brand-primary text-white' : 'border-border-subtle bg-bg-card'
+                              )}>
+                                {allowed && <Check className="w-2.5 h-2.5" />}
+                              </span>
+                              <span className="truncate">{perm.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </motion.div>
                 ) : (
-                  <div className="bg-bg-card/40 border border-dashed border-border-subtle rounded-3xl p-12 text-center text-text-muted space-y-2">
+                  <div className="bg-bg-card border border-dashed border-border-subtle rounded-2xl p-12 text-center text-text-muted space-y-2">
                     <Sliders className="w-8 h-8 text-text-muted/30 mx-auto" />
-                    <h4 className="text-[12px] font-bold uppercase tracking-wider text-text-muted">
-                      Control Cockpit
-                    </h4>
-
+                    <p className="text-xs font-semibold">Select a user to manage role, access & permissions</p>
                   </div>
                 )}
               </AnimatePresence>
             </div>
           </div>
-        </>
-      ) : (
-        <>
-          {/* Sales Inquiries Section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in duration-350">
+        </div>
+      )}
+
+      {/* TAB 2: BUSINESSES / TENANTS */}
+      {activeTab === 'tenants' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: 'Total Inquiries', value: inquiryStats.total, icon: Inbox, color: 'text-text-main bg-bg-card' },
-              { label: 'Pending Action', value: inquiryStats.pending, icon: Clock, color: 'text-amber-500 bg-amber-500/5 border-amber-500/10' },
-              { label: 'Answered Inquiries', value: inquiryStats.answered, icon: CheckCircle2, color: 'text-emerald-500 bg-emerald-500/5 border-emerald-500/10' },
+              { label: 'Total Businesses', value: tenants.length, icon: Building2, tone: 'text-brand-primary bg-brand-primary/10' },
+              { label: 'Active', value: tenants.filter(t => !(t as any).isSuspended).length, icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-500/10' },
+              { label: 'Suspended', value: tenants.filter(t => !!(t as any).isSuspended).length, icon: Lock, tone: 'text-rose-600 bg-rose-500/10' },
+              { label: 'Setup Completed', value: tenants.filter(t => t.setupCompleted !== false).length, icon: Layers, tone: 'text-indigo-600 bg-indigo-500/10' },
             ].map((card, i) => (
-              <div key={i} className={cn("p-5 rounded-2xl border border-border-subtle flex items-center justify-between shadow-sm", card.color)}>
+              <div key={i} className="bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">{card.label}</p>
-                  <h3 className="text-2xl font-bold mt-1">{card.value}</h3>
+                  <p className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">{card.label}</p>
+                  <p className="text-2xl font-bold text-text-main mt-1">{card.value}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-bg-main/40 border border-border-subtle/30 shrink-0">
+                <div className={cn('p-2.5 rounded-xl', card.tone)}>
                   <card.icon className="w-5 h-5" />
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-350">
-            {/* Left Col: Inquiries List */}
-            <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h3 className="zb-h3">
-                  Inbound Inquiries
-                </h3>
-
-                <div className="flex bg-bg-main/80 p-1 rounded-xl border border-border-subtle shrink-0">
-                  {(['all', 'pending', 'answered'] as const).map(tab => (
-                    <button
-                      key={tab}
-                      onClick={() => setInquiryStatusFilter(tab)}
-                      className={cn(
-                        "px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all",
-                        inquiryStatusFilter === tab
-                          ? "bg-bg-card text-brand-primary shadow-sm border border-border-subtle/40"
-                          : "text-text-muted hover:text-text-main"
-                      )}
-                    >
-                      {tab}
-                    </button>
-                  ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-border-subtle space-y-3">
+                <h2 className="text-sm font-bold text-text-main">All Workspaces</h2>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={tenantSearch}
+                    onChange={(e) => setTenantSearch(e.target.value)}
+                    placeholder="Search business name, owner email, or invite code..."
+                    className="w-full bg-bg-alt border border-border-subtle rounded-xl pl-9 pr-3 py-2 text-xs text-text-main focus:outline-none focus:border-brand-primary"
+                  />
                 </div>
               </div>
 
-              {/* Search */}
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted/40" />
-                <input
-                  type="text"
-                  placeholder="Search by name, email, company, message..."
-                  value={inquirySearchQuery}
-                  onChange={(e) => setInquirySearchQuery(e.target.value)}
-                  className="w-full bg-bg-main/60 border border-border-subtle rounded-2xl py-3.5 pl-11 pr-4 text-[13px] font-sans font-medium text-text-main focus:outline-none focus:border-text-muted transition-colors placeholder:text-text-muted/30"
-                />
-              </div>
-
-              {/* Inquiries Items */}
-              <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                {inquiriesLoading ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-text-muted space-y-3">
-                    <RefreshCw className="w-6 h-6 animate-spin text-brand-primary" />
-                    <span className="text-[11px] font-bold uppercase tracking-widest">Loading sales data...</span>
-                  </div>
-                ) : filteredInquiries.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed border-border-subtle rounded-2xl">
-                    <Inbox className="w-8 h-8 text-text-muted/30 mx-auto mb-2" />
-                    <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider">No inquiries found</p>
-                  </div>
-                ) : (
-                  filteredInquiries.map(inq => {
-                    const isPending = inq.status === 'pending' || !inq.status;
-                    return (
-                      <div
-                        key={inq.id}
-                        onClick={() => setSelectedInquiry(inq)}
-                        className={cn(
-                          "p-4 rounded-2xl border transition-all text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4",
-                          selectedInquiry?.id === inq.id
-                            ? "bg-bg-alt/50 border-brand-primary/50 shadow-sm"
-                            : "bg-bg-main/30 border-border-subtle/50 hover:bg-bg-main/70 hover:border-border-subtle"
-                        )}
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[12px] font-bold text-text-main truncate">{inq.name}</span>
-                            {inq.companyName && (
-                              <span className="bg-bg-main/80 text-text-muted text-[8.5px] font-bold px-1.5 py-0.5 rounded border border-border-subtle shrink-0">
-                                {inq.companyName}
-                              </span>
+              <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+                <table className="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                      <th className="py-2.5 px-4">Business</th>
+                      <th className="py-2.5 px-4">Owner</th>
+                      <th className="py-2.5 px-4">Plan</th>
+                      <th className="py-2.5 px-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle/50 text-xs">
+                    {tenantsLoading ? (
+                      <tr>
+                        <td colSpan={4} className="py-12 text-center text-text-muted">Loading workspaces...</td>
+                      </tr>
+                    ) : filteredTenants.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-12 text-center text-text-muted">No workspaces found</td>
+                      </tr>
+                    ) : (
+                      filteredTenants.map(t => {
+                        const suspended = !!(t as any).isSuspended;
+                        const isSelected = selectedTenant?.id === t.id;
+                        return (
+                          <tr
+                            key={t.id}
+                            onClick={() => setSelectedTenant(t)}
+                            className={cn(
+                              'cursor-pointer transition-colors',
+                              isSelected ? 'bg-brand-primary/5' : 'hover:bg-bg-alt/40'
                             )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted font-medium font-mono">
-                            <span className="flex items-center gap-1 shrink-0"><Mail className="w-3 h-3 text-text-muted/40" /> {inq.email}</span>
-                            <span className="flex items-center gap-1 shrink-0">
-                              <Clock className="w-3 h-3 text-text-muted/40" /> 
-                              {inq.createdAt ? new Date(inq.createdAt.seconds * 1000).toLocaleString() : 'Just now'}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-text-muted font-medium truncate mt-1">
-                            "{inq.message}"
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
-                          <span className={cn(
-                            "text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border shrink-0",
-                            !isPending ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse"
-                          )}>
-                            {!isPending ? 'Answered' : 'Pending'}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
+                          >
+                            <td className="py-3 px-4">
+                              <div className="font-semibold text-text-main">{t.name}</div>
+                              <div className="text-[11px] text-text-muted font-mono">
+                                {t.inviteCode || t.id} • {t.currency || 'USD'}
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 text-[11px] font-mono text-text-muted truncate max-w-[160px]">
+                              {ownerEmailByTenant[t.id] || t.ownerId || '—'}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="px-2 py-0.5 rounded bg-bg-alt border border-border-subtle text-[11px] font-semibold capitalize">
+                                {t.planId || 'small'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <span className={cn(
+                                'inline-flex items-center gap-1.5 text-[11px] font-semibold',
+                                suspended ? 'text-rose-600' : 'text-emerald-600'
+                              )}>
+                                <span className={cn('w-2 h-2 rounded-full', suspended ? 'bg-rose-500' : 'bg-emerald-500')} />
+                                {suspended ? 'Suspended' : 'Active'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            {/* Right Col: Inquiry Detail Cockpit */}
-            <div className="lg:col-span-5 space-y-6">
-              <AnimatePresence mode="wait">
-                {selectedInquiry ? (
-                  <motion.div
-                    key={selectedInquiry.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm space-y-6"
-                  >
-                    <div className="flex justify-between items-start border-b border-border-subtle/30 pb-4">
-                      <div className="text-left">
-                        <h4 className="text-[10px] font-bold text-brand-primary uppercase tracking-[0.2em]">Contact Inquiry</h4>
-                        <h3 className="text-lg font-bold text-text-main mt-0.5 leading-tight">{selectedInquiry.name}</h3>
-                        <p className="text-[11px] font-mono text-text-muted font-medium mt-1">{selectedInquiry.email}</p>
-                        {selectedInquiry.companyName && (
-                          <p className="text-[10px] text-text-muted mt-1 flex items-center gap-1.5">
-                            <Building className="w-3.5 h-3.5" /> {selectedInquiry.companyName}
-                          </p>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => handleDeleteInquiry(selectedInquiry.id)}
-                        className="p-2 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-500 rounded-xl transition-all"
-                        title="Delete Inquiry"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+            <div className="lg:col-span-5">
+              {selectedTenant ? (
+                <div className="bg-bg-card border border-border-subtle rounded-2xl p-5 shadow-xs space-y-5">
+                  <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-4">
+                    <div>
+                      <h3 className="text-base font-bold text-text-main">{selectedTenant.name}</h3>
+                      <p className="text-xs font-mono text-text-muted">{selectedTenant.id}</p>
+                      <p className="text-[11px] text-text-muted mt-1">
+                        Invite Code: <span className="font-mono font-semibold text-text-main">{selectedTenant.inviteCode || '—'}</span>
+                      </p>
                     </div>
-
-                    <div className="space-y-2 text-left">
-                      <h5 className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em]">
-                        Sender Message
-                      </h5>
-                      <div className="bg-bg-main/40 border border-border-subtle/60 rounded-2xl p-4 font-mono text-[11px] text-text-main leading-relaxed whitespace-pre-wrap">
-                        {selectedInquiry.message}
-                      </div>
-                      <span className="text-[9px] text-text-muted block text-right">
-                        Submitted: {selectedInquiry.createdAt ? new Date(selectedInquiry.createdAt.seconds * 1000).toLocaleString() : 'Just now'}
-                      </span>
-                    </div>
-
-                    {selectedInquiry.status === 'answered' ? (
-                      <div className="space-y-3 pt-4 border-t border-border-subtle/30 text-left">
-                        <div className="flex items-center gap-2 text-emerald-500">
-                          <CheckCircle2 className="w-4 h-4" />
-                          <h5 className="text-[10px] font-bold uppercase tracking-[0.2em]">
-                            Response Logged
-                          </h5>
-                        </div>
-                        <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-2xl p-4 font-mono text-[11px] text-emerald-500/90 leading-relaxed whitespace-pre-wrap">
-                          {selectedInquiry.answer}
-                        </div>
-                        <div className="flex items-center justify-between text-[9px] text-text-muted">
-                          <span>By: {selectedInquiry.answeredBy}</span>
-                          <span>
-                            {selectedInquiry.answeredAt ? new Date(selectedInquiry.answeredAt.seconds * 1000).toLocaleString() : 'Just now'}
-                          </span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-3 pt-4 border-t border-border-subtle/30 text-left">
-                        <h5 className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em]">
-                          Write Response
-                        </h5>
-                        <textarea
-                          rows={4}
-                          value={answerText}
-                          onChange={(e) => setAnswerText(e.target.value)}
-                          placeholder="Type your official answer or response notes here..."
-                          className="w-full bg-bg-main/60 border border-border-subtle rounded-2xl py-3 px-4 text-[12px] font-mono text-text-main focus:outline-none focus:border-text-muted transition-colors placeholder:text-text-muted/30 resize-none"
-                        />
-                        <button
-                          onClick={() => handleAnswerInquiry(selectedInquiry.id)}
-                          disabled={answeringInquiryId === selectedInquiry.id || !answerText.trim()}
-                          className="w-full bg-brand-primary text-white font-bold uppercase tracking-widest text-[10px] h-11 rounded-xl flex items-center justify-center gap-2 shadow-sm disabled:opacity-40 cursor-pointer"
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                          {answeringInquiryId === selectedInquiry.id ? 'Saving Response...' : 'Submit Response'}
-                        </button>
-                      </div>
-                    )}
-                  </motion.div>
-                ) : (
-                  <div className="bg-bg-card/40 border border-dashed border-border-subtle rounded-3xl p-12 text-center text-text-muted space-y-2">
-                    <MessageSquare className="w-8 h-8 text-text-muted/30 mx-auto" />
-                    <h4 className="text-[12px] font-bold uppercase tracking-wider text-text-muted">
-                      Response Cockpit
-                    </h4>
-
+                    <button
+                      type="button"
+                      onClick={() => handleInspectWorkspace(selectedTenant)}
+                      className="px-3 py-1.5 rounded-lg bg-brand-primary text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open</span>
+                    </button>
                   </div>
-                )}
-              </AnimatePresence>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-semibold text-text-muted w-24 shrink-0">Plan</label>
+                      <select
+                        value={selectedTenant.planId || 'small'}
+                        disabled={actioningTenantId === selectedTenant.id}
+                        onChange={(e) => handleUpdateTenantField(selectedTenant, { planId: e.target.value })}
+                        className="flex-1 bg-bg-alt border border-border-subtle rounded-xl px-3 py-2 text-xs font-semibold text-text-main cursor-pointer"
+                      >
+                        <option value="small">Small Business</option>
+                        <option value="medium">Growth / Medium</option>
+                        <option value="enterprise">Enterprise</option>
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={actioningTenantId === selectedTenant.id}
+                        onClick={() => handleUpdateTenantField(selectedTenant, { setupCompleted: selectedTenant.setupCompleted === false })}
+                        className="py-2 px-3 rounded-xl border border-border-subtle bg-bg-alt text-xs font-semibold text-text-main cursor-pointer"
+                      >
+                        {selectedTenant.setupCompleted === false ? 'Mark Setup Done' : 'Reopen Setup'}
+                      </button>
+
+                      {(selectedTenant as any).isSuspended ? (
+                        <button
+                          type="button"
+                          disabled={actioningTenantId === selectedTenant.id}
+                          onClick={() => handleUpdateTenantField(selectedTenant, { isSuspended: false })}
+                          className="py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Activate Business
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={actioningTenantId === selectedTenant.id}
+                          onClick={() => handleUpdateTenantField(selectedTenant, { isSuspended: true })}
+                          className="py-2 px-3 rounded-xl bg-rose-500/10 text-rose-600 border border-rose-500/20 text-xs font-semibold cursor-pointer"
+                        >
+                          Suspend Business
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 pt-4 border-t border-border-subtle">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Enabled Modules</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {TOGGLEABLE_MODULES.map(mod => {
+                        const enabled = (selectedTenant.enabledModules || []).includes(mod);
+                        return (
+                          <button
+                            key={mod}
+                            type="button"
+                            disabled={actioningTenantId === selectedTenant.id}
+                            onClick={() => handleToggleTenantModule(selectedTenant, mod)}
+                            className={cn(
+                              'px-2.5 py-1 rounded-lg border text-[11px] font-semibold capitalize cursor-pointer transition-colors',
+                              enabled
+                                ? 'bg-brand-primary text-white border-brand-primary'
+                                : 'bg-bg-alt text-text-muted border-border-subtle hover:text-text-main'
+                            )}
+                          >
+                            {mod.replace(/_/g, ' ')}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-bg-card border border-dashed border-border-subtle rounded-2xl p-12 text-center text-text-muted space-y-2">
+                  <Building2 className="w-8 h-8 text-text-muted/30 mx-auto" />
+                  <p className="text-xs font-semibold">Select a workspace to manage plan, status & modules</p>
+                </div>
+              )}
             </div>
           </div>
-        </>
+        </div>
+      )}
+
+      {/* TAB 3: SALES INQUIRIES */}
+      {activeTab === 'inquiries' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { label: 'Total Inquiries', value: inquiryStats.total, icon: Inbox, tone: 'text-brand-primary bg-brand-primary/10' },
+              { label: 'Pending Action', value: inquiryStats.pending, icon: Clock, tone: 'text-amber-600 bg-amber-500/10' },
+              { label: 'Answered', value: inquiryStats.answered, icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-500/10' },
+            ].map((card, i) => (
+              <div key={i} className="bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs flex items-center justify-between">
+                <div>
+                  <p className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">{card.label}</p>
+                  <p className="text-2xl font-bold text-text-main mt-1">{card.value}</p>
+                </div>
+                <div className={cn('p-2.5 rounded-xl', card.tone)}>
+                  <card.icon className="w-5 h-5" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-border-subtle space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-sm font-bold text-text-main">Inbound Inquiries</h2>
+                  <div className="flex bg-bg-alt p-0.5 rounded-lg border border-border-subtle">
+                    {(['all', 'pending', 'answered'] as const).map(tab => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setInquiryStatusFilter(tab)}
+                        className={cn(
+                          'px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize cursor-pointer',
+                          inquiryStatusFilter === tab
+                            ? 'bg-bg-card text-brand-primary shadow-2xs'
+                            : 'text-text-muted hover:text-text-main'
+                        )}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search name, email, company, message..."
+                    value={inquirySearchQuery}
+                    onChange={(e) => setInquirySearchQuery(e.target.value)}
+                    className="w-full bg-bg-alt border border-border-subtle rounded-xl pl-9 pr-3 py-2 text-xs text-text-main focus:outline-none focus:border-brand-primary"
+                  />
+                </div>
+              </div>
+
+              <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
+                <table className="w-full text-left border-collapse min-w-[500px]">
+                  <thead>
+                    <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                      <th className="py-2.5 px-4">Sender</th>
+                      <th className="py-2.5 px-4">Message</th>
+                      <th className="py-2.5 px-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle/50 text-xs">
+                    {inquiriesLoading ? (
+                      <tr><td colSpan={3} className="py-12 text-center text-text-muted">Loading inquiries...</td></tr>
+                    ) : filteredInquiries.length === 0 ? (
+                      <tr><td colSpan={3} className="py-12 text-center text-text-muted">No inquiries found</td></tr>
+                    ) : (
+                      filteredInquiries.map(inq => {
+                        const isPending = inq.status === 'pending' || !inq.status;
+                        return (
+                          <tr
+                            key={inq.id}
+                            onClick={() => setSelectedInquiry(inq)}
+                            className={cn(
+                              'cursor-pointer transition-colors',
+                              selectedInquiry?.id === inq.id ? 'bg-brand-primary/5' : 'hover:bg-bg-alt/40'
+                            )}
+                          >
+                            <td className="py-3 px-4">
+                              <div className="font-semibold text-text-main">{inq.name}</div>
+                              <div className="text-[11px] text-text-muted font-mono">{inq.email}</div>
+                            </td>
+                            <td className="py-3 px-4 text-text-muted max-w-[240px] truncate">{inq.message}</td>
+                            <td className="py-3 px-4 text-right">
+                              <span className={cn(
+                                'inline-flex items-center gap-1.5 text-[11px] font-semibold',
+                                isPending ? 'text-amber-600' : 'text-emerald-600'
+                              )}>
+                                <span className={cn('w-2 h-2 rounded-full', isPending ? 'bg-amber-500' : 'bg-emerald-500')} />
+                                {isPending ? 'Pending' : 'Answered'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              {selectedInquiry ? (
+                <div className="bg-bg-card border border-border-subtle rounded-2xl p-5 shadow-xs space-y-4">
+                  <div className="flex justify-between items-start border-b border-border-subtle pb-4">
+                    <div>
+                      <h3 className="text-base font-bold text-text-main">{selectedInquiry.name}</h3>
+                      <p className="text-xs font-mono text-text-muted">{selectedInquiry.email}</p>
+                      {selectedInquiry.companyName && (
+                        <p className="text-xs text-text-muted mt-1 flex items-center gap-1">
+                          <Building className="w-3.5 h-3.5" /> {selectedInquiry.companyName}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteInquiry(selectedInquiry.id)}
+                      className="p-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 rounded-xl cursor-pointer"
+                      title="Delete Inquiry"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="bg-bg-alt border border-border-subtle rounded-xl p-3.5 text-xs text-text-main whitespace-pre-wrap">
+                    {selectedInquiry.message}
+                  </div>
+
+                  {selectedInquiry.status === 'answered' ? (
+                    <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-3.5 space-y-1.5">
+                      <p className="text-xs font-bold text-emerald-600">Response Logged</p>
+                      <p className="text-xs text-text-main whitespace-pre-wrap">{selectedInquiry.answer}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <textarea
+                        rows={4}
+                        value={answerText}
+                        onChange={(e) => setAnswerText(e.target.value)}
+                        placeholder="Write response..."
+                        className="w-full bg-bg-alt border border-border-subtle rounded-xl p-3 text-xs text-text-main focus:outline-none focus:border-brand-primary resize-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleAnswerInquiry(selectedInquiry.id)}
+                        disabled={answeringInquiryId === selectedInquiry.id || !answerText.trim()}
+                        className="w-full bg-brand-primary text-white font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-45 cursor-pointer"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>{answeringInquiryId === selectedInquiry.id ? 'Saving...' : 'Submit Response'}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="bg-bg-card border border-dashed border-border-subtle rounded-2xl p-12 text-center text-text-muted space-y-2">
+                  <MessageSquare className="w-8 h-8 text-text-muted/30 mx-auto" />
+                  <p className="text-xs font-semibold">Select an inquiry to reply</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: PLATFORM CONTROLS */}
+      {activeTab === 'platform' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-bg-card border border-border-subtle rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="text-sm font-bold text-text-main flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-brand-primary" />
+              User Registration Auto-Approve
+            </h3>
+            <p className="text-xs text-text-muted">
+              Automatically approve invited team members when they register.
+            </p>
+            <button
+              type="button"
+              onClick={handleToggleGlobalAutoApprove}
+              disabled={isTogglingAutoApprove}
+              className={cn(
+                'px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer flex items-center gap-2',
+                globalAutoApprove ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-primary hover:bg-brand-primary/90'
+              )}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{globalAutoApprove ? 'Auto-Approve: ON' : 'Enable Auto-Approve'}</span>
+            </button>
+          </div>
+
+          <div className="bg-bg-card border border-border-subtle rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="text-sm font-bold text-text-main flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-brand-primary" />
+              Main Whole-App Admins
+            </h3>
+            <p className="text-xs text-text-muted">
+              Primary admin: <span className="font-mono font-semibold text-text-main">{MAIN_ADMIN_EMAIL}</span>
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="email"
+                value={newAdminEmail}
+                onChange={e => setNewAdminEmail(e.target.value)}
+                placeholder="teammate@example.com"
+                className="flex-1 bg-bg-alt border border-border-subtle rounded-xl px-3 py-2 text-xs text-text-main focus:outline-none focus:border-brand-primary"
+              />
+              <button
+                type="button"
+                onClick={handleGrantMainAdmin}
+                disabled={isGrantingAdmin || !newAdminEmail.trim()}
+                className="px-4 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+              >
+                {isGrantingAdmin ? 'Saving...' : 'Grant Admin'}
+              </button>
+            </div>
+          </div>
+
+          <form onSubmit={handleSavePlatformAnnouncement} className="lg:col-span-2 bg-bg-card border border-border-subtle rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="text-sm font-bold text-text-main flex items-center gap-2">
+              <Megaphone className="w-4 h-4 text-brand-primary" />
+              System Announcement Note
+            </h3>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                value={announcement}
+                onChange={e => setAnnouncement(e.target.value)}
+                placeholder="Optional platform-wide notice..."
+                className="flex-1 bg-bg-alt border border-border-subtle rounded-xl px-3.5 py-2.5 text-xs text-text-main focus:outline-none focus:border-brand-primary"
+              />
+              <button
+                type="submit"
+                disabled={isSavingPlatform}
+                className="px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-semibold cursor-pointer shrink-0"
+              >
+                {isSavingPlatform ? 'Saving...' : 'Save Notice'}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

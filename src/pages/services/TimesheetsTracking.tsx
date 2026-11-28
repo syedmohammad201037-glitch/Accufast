@@ -20,6 +20,7 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUIStore } from '../../store/useUIStore';
 import { formatCurrency, generateSecureCode, localDateStr } from '../../lib/utils';
+import { recordServiceSaleInvoice } from '../../lib/accounting-engine';
 import { useNavigate } from 'react-router-dom';
 import UniversalDataImporterModal from '../../components/UniversalDataImporterModal';
 import { db } from '../../lib/firebase';
@@ -51,7 +52,7 @@ interface TimesheetEntry {
 }
 
 export default function TimesheetsTracking() {
-  const { tenant } = useAuthStore();
+  const { tenant, user } = useAuthStore();
   const { addToast } = useUIStore();
   const navigate = useNavigate();
 
@@ -168,41 +169,22 @@ export default function TimesheetsTracking() {
   };
 
   const handleBillToInvoice = async (entry: TimesheetEntry) => {
-    if (!tenant?.id) return;
+    if (!tenant?.id || !user) return;
     try {
       const invNumber = generateSecureCode('INV', 6);
-      const totalAmount = entry.hours * entry.hourlyRate;
-      const invRef = doc(collection(db, 'tenants', tenant.id, 'invoices'));
-      await setDoc(invRef, {
-        id: invRef.id,
+      const totalAmount = Number((entry.hours * entry.hourlyRate).toFixed(2));
+      await recordServiceSaleInvoice(tenant.id, {
+        timesheetId: entry.id,
         invoiceNumber: invNumber,
-        customerName: entry.clientName,
-        date: serverTimestamp(),
-        dueDate: new Date(Date.now() + 14 * 86400000).toISOString(),
-        items: [
-          {
-            description: `${entry.projectName} - ${entry.taskDescription} (${entry.hours} hrs @ ${entry.hourlyRate}/hr)`,
-            quantity: entry.hours,
-            unitPrice: entry.hourlyRate,
-            total: totalAmount
-          }
-        ],
-        subtotal: totalAmount,
-        tax: 0,
-        total: totalAmount,
-        amountPaid: 0,
-        balance: totalAmount,
-        status: 'unpaid',
-        notes: `Billed from Timesheet #${entry.id} for consultant ${entry.consultantName}`,
-        createdAt: serverTimestamp()
-      });
+        clientName: entry.clientName,
+        description: `${entry.projectName} - ${entry.taskDescription} (${entry.hours} hrs @ ${entry.hourlyRate}/hr)`,
+        hours: entry.hours,
+        hourlyRate: entry.hourlyRate,
+        amount: totalAmount,
+        notes: `Billed from Timesheet #${entry.id} for ${entry.consultantName}`
+      }, { id: user.uid, email: user.email || '' });
 
-      await updateDoc(doc(db, 'tenants', tenant.id, 'timesheets', entry.id), {
-        status: 'Invoiced',
-        invoiceNumber: invNumber
-      });
-
-      addToast?.(`Sales Invoice #${invNumber} generated for ${entry.clientName} ($${totalAmount.toLocaleString()})!`, 'success');
+      addToast?.(`Invoice #${invNumber} posted to Sales & Ledger for ${entry.clientName}.`, 'success');
       navigate('/app/sales/invoices');
     } catch (err: any) {
       addToast?.(`Failed to generate invoice: ${err.message}`, 'error');

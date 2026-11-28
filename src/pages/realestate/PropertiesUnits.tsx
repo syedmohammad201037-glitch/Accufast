@@ -169,15 +169,18 @@ export default function PropertiesUnits() {
   return (
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
-
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs">
+        <div>
+          <h2 className="text-base font-semibold text-text-main">Properties &amp; Units</h2>
+          <p className="text-xs text-text-muted">Manage units, leases, and monthly rent billing.</p>
+        </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setIsImporterOpen(true)}
             className="px-3.5 py-2 rounded-xl bg-bg-alt hover:bg-bg-alt/80 border border-border-subtle text-xs font-medium text-text-main flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-            Import Tenant / Units Data
+            Import Units
           </button>
 
           <button
@@ -185,137 +188,144 @@ export default function PropertiesUnits() {
             className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-medium shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Add Property Unit
+            Add Unit
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
           <span className="text-xs font-medium text-text-muted block">Monthly Rent Roll</span>
           <p className="text-2xl font-bold text-emerald-600 mt-1 font-mono">
             {formatCurrency(totalMonthlyRentalRoll, tenant?.currency)}
           </p>
-          <span className="text-xs text-text-muted">Gross contracted rent</span>
+          <span className="text-xs text-text-muted">Active leases</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-medium text-text-muted block">Portfolio Occupancy</span>
-          <p className="text-2xl font-semibold text-text-main mt-1 font-display">
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+          <span className="text-xs font-medium text-text-muted block">Occupancy</span>
+          <p className="text-2xl font-semibold text-text-main mt-1">
             {occupancyRate.toFixed(0)}%
           </p>
           <span className="text-xs text-emerald-600 font-medium">
-            {occupiedCount} of {units.length} Units Occupied
+            {occupiedCount} of {units.length} Occupied
           </span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-medium text-text-muted block">Security Deposits in Escrow</span>
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+          <span className="text-xs font-medium text-text-muted block">Security Deposits</span>
           <p className="text-2xl font-bold text-brand-primary mt-1 font-mono">
             {formatCurrency(units.reduce((acc, u) => acc + (u.status === 'Occupied' ? u.securityDeposit : 0), 0), tenant?.currency)}
           </p>
-          <span className="text-xs text-text-muted">Liability Account #2050</span>
+          <span className="text-xs text-text-muted">Account #2050</span>
         </div>
       </div>
 
-      {/* Units Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Units List */}
+      <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
         {units.length === 0 ? (
-          <div className="p-12 text-center flex flex-col items-center justify-center bg-bg-card border border-border-subtle rounded-3xl col-span-full">
-            <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
-              <Building className="w-6 h-6" />
+          <div className="p-10 text-center flex flex-col items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
+              <Building className="w-5 h-5" />
             </div>
-            <h4 className="text-sm font-bold text-text-main">No Property Units Added</h4>
-
+            <h4 className="text-sm font-semibold text-text-main">No Property Units Added</h4>
             <button
               onClick={() => setIsNewUnitModalOpen(true)}
-              className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> Add Property Unit
+              <Plus className="w-3.5 h-3.5" /> Add Unit
             </button>
           </div>
         ) : (
-          units.map((unit) => (
-            <div
-              key={unit.id}
-              className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-xs hover:border-brand-primary/40 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="px-2 py-0.5 rounded-md bg-brand-primary/10 text-brand-primary text-[10px] font-bold font-mono">
-                      {unit.unitNumber}
-                    </span>
-                    <h3 className="text-base font-bold text-text-main font-display mt-1">
-                      {unit.propertyName}
-                    </h3>
-                    <span className="text-xs text-text-muted">{unit.type}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <select
-                      value={unit.status}
-                      onChange={(e) => handleUpdateUnitStatus(unit.id, e.target.value as any)}
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-bg-alt text-text-main cursor-pointer"
-                    >
-                      <option value="Occupied">Occupied</option>
-                      <option value="Vacant">Vacant</option>
-                      <option value="Maintenance">Maintenance</option>
-                    </select>
-                    <button
-                      onClick={() => handleDeleteUnit(unit.id)}
-                      className="p-1 text-text-muted hover:text-rose-500 rounded transition-colors cursor-pointer"
-                      title="Delete Unit"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {unit.tenantName ? (
-                  <div className="bg-bg-alt/50 p-3 rounded-2xl border border-border-subtle/50 text-xs space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-text-main">
-                      <Users className="w-3.5 h-3.5 text-brand-primary" /> {unit.tenantName}
-                    </div>
-                    <div className="text-[11px] text-text-muted">Phone: {unit.tenantPhone}</div>
-                    <div className="text-[11px] text-text-muted">Lease End: {unit.leaseEnd}</div>
-                  </div>
-                ) : (
-                  <div className="bg-emerald-500/5 p-3 rounded-2xl border border-emerald-500/20 text-xs text-emerald-600 font-semibold flex items-center gap-2">
-                    <Key className="w-4 h-4" /> Ready for Immediate Lease
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-4 border-t border-border-subtle mt-4 flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] text-text-muted uppercase">Monthly Rent</div>
-                  <div className="text-base font-bold font-mono text-text-main">
-                    {formatCurrency(unit.monthlyRent, tenant?.currency)}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {unit.status === 'Occupied' && (
-                    <button
-                      onClick={() => handleBillRent(unit)}
-                      disabled={billingUnitId === unit.id}
-                      className="px-2.5 py-1 bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 disabled:opacity-50"
-                    >
-                      <DollarSign className="w-3.5 h-3.5" />
-                      <span>{billingUnitId === unit.id ? 'Billing...' : 'Bill Rent'}</span>
-                    </button>
-                  )}
-                  <button
-                    onClick={() => addToast?.(`Opening lease ledger for ${unit.unitNumber}`, 'info')}
-                    className="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    Lease Details <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  <th className="py-3 px-4">Unit</th>
+                  <th className="py-3 px-4">Property &amp; Type</th>
+                  <th className="py-3 px-4">Tenant</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Monthly Rent</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle text-xs">
+                {units.map((unit) => (
+                  <tr key={unit.id} className="hover:bg-bg-alt/30 transition-colors">
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md bg-brand-primary/10 text-brand-primary text-xs font-semibold font-mono">
+                        {unit.unitNumber}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-semibold text-text-main">{unit.propertyName}</div>
+                      <div className="text-[11px] text-text-muted">{unit.type}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      {unit.tenantName ? (
+                        <div>
+                          <div className="font-medium text-text-main flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5 text-brand-primary" /> {unit.tenantName}
+                          </div>
+                          {(unit.tenantPhone || unit.leaseEnd) && (
+                            <div className="text-[11px] text-text-muted">
+                              {unit.tenantPhone || ''}{unit.tenantPhone && unit.leaseEnd ? ' • ' : ''}{unit.leaseEnd ? `Ends ${unit.leaseEnd}` : ''}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
+                          <Key className="w-3.5 h-3.5" /> Vacant
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <select
+                        value={unit.status}
+                        onChange={(e) => handleUpdateUnitStatus(unit.id, e.target.value as any)}
+                        className="text-xs font-medium px-2.5 py-1 rounded-lg border border-border-subtle bg-bg-alt text-text-main cursor-pointer"
+                      >
+                        <option value="Occupied">Occupied</option>
+                        <option value="Vacant">Vacant</option>
+                        <option value="Maintenance">Maintenance</option>
+                      </select>
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono font-semibold text-text-main whitespace-nowrap">
+                      {formatCurrency(unit.monthlyRent, tenant?.currency)}
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2">
+                        {unit.status === 'Occupied' && (
+                          <button
+                            onClick={() => handleBillRent(unit)}
+                            disabled={billingUnitId === unit.id}
+                            className="px-2.5 py-1 bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary text-xs font-semibold rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                          >
+                            <DollarSign className="w-3.5 h-3.5" />
+                            <span>{billingUnitId === unit.id ? 'Billing...' : 'Bill Rent'}</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => addToast?.(`Viewing ledger for ${unit.unitNumber}`, 'info')}
+                          className="text-xs font-medium text-brand-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          Details <ArrowRight className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUnit(unit.id)}
+                          className="p-1 text-text-muted hover:text-rose-500 rounded transition-colors cursor-pointer"
+                          title="Delete Unit"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

@@ -58,7 +58,7 @@ service cloud.firestore {
     function isMainAdminAccount() {
       return isAuthenticated() &&
              request.auth.token.get('email_verified', false) == true &&
-             request.auth.token.get('email', '') == 'designclub076@gmail.com';
+             request.auth.token.get('email', '').lower() == 'designclub076@gmail.com';
     }
 
     // Ultimate authority: Firebase Custom Claims (never a mutable Firestore field)
@@ -288,8 +288,10 @@ service cloud.firestore {
       // Invite-code directory: lets a new user resolve a code to a tenant WITHOUT being able to list tenants.
       // (declared at top level below as /inviteCodes/{code})
 
-      // Delete: Only verified owner
-      allow delete: if isValidId(tenantId) && isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      // Delete: Only verified owner or global admin
+      allow delete: if isValidId(tenantId) && isAuthenticated() && (
+        isGlobalAdmin() || resource.data.ownerId == request.auth.uid
+      );
 
       // =============================================================
       // 3. Immutable Financial Ledgers & Audits
@@ -492,7 +494,7 @@ service cloud.firestore {
           'boqs', 'site_reports', 'ipc_certificates', 'variation_orders',
           'crm_activities', 'customer_groups', 'realestate_units', 'members', 'appointments', 'incomes', 'receipts', 'transfers', 'bankAccounts',
           'chatChannels', 'chatMessages', 'uniqueness',
-          // read-only access so the AI assistant (and reports) can see these operational collections
+          'doctors', 'patients', 'prescriptions', 'pos_promotions', 'invoices', 'bills',
           'goods_received_notes', 'dispatch_orders', 'sales_reps', 'loyalty_members', 'cashier_shifts'
         ] && isValidId(tenantId) && isValidId(docId) && isTenantMemberApproved(tenantId);
 
@@ -512,6 +514,8 @@ service cloud.firestore {
           'boqs', 'site_reports', 'ipc_certificates', 'variation_orders',
           'crm_activities', 'customer_groups', 'realestate_units',
           'members', 'appointments', 'receipts',
+          'doctors', 'patients', 'prescriptions', 'pos_promotions', 'invoices', 'bills',
+          'goods_received_notes', 'dispatch_orders', 'sales_reps', 'loyalty_members', 'cashier_shifts',
           'chatChannels', 'chatMessages'
         ] && isValidId(tenantId) && isValidId(docId) && isTenantCashier(tenantId);
 
@@ -544,6 +548,8 @@ service cloud.firestore {
           'boqs', 'site_reports', 'ipc_certificates', 'variation_orders',
           'crm_activities', 'customer_groups', 'realestate_units', 'api_keys', 'webhooks',
           'members', 'appointments', 'incomes', 'receipts', 'transfers', 'bankAccounts',
+          'doctors', 'patients', 'prescriptions', 'pos_promotions', 'invoices', 'bills',
+          'goods_received_notes', 'dispatch_orders', 'sales_reps', 'loyalty_members', 'cashier_shifts',
           'chatChannels', 'chatMessages', 'uniqueness'
         ] && isValidId(tenantId) && isValidId(docId) && isTenantAdmin(tenantId);
       }

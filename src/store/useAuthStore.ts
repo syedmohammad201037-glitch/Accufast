@@ -25,8 +25,9 @@ interface AuthState {
   loginAsGuest: () => Promise<void>;
 }
 
-// Active real-time subscription to tenant document
+// Active real-time subscriptions
 let activeTenantUnsubscribe: Unsubscribe | null = null;
+let authListenerUnsubscribe: Unsubscribe | null = null;
 
 // Helper to strip undefined values recursively so Firestore setDoc never fails
 function sanitizeFirestoreData<T extends Record<string, any>>(obj: T): Partial<T> {
@@ -232,7 +233,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
     }
 
-    onAuthStateChanged(auth, async (firebaseUser) => {
+    if (authListenerUnsubscribe) {
+      authListenerUnsubscribe();
+      authListenerUnsubscribe = null;
+    }
+
+    authListenerUnsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (safeStorage.getItem('is_guest') === 'true') {
         // Guard against Firebase state changes overriding guest state
         return;
@@ -240,11 +246,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ firebaseUser, loading: true });
       if (firebaseUser) {
         try {
+          // Always evaluate Global Administrator status from custom claims / verified main-admin identity / server authority
+          const isGlobal = await get().refreshGlobalAdminStatus();
+
           const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
           if (userDoc.exists()) {
             const userData = userDoc.data() as AppUser;
-            const approved = userData.approved !== false;
-            const status = userData.status || 'approved';
+            const approved = isGlobal ? true : userData.approved !== false;
+            const status = isGlobal ? 'approved' : (userData.status || 'approved');
             const userWithApproval = { ...userData, approved, status: status as any };
 
             set({ user: userWithApproval });
@@ -261,9 +270,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 console.warn("Tenant load notice:", e);
               }
             }
-
-            // Securely evaluate Global Administrator status from custom claims / server authority
-            await get().refreshGlobalAdminStatus();
 
             // Fallback: check canonical or legacy tenant if not loaded
             if (!tenantData) {
@@ -315,6 +321,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             } else {
               set({ user: userWithApproval });
             }
+          } else if (isGlobal) {
+            // Synthesize admin profile if auth user is verified main admin without a user doc yet
+            const adminUser: AppUser = {
+              uid: firebaseUser.uid,
+              name: firebaseUser.displayName || 'System Admin',
+              email: firebaseUser.email || '',
+              role: 'superadmin',
+              tenantId: `tenant_${firebaseUser.uid}`,
+              approved: true,
+              status: 'approved',
+            };
+            set({ user: adminUser });
           }
         } catch (error) {
           try {

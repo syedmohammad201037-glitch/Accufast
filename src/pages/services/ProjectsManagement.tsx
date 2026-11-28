@@ -164,59 +164,63 @@ export default function ProjectsManagement() {
   return (
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs">
+        <div>
+          <h2 className="text-base font-semibold text-text-main">Projects</h2>
+          <p className="text-xs text-text-muted">Track project budgets, progress, and profitability.</p>
+        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setIsImporterOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-bg-alt hover:bg-bg-alt/80 border border-border-subtle text-xs font-semibold text-text-main flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-bg-alt hover:bg-bg-alt/80 border border-border-subtle text-xs font-semibold text-text-main flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-            Bulk Import Services / Data
+            Import Services
           </button>
 
           <button
             onClick={() => setIsNewProjectModalOpen(true)}
-            className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all"
+            className="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            New Project / Job Site
+            New Project
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Total Contract Value</span>
-          <p className="text-xl font-bold text-text-main mt-2 font-mono">
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+          <span className="text-xs font-medium text-text-muted">Contract Value</span>
+          <p className="text-xl font-bold text-text-main mt-1.5 font-mono">
             {formatCurrency(totalContractValue, tenant?.currency)}
           </p>
-          <span className="text-[11px] text-text-muted">{projects.length} Registered Projects</span>
+          <span className="text-[11px] text-text-muted">{projects.length} Projects</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Total Invoiced to Clients</span>
-          <p className="text-xl font-bold text-emerald-600 mt-2 font-mono">
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+          <span className="text-xs font-medium text-text-muted">Invoiced</span>
+          <p className="text-xl font-bold text-emerald-600 mt-1.5 font-mono">
             {formatCurrency(totalInvoiced, tenant?.currency)}
           </p>
-          <span className="text-[11px] text-emerald-600 font-medium">Billed Progress</span>
+          <span className="text-[11px] text-emerald-600 font-medium">Billed</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Direct Job Site Costs</span>
-          <p className="text-xl font-bold text-rose-600 mt-2 font-mono">
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+          <span className="text-xs font-medium text-text-muted">Direct Costs</span>
+          <p className="text-xl font-bold text-rose-600 mt-1.5 font-mono">
             {formatCurrency(totalCost, tenant?.currency)}
           </p>
-          <span className="text-[11px] text-text-muted">Materials, labor, subs</span>
+          <span className="text-[11px] text-text-muted">Materials &amp; labor</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Net Project Profit</span>
-          <p className="text-xl font-bold text-brand-primary mt-2 font-mono">
+        <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
+          <span className="text-xs font-medium text-text-muted">Net Profit</span>
+          <p className="text-xl font-bold text-brand-primary mt-1.5 font-mono">
             {formatCurrency(totalGrossProfit, tenant?.currency)}
           </p>
-          <span className="text-[11px] text-brand-primary font-bold">Margin: {overallMargin.toFixed(1)}%</span>
+          <span className="text-[11px] text-brand-primary font-semibold">Margin: {overallMargin.toFixed(1)}%</span>
         </div>
       </div>
 
@@ -240,120 +244,111 @@ export default function ProjectsManagement() {
         </div>
       )}
 
-      {/* Projects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Projects List */}
+      <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
         {projects.length === 0 ? (
-          <div className="p-12 text-center flex flex-col items-center justify-center bg-bg-card border border-border-subtle rounded-3xl col-span-full">
-            <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
-              <Briefcase className="w-6 h-6" />
+          <div className="p-10 text-center flex flex-col items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
+              <Briefcase className="w-5 h-5" />
             </div>
-            <h4 className="text-sm font-bold text-text-main">No Client Projects Found</h4>
-
+            <h4 className="text-sm font-semibold text-text-main">No Projects Found</h4>
             <button
               onClick={() => setIsNewProjectModalOpen(true)}
-              className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="mt-4 px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-primary/90 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Create Project
             </button>
           </div>
         ) : (
-          projects.map((prj) => {
-            const prjProfit = prj.invoicedAmount - prj.expensesCost;
-            const prjMargin = prj.invoicedAmount > 0 ? (prjProfit / prj.invoicedAmount) * 100 : 0;
-            return (
-              <div
-                key={prj.id}
-                className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-xs hover:border-brand-primary/40 transition-all flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="px-2 py-0.5 rounded-md bg-brand-primary/10 text-brand-primary text-[10px] font-bold font-mono">
-                        {prj.id}
-                      </span>
-                      <h3 className="text-base font-bold text-text-main font-display mt-1">
-                        {prj.name}
-                      </h3>
-                      <p className="text-xs text-text-muted flex items-center gap-1 mt-0.5">
-                        <Users className="w-3.5 h-3.5 text-brand-primary" /> {prj.client}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <select
-                        value={prj.status}
-                        onChange={(e) => handleUpdateProjectStatus(prj.id, e.target.value as any)}
-                        className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-bg-alt text-text-main cursor-pointer"
-                      >
-                        <option value="Planning">Planning</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="On Hold">On Hold</option>
-                        <option value="Completed">Completed</option>
-                      </select>
-                      <button
-                        onClick={() => handleDeleteProject(prj.id)}
-                        className="p-1 text-text-muted hover:text-rose-500 rounded transition-colors cursor-pointer"
-                        title="Delete project"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-text-muted">
-                      <span>Job Completion</span>
-                      <span className="font-bold text-text-main">{prj.progressPercent}%</span>
-                    </div>
-                    <div className="w-full bg-bg-alt h-2 rounded-full overflow-hidden">
-                      <div
-                        className="bg-brand-primary h-full rounded-full transition-all"
-                        style={{ width: `${prj.progressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Financial Summary */}
-                  <div className="grid grid-cols-2 gap-2 bg-bg-alt/50 p-3 rounded-2xl border border-border-subtle/50 text-xs">
-                    <div>
-                      <span className="text-text-muted text-[10px] uppercase">Budget:</span>
-                      <div className="font-bold font-mono text-text-main">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  <th className="py-3 px-4">Project &amp; Client</th>
+                  <th className="py-3 px-4">Progress</th>
+                  <th className="py-3 px-4 text-right">Budget</th>
+                  <th className="py-3 px-4 text-right">Invoiced</th>
+                  <th className="py-3 px-4 text-right">Costs</th>
+                  <th className="py-3 px-4 text-right">Margin</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle text-xs">
+                {projects.map((prj) => {
+                  const prjProfit = prj.invoicedAmount - prj.expensesCost;
+                  const prjMargin = prj.invoicedAmount > 0 ? (prjProfit / prj.invoicedAmount) * 100 : 0;
+                  return (
+                    <tr key={prj.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary text-[10px] font-semibold font-mono">
+                            {prj.id}
+                          </span>
+                          <span className="font-semibold text-text-main">{prj.name}</span>
+                        </div>
+                        <div className="text-[11px] text-text-muted flex items-center gap-1 mt-0.5">
+                          <Users className="w-3 h-3 text-brand-primary" /> {prj.client} • Due {prj.targetDate}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 min-w-[140px]">
+                        <div className="flex items-center justify-between text-[11px] mb-1">
+                          <span className="font-semibold text-text-main">{prj.progressPercent}%</span>
+                        </div>
+                        <div className="w-full bg-bg-alt h-1.5 rounded-full overflow-hidden">
+                          <div
+                            className="bg-brand-primary h-full rounded-full transition-all"
+                            style={{ width: `${prj.progressPercent}%` }}
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-text-main whitespace-nowrap">
                         {formatCurrency(prj.budget, tenant?.currency)}
-                      </div>
-                    </div>
-                    <div>
-                      <span className="text-text-muted text-[10px] uppercase">Invoiced:</span>
-                      <div className="font-bold font-mono text-emerald-600">
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-600 whitespace-nowrap">
                         {formatCurrency(prj.invoicedAmount, tenant?.currency)}
-                      </div>
-                    </div>
-                    <div>
-                      <span className="text-text-muted text-[10px] uppercase">Costs:</span>
-                      <div className="font-bold font-mono text-rose-600">
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-rose-600 whitespace-nowrap">
                         {formatCurrency(prj.expensesCost, tenant?.currency)}
-                      </div>
-                    </div>
-                    <div>
-                      <span className="text-text-muted text-[10px] uppercase">Profit Margin:</span>
-                      <div className="font-bold font-mono text-brand-primary">
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-brand-primary whitespace-nowrap">
                         {prjMargin.toFixed(1)}%
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-border-subtle mt-4 flex items-center justify-between">
-                  <span className="text-[11px] text-text-muted">Due: {prj.targetDate}</span>
-                  <button
-                    onClick={() => addToast?.(`Viewing project ledger for ${prj.name}`, 'info')}
-                    className="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1"
-                  >
-                    Project Details <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            );
-          })
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <select
+                          value={prj.status}
+                          onChange={(e) => handleUpdateProjectStatus(prj.id, e.target.value as any)}
+                          className="text-xs font-medium px-2.5 py-1 rounded-lg border border-border-subtle bg-bg-alt text-text-main cursor-pointer"
+                        >
+                          <option value="Planning">Planning</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="On Hold">On Hold</option>
+                          <option value="Completed">Completed</option>
+                        </select>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            onClick={() => addToast?.(`Viewing project ledger for ${prj.name}`, 'info')}
+                            className="text-xs font-medium text-brand-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            Details <ArrowRight className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteProject(prj.id)}
+                            className="p-1 text-text-muted hover:text-rose-500 rounded transition-colors cursor-pointer"
+                            title="Delete project"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

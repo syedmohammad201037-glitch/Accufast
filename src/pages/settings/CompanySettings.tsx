@@ -299,7 +299,7 @@ export default function CompanySettings() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('open-setup-wizard'))}
-              className="px-4 py-2 bg-brand-primary/10 border border-brand-primary/30 text-brand-primary hover:bg-brand-primary hover:text-bg-main text-xs font-medium rounded-xl shadow-sm transition-all cursor-pointer flex items-center gap-1.5 uppercase tracking-wider"
+              className="px-4 py-2 bg-brand-primary/10 border border-brand-primary/30 text-brand-primary hover:bg-brand-primary hover:text-white text-xs font-medium rounded-xl shadow-sm transition-all cursor-pointer flex items-center gap-1.5 uppercase tracking-wider"
             >
               <Sparkles className="w-3.5 h-3.5" /> Setup Wizard & CRUD Options
             </button>

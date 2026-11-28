@@ -100,7 +100,7 @@ export default function FinancialPeriodSettings() {
       <div className="p-6 md:p-8 border-b border-border-subtle flex items-center justify-between bg-bg-main/30">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center shadow-lg shadow-brand-primary/10">
-            <Lock className="w-6 h-6 text-bg-main" />
+            <Lock className="w-6 h-6 text-white" />
           </div>
           <div>
             <h2 className="text-xl font-bold uppercase tracking-tight text-text-main font-display">
@@ -256,7 +256,7 @@ export default function FinancialPeriodSettings() {
             <button 
               type="submit"
               disabled={isSaving}
-              className="px-8 py-3.5 bg-brand-primary text-bg-main rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:opacity-90 disabled:opacity-50 transition-all shadow-md cursor-pointer"
+              className="px-8 py-3.5 bg-brand-primary text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:opacity-90 disabled:opacity-50 transition-all shadow-md cursor-pointer"
             >
               {isSaving ? 'Saving Configurations...' : (
                 <>

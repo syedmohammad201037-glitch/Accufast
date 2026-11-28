@@ -270,7 +270,7 @@ export default function RetailOperationsModal({
             <Clock className="w-3.5 h-3.5" />
             Cashier Shift & Drawer
             {activeShift && (
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-1" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 ml-1" />
             )}
           </button>
 
@@ -321,7 +321,7 @@ export default function RetailOperationsModal({
                   <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                         <h4 className="text-sm font-bold text-text-main font-display">Active Cashier Shift</h4>
                         <span className="text-[10px] font-mono bg-bg-card border px-2 py-0.5 rounded text-text-muted">
                           {activeShift.id}

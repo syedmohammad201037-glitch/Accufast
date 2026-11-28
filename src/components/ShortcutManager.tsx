@@ -268,7 +268,7 @@ export default function ShortcutManager() {
             <div className="px-8 py-6 border-b border-border-subtle flex items-center justify-between bg-bg-alt/30">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-brand-primary/10 rounded-xl text-brand-primary">
-                  <Keyboard className="w-5 h-5 animate-pulse" />
+                  <Keyboard className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-text-main leading-tight flex items-center gap-2">
@@ -346,7 +346,7 @@ export default function ShortcutManager() {
                             <div className="flex items-center gap-3.5 min-w-0">
                               <div className={`p-2 rounded-xl transition-all ${
                                 allowed 
-                                  ? 'bg-bg-card group-hover:bg-brand-primary group-hover:text-bg-main text-text-muted' 
+                                  ? 'bg-bg-card group-hover:bg-brand-primary group-hover:text-white text-text-muted' 
                                   : 'bg-transparent text-text-muted'
                               }`}>
                                 <Icon className="w-4 h-4" />

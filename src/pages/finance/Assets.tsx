@@ -284,7 +284,7 @@ export default function Assets() {
     setDisposingAsset(asset);
     setDisposalDate(localDateStr(new Date()));
     setDisposalProceeds('0');
-    const defaultBank = accounts.find(a => a.type === 'asset' && (a.code === '1010' || a.code === '1000'));
+    const defaultBank = deduplicateAccounts(accounts).filter(isLiquidPaymentAccount)[0];
     setDisposalPaymentAccountId(defaultBank?.id || '');
   };
 
@@ -841,81 +841,88 @@ export default function Assets() {
         </div>
       )}
 
-      {/* VIEW: GENERAL LEDGER ACCOUNTS CARDS */}
+      {/* VIEW: GENERAL LEDGER ACCOUNTS LIST */}
       {selectedTab !== 'register' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredAccounts.map(account => {
-            const Icon = getAssetIcon(account.name);
-            const isFixed = isFixedAssetAccount(account);
-            const isLiquid = isLiquidPaymentAccount(account);
-            const isInv = isInventoryAccount(account);
-            const isAR = isARAccount(account);
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+          <ScrollArrows variant="strip">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-bg-alt/60 border-b border-border-subtle text-[11px] font-semibold text-text-muted">
+                  <th className="py-3 px-4">Code</th>
+                  <th className="py-3 px-4">Account Name</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4 text-right">GL Balance</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle/50">
+                {filteredAccounts.map(account => {
+                  const Icon = getAssetIcon(account.name);
+                  const isFixed = isFixedAssetAccount(account);
+                  const isLiquid = isLiquidPaymentAccount(account);
+                  const isInv = isInventoryAccount(account);
+                  const isAR = isARAccount(account);
 
-            let badgeText = 'Current Asset';
-            let badgeClass = 'bg-blue-500/10 text-blue-600 border-blue-500/20';
+                  let badgeText = 'Current Asset';
+                  let badgeClass = 'bg-blue-500/10 text-blue-600 border-blue-500/20';
 
-            if (isFixed) {
-              badgeText = 'Fixed Asset';
-              badgeClass = 'bg-amber-500/10 text-amber-600 border-amber-500/20';
-            } else if (isLiquid) {
-              badgeText = 'Liquid Capital';
-              badgeClass = 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20';
-            } else if (isInv) {
-              badgeText = 'Current • Inventory';
-              badgeClass = 'bg-purple-500/10 text-purple-600 border-purple-500/20';
-            } else if (isAR) {
-              badgeText = 'Current • Receivable';
-              badgeClass = 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20';
-            }
+                  if (isFixed) {
+                    badgeText = 'Fixed Asset';
+                    badgeClass = 'bg-amber-500/10 text-amber-600 border-amber-500/20';
+                  } else if (isLiquid) {
+                    badgeText = 'Cash & Bank';
+                    badgeClass = 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20';
+                  } else if (isInv) {
+                    badgeText = 'Inventory';
+                    badgeClass = 'bg-purple-500/10 text-purple-600 border-purple-500/20';
+                  } else if (isAR) {
+                    badgeText = 'Receivable';
+                    badgeClass = 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20';
+                  }
 
-            return (
-              <div
-                key={account.id}
-                className="bg-bg-card border border-border-subtle hover:border-brand-primary/40 rounded-2xl p-5 shadow-xs transition-all group relative flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 bg-brand-primary/10 rounded-xl flex items-center justify-center text-brand-primary">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className={cn(
-                      "px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border font-mono",
-                      badgeClass
-                    )}>
-                      {badgeText}
-                    </span>
-                  </div>
-
-                  <div className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider">{account.code}</div>
-                  <h3 className="text-base font-bold text-text-main tracking-tight uppercase mt-0.5 mb-3">{account.name}</h3>
-                </div>
-
-                <div className="pt-3 border-t border-border-subtle/50 flex items-end justify-between">
-                  <div>
-                    <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block">GL Balance</span>
-                    <span className="text-lg font-mono font-bold text-text-main">{formatCurrency(account.balance, tenant?.currency)}</span>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => handleOpenEditAccount(account)}
-                      className="p-1.5 text-text-muted hover:text-brand-primary rounded-lg hover:bg-bg-alt transition-colors cursor-pointer"
-                      title="Edit Account"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </button>
-                    <Link
-                      to={`/accounting/ledger?account=${account.id}`}
-                      className="p-1.5 text-text-muted hover:text-brand-primary rounded-lg hover:bg-bg-alt transition-colors"
-                      title="View Ledger"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                  return (
+                    <tr key={account.id} className="hover:bg-bg-alt/40 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-text-muted">{account.code}</td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 bg-brand-primary/10 rounded-lg flex items-center justify-center text-brand-primary shrink-0">
+                            <Icon className="w-3.5 h-3.5" />
+                          </div>
+                          <span className="font-semibold text-text-main">{account.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={cn("px-2 py-0.5 rounded-md text-[10px] font-semibold border", badgeClass)}>
+                          {badgeText}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-text-main">
+                        {formatCurrency(account.balance, tenant?.currency)}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => handleOpenEditAccount(account)}
+                            className="p-1.5 text-text-muted hover:text-brand-primary rounded-lg hover:bg-bg-alt transition-colors cursor-pointer"
+                            title="Edit Account"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <Link
+                            to={`/app/accounting/ledger?account=${account.id}`}
+                            className="p-1.5 text-text-muted hover:text-brand-primary rounded-lg hover:bg-bg-alt transition-colors"
+                            title="View Ledger"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ScrollArrows>
         </div>
       )}
 

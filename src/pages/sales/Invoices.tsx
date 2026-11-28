@@ -22,7 +22,7 @@ import {
   Printer,
   BarChart3
 } from 'lucide-react';
-import { formatCurrency, cn, toDate, localDateStr } from '../../lib/utils';
+import { formatCurrency, cn, toDate, localDateStr, parseLocalDate } from '../../lib/utils';
 import { ChartCard, ComboChart, DoughnutChart, CumulativeChart, C } from '../../components/charts';
 import { exportInvoiceToPDF, exportSalesLedgerToCSV } from '../../lib/export-utils';
 import { motion, AnimatePresence } from 'motion/react';
@@ -39,7 +39,7 @@ import { updateDoc, doc, serverTimestamp, getDoc, writeBatch, collection, query,
 import { useUIStore, confirmAction } from '../../store/useUIStore';
 import { db } from '../../lib/firebase';
 import { fetchExchangeRate } from '../../lib/currency-service';
-import { deduplicateAccounts, isLiquidPaymentAccount, isCashAccount, isBankAccount, isInventoryAccount, getAutoAccounts } from '../../lib/account-utils';
+import { deduplicateAccounts, isLiquidPaymentAccount, isCashAccount, isBankAccount, getCashAccounts, getBankAccounts, getAutoAccounts } from '../../lib/account-utils';
 
 import ScrollArrows from '../../components/ScrollArrows';
 export default function Invoices() {
@@ -122,8 +122,9 @@ export default function Invoices() {
 
     setIsProcessing(true);
     try {
-      const cashAccountId = tenant.posCashAccountId || accounts.find(a => a.code === '1000' || a.name.toLowerCase().includes('cash'))?.id;
-      const bankAccountId = tenant.posBankAccountId || accounts.find(a => a.code === '1010' || a.name.toLowerCase().includes('bank') || a.name.toLowerCase().includes('card'))?.id;
+      const autoAccs = getAutoAccounts(accounts, tenant);
+      const cashAccountId = autoAccs.cashAccountId;
+      const bankAccountId = autoAccs.bankAccountId;
 
       let paymentAccountId = receivePaymentAccountId;
       if (!paymentAccountId) {
@@ -134,8 +135,7 @@ export default function Invoices() {
         throw new Error(`Payment account not selected or not configured.`);
       }
 
-      const arAcc = accounts.find(a => a.code === '1100') || accounts.find(a => a.name.toLowerCase().includes('receivable') || a.name.toLowerCase().includes('udhar') || a.name.toLowerCase().includes('customer'));
-      const receivablePayableAccountId = arAcc?.id;
+      const receivablePayableAccountId = autoAccs.arAccountId;
 
       if (!receivablePayableAccountId) {
         throw new Error("Accounts Receivable account (Code 1100) not found in Chart of Accounts.");
@@ -147,7 +147,7 @@ export default function Invoices() {
         amount,
         paymentAccountId,
         receivablePayableAccountId,
-        date: new Date(paymentDate),
+        date: parseLocalDate(paymentDate),
         memo: paymentMemo || `Payment received for ${selectedPaymentSale.invoiceNumber}`,
         paymentExchangeRate: isForeign ? parseFloat(paymentExchangeRateInput) || 1.0 : 1.0
       }, { id: user.uid, email: user.email });
@@ -226,19 +226,18 @@ export default function Invoices() {
 
       let paymentAccountId = '';
       const arAccountId = autoAccs.arAccountId;
+      const activeChannel = isPartialPayment ? partialPaymentMethod : paymentMethod;
 
       if (customPaymentAccountId) {
         paymentAccountId = customPaymentAccountId;
-      } else if (isPartialPayment) {
-        paymentAccountId = partialPaymentMethod === 'cash' ? (defaultCashAcc || arAccountId) : (defaultBankAcc || arAccountId);
+      } else if (activeChannel === 'cash') {
+        if (!defaultCashAcc) throw new Error('No Cash account found in Chart of Accounts.');
+        paymentAccountId = defaultCashAcc;
+      } else if (activeChannel === 'bank') {
+        if (!defaultBankAcc) throw new Error('No Bank account found in Chart of Accounts.');
+        paymentAccountId = defaultBankAcc;
       } else {
-        if (paymentMethod === 'cash') {
-          paymentAccountId = defaultCashAcc || arAccountId;
-        } else if (paymentMethod === 'bank') {
-          paymentAccountId = defaultBankAcc || arAccountId;
-        } else {
-          paymentAccountId = arAccountId;
-        }
+        paymentAccountId = arAccountId;
       }
 
       const contactObj = contacts.find(c => c.id === selectedContact);
@@ -264,10 +263,10 @@ export default function Invoices() {
         exchangeRate: 1.0,
         accounts: {
           cash: paymentAccountId,
-          sales: tenant.posSalesAccountId,
-          tax: tenant.posSalesTaxAccountId,
-          inventory: tenant.posInventoryAccountId,
-          cogs: tenant.posCogsAccountId,
+          sales: defaultSalesAcc,
+          tax: defaultTaxAcc,
+          inventory: defaultInvAcc,
+          cogs: defaultCogsAcc,
           receivable: arAccountId || undefined
         }
       }, { id: user.uid, email: user.email, name: user.name });
@@ -835,51 +834,57 @@ export default function Invoices() {
                           <div className="grid grid-cols-3 gap-2">
                              <button
                                type="button"
-                               onClick={() => setPaymentMethod("cash")}
-                               className={`p-4 border rounded-2xl text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer ${paymentMethod === "cash" ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-border-subtle bg-bg-alt/50 text-text-muted hover:bg-bg-alt"}`}
+                               onClick={() => { setPaymentMethod("cash"); setCustomPaymentAccountId(""); }}
+                               className={`p-3 border rounded-xl text-xs font-semibold transition-all cursor-pointer ${paymentMethod === "cash" ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-border-subtle bg-bg-alt/50 text-text-muted hover:bg-bg-alt"}`}
                              >
                                Cash
                              </button>
                              <button
                                type="button"
-                               onClick={() => setPaymentMethod("bank")}
-                               className={`p-4 border rounded-2xl text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer ${paymentMethod === "bank" ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-border-subtle bg-bg-alt/50 text-text-muted hover:bg-bg-alt"}`}
+                               onClick={() => { setPaymentMethod("bank"); setCustomPaymentAccountId(""); }}
+                               className={`p-3 border rounded-xl text-xs font-semibold transition-all cursor-pointer ${paymentMethod === "bank" ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-border-subtle bg-bg-alt/50 text-text-muted hover:bg-bg-alt"}`}
                              >
                                Bank
                              </button>
                              <button
                                type="button"
                                onClick={() => { setPaymentMethod("credit"); setCustomPaymentAccountId(""); }}
-                               className={`p-4 border rounded-2xl text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer ${paymentMethod === "credit" ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-border-subtle bg-bg-alt/50 text-text-muted hover:bg-bg-alt"}`}
+                               className={`p-3 border rounded-xl text-xs font-semibold transition-all cursor-pointer ${paymentMethod === "credit" ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-border-subtle bg-bg-alt/50 text-text-muted hover:bg-bg-alt"}`}
                              >
                                Credit Sale
                              </button>
                           </div>
 
-                          {(paymentMethod === "cash" || paymentMethod === "bank" || isPartialPayment) && (
-                             <div className="space-y-1.5 pt-1">
-                               <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted flex items-center justify-between opacity-80 pl-1">
-                                 <span>Deposit / Receiving Account</span>
-                                 {customPaymentAccountId && (
-                                   <span className="text-[9px] font-mono font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                                     {formatCurrency(accounts.find(a => a.id === customPaymentAccountId)?.balance || 0, tenant?.currency || 'PKR')}
-                                   </span>
-                                 )}
-                               </label>
-                               <select
-                                 className="w-full bg-bg-card border border-border-subtle rounded-xl px-4 py-3 text-xs font-bold text-text-main focus:outline-none focus:border-brand-primary appearance-none cursor-pointer"
-                                 value={customPaymentAccountId}
-                                 onChange={e => setCustomPaymentAccountId(e.target.value)}
-                               >
-                                 <option value="">Default Mapped ({paymentMethod === 'cash' ? 'Cash' : 'Bank'}) Account</option>
-                                 {deduplicateAccounts(accounts).filter(isLiquidPaymentAccount).map(a => (
-                                   <option key={a.id} value={a.id}>
-                                     [{a.code}] {a.name} ({formatCurrency(a.balance, tenant?.currency || 'PKR')})
-                                   </option>
-                                 ))}
-                               </select>
-                             </div>
-                          )}
+                          {(paymentMethod === "cash" || paymentMethod === "bank" || isPartialPayment) && (() => {
+                             const activeChannel = isPartialPayment ? partialPaymentMethod : paymentMethod;
+                             const channelAccounts = activeChannel === 'cash' ? getCashAccounts(accounts) : getBankAccounts(accounts);
+                             const fallbackLiquid = deduplicateAccounts(accounts).filter(isLiquidPaymentAccount);
+                             const depositOptions = channelAccounts.length > 0 ? channelAccounts : fallbackLiquid;
+                             return (
+                               <div className="space-y-1.5 pt-1">
+                                 <label className="text-[11px] font-semibold text-text-muted flex items-center justify-between pl-1">
+                                   <span>Deposit Account</span>
+                                   {customPaymentAccountId && (
+                                     <span className="text-[10px] font-mono font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md">
+                                       {formatCurrency(accounts.find(a => a.id === customPaymentAccountId)?.balance || 0, tenant?.currency || 'PKR')}
+                                     </span>
+                                   )}
+                                 </label>
+                                 <select
+                                   className="w-full bg-bg-card border border-border-subtle rounded-xl px-4 py-2.5 text-xs font-semibold text-text-main focus:outline-none focus:border-brand-primary appearance-none cursor-pointer"
+                                   value={customPaymentAccountId}
+                                   onChange={e => setCustomPaymentAccountId(e.target.value)}
+                                 >
+                                   <option value="">Default ({activeChannel === 'cash' ? 'Cash' : 'Bank'}) Account</option>
+                                   {depositOptions.map(a => (
+                                     <option key={a.id} value={a.id}>
+                                       [{a.code}] {a.name} ({formatCurrency(a.balance, tenant?.currency || 'PKR')})
+                                     </option>
+                                   ))}
+                                 </select>
+                               </div>
+                             );
+                          })()}
                        </div>
 
                         {/* Partial / Split Payment Section */}
@@ -937,7 +942,7 @@ export default function Invoices() {
                                 <div className="flex gap-2">
                                   <button
                                     type="button"
-                                    onClick={() => setPartialPaymentMethod('cash')}
+                                    onClick={() => { setPartialPaymentMethod('cash'); setCustomPaymentAccountId(''); }}
                                     className={`flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all border ${
                                       partialPaymentMethod === 'cash' 
                                         ? "bg-brand-primary text-white border-brand-primary font-bold shadow-xs" 
@@ -948,10 +953,10 @@ export default function Invoices() {
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => setPartialPaymentMethod('bank')}
+                                    onClick={() => { setPartialPaymentMethod('bank'); setCustomPaymentAccountId(''); }}
                                     className={`flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all border ${
                                       partialPaymentMethod === 'bank' 
-                                        ? "bg-brand-primary text-(--on-primary) border-brand-primary font-bold shadow-xs" 
+                                        ? "bg-brand-primary text-white border-brand-primary font-bold shadow-xs" 
                                         : "bg-bg-card text-text-muted border-border-subtle hover:text-text-main"
                                     }`}
                                   >
@@ -1049,19 +1054,28 @@ export default function Invoices() {
                            </label>
                         </div>
 
-                      <div className="space-y-3">
-                         <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted flex items-center gap-2 opacity-60 pl-1">
-                            <Package className="w-3 h-3" /> Product Catalog
+                      <div className="space-y-2">
+                         <label className="text-[11px] font-semibold text-text-muted flex items-center gap-2 pl-1">
+                            <Package className="w-3.5 h-3.5" /> Product List
                          </label>
-                         <div className="grid grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-2">
+                         <div className="border border-border-subtle rounded-xl divide-y divide-border-subtle max-h-[340px] overflow-y-auto bg-bg-card">
                             {products.map(p => (
-                               <button 
+                               <button
+                                 type="button"
                                  key={p.id}
                                  onClick={() => addItem(p.id)}
-                                 className="p-4 text-left bg-bg-alt/50 border border-border-subtle rounded-2xl hover:border-brand-primary hover:bg-bg-alt transition-all group"
+                                 className="w-full px-3.5 py-2.5 text-left hover:bg-bg-alt/60 transition-colors flex items-center justify-between gap-3 group cursor-pointer"
                                >
-                                  <p className="text-[11px] font-bold uppercase tracking-tight text-text-main group-hover:text-brand-primary line-clamp-1">{p.name}</p>
-                                  <p className="text-[10px] font-bold text-text-muted mt-1 opacity-60">{formatCurrency(p.price, tenant?.currency || 'USD')}</p>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-text-main group-hover:text-brand-primary truncate">{p.name}</p>
+                                    <p className="text-[10px] text-text-muted font-mono">Stock: {p.stockLevel || 0}</p>
+                                  </div>
+                                  <div className="flex items-center gap-2.5 shrink-0">
+                                    <span className="text-xs font-mono font-semibold text-text-main">{formatCurrency(p.price, tenant?.currency || 'USD')}</span>
+                                    <span className="w-6 h-6 rounded-md bg-brand-primary/10 text-brand-primary group-hover:bg-brand-primary group-hover:text-white flex items-center justify-center transition-colors">
+                                      <Plus className="w-3.5 h-3.5" />
+                                    </span>
+                                  </div>
                                </button>
                             ))}
                          </div>
@@ -1224,23 +1238,22 @@ export default function Invoices() {
                initial={{ scale: 0.95, opacity: 0 }}
                animate={{ scale: 1, opacity: 1 }}
                exit={{ scale: 0.95, opacity: 0 }}
-               className="relative bg-bg-main border border-border-subtle rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
+               className="relative bg-bg-main border border-border-subtle rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
              >
-                <div className="p-8 border-b border-border-subtle flex justify-between items-center bg-bg-alt">
+                <div className="p-5 border-b border-border-subtle flex justify-between items-center bg-bg-alt">
                    <div className="text-left">
-                      <h2 className="text-lg font-bold uppercase tracking-widest text-text-main font-display">Receive Credit Payment</h2>
-
+                      <h2 className="text-base font-semibold text-text-main font-display">Receive Credit Payment</h2>
                    </div>
                    <button 
                      type="button"
                      onClick={() => setSelectedPaymentSale(null)}
-                     className="p-3 hover:bg-bg-card rounded-2xl border border-border-subtle/40 text-text-muted hover:text-text-main transition-all cursor-pointer"
+                     className="p-2 hover:bg-bg-card rounded-xl border border-border-subtle/40 text-text-muted hover:text-text-main transition-all cursor-pointer"
                    >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                    </button>
                 </div>
 
-                <form onSubmit={handleReceivePayment} className="p-8 space-y-6 overflow-y-auto">
+                <form onSubmit={handleReceivePayment} className="p-5 space-y-4 overflow-y-auto">
                    {/* Info Card */}
                    {(() => {
                       const isForeign = false;
@@ -1259,80 +1272,84 @@ export default function Invoices() {
 
                       return (
                          <>
-                            <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-left">
-                               <div className="flex justify-between items-center mb-3">
-                                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600 font-display">Invoice Reference</span>
-                                  <span className="text-[11px] font-bold text-text-main font-mono">{selectedPaymentSale.invoiceNumber}</span>
+                            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-left">
+                               <div className="flex justify-between items-center mb-2">
+                                  <span className="text-[11px] font-semibold text-amber-600">Invoice Reference</span>
+                                  <span className="text-xs font-semibold text-text-main font-mono">{selectedPaymentSale.invoiceNumber}</span>
                                </div>
-                               <div className="grid grid-cols-2 gap-4 text-xs font-bold font-mono">
-                                  <div className="flex flex-col gap-1">
-                                     <span className="text-[8px] font-bold uppercase tracking-widest text-text-muted font-display">Total Sale ({invoiceCurrency})</span>
+                               <div className="grid grid-cols-2 gap-4 text-xs font-semibold font-mono">
+                                  <div className="flex flex-col gap-0.5">
+                                     <span className="text-[10px] font-medium text-text-muted font-sans">Total Sale ({invoiceCurrency})</span>
                                      <span className="text-text-main">{formatCurrency(totalAmt, invoiceCurrency)}</span>
                                      {isForeign && (
                                         <span className="text-[9px] text-text-muted">Equivalent to: {formatCurrency(selectedPaymentSale.totalAmount, tenant?.currency || 'USD')}</span>
                                      )}
                                   </div>
-                                  <div className="flex flex-col gap-1 text-right">
-                                     <span className="text-[8px] font-bold uppercase tracking-widest text-text-muted font-display">Remaining Due ({invoiceCurrency})</span>
-                                     <span className="text-amber-600 font-bold">{formatCurrency(remDue, invoiceCurrency)}</span>
+                                  <div className="flex flex-col gap-0.5 text-right">
+                                     <span className="text-[10px] font-medium text-text-muted font-sans">Remaining Due ({invoiceCurrency})</span>
+                                     <span className="text-amber-600 font-semibold">{formatCurrency(remDue, invoiceCurrency)}</span>
                                   </div>
                                </div>
                             </div>
 
                             {/* Payment Method / Account Choice */}
                             <div className="space-y-2 text-left">
-                               <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted font-display">Pese Kidhar Aye?</label>
-                               <div className="grid grid-cols-2 gap-3">
+                               <label className="text-xs font-semibold text-text-muted">Payment Method</label>
+                               <div className="grid grid-cols-2 gap-2.5">
                                   <button
                                     type="button"
-                                    onClick={() => setPaymentAccountMethod('cash')}
+                                    onClick={() => { setPaymentAccountMethod('cash'); setReceivePaymentAccountId(''); }}
                                     className={cn(
-                                      "py-4 rounded-2xl text-[11px] font-bold uppercase tracking-wider transition-all border text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer",
+                                      "py-3 rounded-xl text-xs font-semibold transition-all border text-center flex flex-col items-center justify-center gap-0.5 cursor-pointer",
                                       paymentAccountMethod === 'cash' 
-                                        ? "bg-brand-primary text-white border-brand-primary font-bold shadow-md shadow-brand-primary/10" 
+                                        ? "bg-brand-primary text-white border-brand-primary shadow-sm" 
                                         : "bg-bg-card text-text-muted border-border-subtle hover:text-text-main"
                                     )}
                                   >
-                                     <span className="text-[12px] font-bold">Cash Account</span>
-                                     <span className="text-[8px] tracking-widest uppercase opacity-85 font-mono">Add to Cash Box</span>
+                                     <span>Cash</span>
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => setPaymentAccountMethod('bank')}
+                                    onClick={() => { setPaymentAccountMethod('bank'); setReceivePaymentAccountId(''); }}
                                     className={cn(
-                                      "py-4 rounded-2xl text-[11px] font-bold uppercase tracking-wider transition-all border text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer",
+                                      "py-3 rounded-xl text-xs font-semibold transition-all border text-center flex flex-col items-center justify-center gap-0.5 cursor-pointer",
                                       paymentAccountMethod === 'bank' 
-                                        ? "bg-brand-primary text-white border-brand-primary font-bold shadow-md shadow-brand-primary/10" 
+                                        ? "bg-brand-primary text-white border-brand-primary shadow-sm" 
                                         : "bg-bg-card text-text-muted border-border-subtle hover:text-text-main"
                                     )}
                                   >
-                                     <span className="text-[12px] font-bold">Bank Account</span>
-                                     <span className="text-[8px] tracking-widest uppercase opacity-85 font-mono">Add to Bank / Card</span>
+                                     <span>Bank / Card</span>
                                   </button>
                                </div>
 
-                               <div className="space-y-1.5 pt-1">
-                                  <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted flex items-center justify-between opacity-80">
-                                     <span>Select Receiving Account</span>
-                                     {receivePaymentAccountId && (
-                                        <span className="text-[9px] font-mono font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                                           {formatCurrency(accounts.find(a => a.id === receivePaymentAccountId)?.balance || 0, tenant?.currency || 'PKR')}
-                                        </span>
-                                     )}
-                                  </label>
-                                  <select
-                                    className="w-full bg-bg-card border border-border-subtle rounded-xl px-4 py-3 text-xs font-bold text-text-main focus:outline-none focus:border-brand-primary appearance-none cursor-pointer"
-                                    value={receivePaymentAccountId}
-                                    onChange={e => setReceivePaymentAccountId(e.target.value)}
-                                  >
-                                     <option value="">Default ({paymentAccountMethod === 'cash' ? 'Cash' : 'Bank'}) Account</option>
-                                     {deduplicateAccounts(accounts).filter(isLiquidPaymentAccount).map(a => (
-                                        <option key={a.id} value={a.id}>
-                                           [{a.code}] {a.name} ({formatCurrency(a.balance, tenant?.currency || 'PKR')})
-                                        </option>
-                                     ))}
-                                  </select>
-                               </div>
+                               {(() => {
+                                 const methodAccs = paymentAccountMethod === 'cash' ? getCashAccounts(accounts) : getBankAccounts(accounts);
+                                 const options = methodAccs.length > 0 ? methodAccs : deduplicateAccounts(accounts).filter(isLiquidPaymentAccount);
+                                 return (
+                                   <div className="space-y-1.5 pt-1">
+                                      <label className="text-[11px] font-semibold text-text-muted flex items-center justify-between">
+                                         <span>Receiving Account</span>
+                                         {receivePaymentAccountId && (
+                                            <span className="text-[10px] font-mono font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md">
+                                               {formatCurrency(accounts.find(a => a.id === receivePaymentAccountId)?.balance || 0, tenant?.currency || 'PKR')}
+                                            </span>
+                                         )}
+                                      </label>
+                                      <select
+                                        className="w-full bg-bg-card border border-border-subtle rounded-xl px-4 py-2.5 text-xs font-semibold text-text-main focus:outline-none focus:border-brand-primary appearance-none cursor-pointer"
+                                        value={receivePaymentAccountId}
+                                        onChange={e => setReceivePaymentAccountId(e.target.value)}
+                                      >
+                                         <option value="">Default ({paymentAccountMethod === 'cash' ? 'Cash' : 'Bank'}) Account</option>
+                                         {options.map(a => (
+                                            <option key={a.id} value={a.id}>
+                                               [{a.code}] {a.name} ({formatCurrency(a.balance, tenant?.currency || 'PKR')})
+                                            </option>
+                                         ))}
+                                      </select>
+                                   </div>
+                                 );
+                               })()}
                             </div>
 
                             {/* Amount Input */}

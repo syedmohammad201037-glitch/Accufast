@@ -29,6 +29,9 @@ import { useInventoryStore } from '../../store/useInventoryStore';
 import { useContactStore } from '../../store/useContactStore';
 import { useSalesStore } from '../../store/useSalesStore';
 import { useAccountingStore } from '../../store/useAccountingStore';
+import { useUIStore } from '../../store/useUIStore';
+import { recordSaleReturn, recordStandaloneSaleReturn } from '../../lib/accounting-engine';
+import { deduplicateAccounts, isLiquidPaymentAccount, getCashAccounts, getBankAccounts, getPaymentBlocker, hasFunds } from '../../lib/account-utils';
 import type { SalesReturn, ReturnItem, Product } from '../../types';
 import { formatCurrency, toDate } from '../../lib/utils';
 import { ChartCard, GroupedBarChart, DoughnutChart, HorizontalBarChart, monthlySeries, sumBy, C } from '../../components/charts';
@@ -37,11 +40,12 @@ import BarcodeScannerModal from '../../components/BarcodeScannerModal';
 import ScrollArrows from '../../components/ScrollArrows';
 export default function SalesReturns() {
   const { tenant, user } = useAuthStore();
-  const { salesReturns, subscribeSalesReturns, loadingSalesReturns } = useReturnStore();
-  const { products } = useInventoryStore();
-  const { contacts } = useContactStore();
-  const { sales } = useSalesStore();
-  const { accounts } = useAccountingStore();
+  const { salesReturns, subscribeSalesReturns } = useReturnStore();
+  const { products, subscribeProducts } = useInventoryStore();
+  const { contacts, subscribeContacts } = useContactStore();
+  const { sales, subscribeSales } = useSalesStore();
+  const { accounts, subscribeAccounts } = useAccountingStore();
+  const { addToast } = useUIStore();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -54,16 +58,20 @@ export default function SalesReturns() {
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [returnItems, setReturnItems] = useState<ReturnItem[]>([]);
   const [refundMethod, setRefundMethod] = useState<'cash' | 'bank' | 'store_credit' | 'customer_balance'>('cash');
+  const [refundAccountId, setRefundAccountId] = useState('');
   const [restockInventory, setRestockInventory] = useState(true);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (tenant?.id) {
-      const unsub = subscribeSalesReturns(tenant.id);
-      return () => unsub();
-    }
-  }, [tenant?.id, subscribeSalesReturns]);
+    if (!tenant?.id) return;
+    const u1 = subscribeSalesReturns(tenant.id);
+    const u2 = subscribeProducts(tenant.id);
+    const u3 = subscribeContacts(tenant.id);
+    const u4 = subscribeSales(tenant.id);
+    const u5 = subscribeAccounts(tenant.id);
+    return () => { u1(); u2(); u3(); u4(); u5(); };
+  }, [tenant?.id, subscribeSalesReturns, subscribeProducts, subscribeContacts, subscribeSales, subscribeAccounts]);
 
   // Add Item to Return list
   const handleAddItem = (prod: Product) => {
@@ -116,97 +124,85 @@ export default function SalesReturns() {
   // Submit New Sales Return
   const handleSubmitReturn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tenant?.id || returnItems.length === 0) return;
+    if (!tenant?.id || !user || returnItems.length === 0) return;
+
+    const isLiquidRefund = refundMethod === 'cash' || refundMethod === 'bank';
+    const channelAccs = refundMethod === 'cash' ? getCashAccounts(accounts) : getBankAccounts(accounts);
+    const chosenAcc =
+      (refundAccountId && accounts.find(a => a.id === refundAccountId)) ||
+      channelAccs.find(hasFunds) ||
+      channelAccs[0] ||
+      deduplicateAccounts(accounts).filter(isLiquidPaymentAccount).find(hasFunds);
+
+    if (isLiquidRefund) {
+      const blocker = getPaymentBlocker({
+        amount: totalRefundAmount,
+        account: chosenAcc,
+        outgoing: true,
+        format: (n) => formatCurrency(n, tenant?.currency || 'USD')
+      });
+      if (blocker) {
+        addToast(blocker, 'error');
+        return;
+      }
+    }
 
     setIsSubmitting(true);
     try {
       const returnNumber = `SR-${Date.now().toString().slice(-6)}`;
-      const newReturn: Omit<SalesReturn, 'id'> = {
-        returnNumber,
-        date: new Date(),
-        customerId: customerId || undefined,
-        customerName: customerName || 'Walk-in Customer',
-        originalInvoiceNumber: invoiceNumber || undefined,
-        items: returnItems,
-        subtotal: totalRefundAmount,
-        taxAmount: 0,
-        totalRefundAmount,
-        refundMethod,
-        refundStatus: 'completed',
-        restockInventory,
-        notes: notes || undefined,
-        createdAt: serverTimestamp()
-      };
+      const matchedSale = invoiceNumber.trim()
+        ? sales.find(s => !s.isVoided && !s.isDeleted && s.invoiceNumber?.toLowerCase() === invoiceNumber.trim().toLowerCase())
+        : undefined;
 
-      // Atomic transaction: Save Return document, update product stock, and record stock movement
-      await runTransaction(db, async (transaction) => {
-        const returnDocRef = doc(collection(db, `tenants/${tenant.id}/salesReturns`));
-
-        // 1. Reads
-        const productSnapshots: Record<string, { ref: any; data: Product }> = {};
-        if (restockInventory) {
-          for (const it of returnItems) {
-            if (it.productId && it.condition !== 'damaged_scrap' && !productSnapshots[it.productId]) {
-              const prodRef = doc(db, `tenants/${tenant.id}/products`, it.productId);
-              const prodSnap = await transaction.get(prodRef);
-              if (prodSnap.exists()) {
-                productSnapshots[it.productId] = { ref: prodRef, data: prodSnap.data() as Product };
-              }
-            }
+      if (matchedSale) {
+        await recordSaleReturn(
+          tenant.id,
+          matchedSale.id,
+          notes || 'Customer sales return',
+          { id: user.uid, email: user.email || '' },
+          {
+            returnNumber,
+            refundAccountId: chosenAcc?.id,
+            refundMethod: refundMethod === 'cash' || refundMethod === 'bank' ? refundMethod : 'customer_balance',
+            restockInventory,
+            returnItems: returnItems.map(it => ({
+              productId: it.productId,
+              quantity: it.quantity,
+              unitPrice: it.unitPrice,
+              costPrice: it.costPrice,
+              condition: it.condition,
+              reason: it.reason
+            }))
           }
-        }
+        );
+      } else {
+        await recordStandaloneSaleReturn(
+          tenant.id,
+          {
+            returnNumber,
+            customerId: customerId || undefined,
+            customerName: customerName || 'Walk-in Customer',
+            originalInvoiceNumber: invoiceNumber.trim() || undefined,
+            items: returnItems,
+            refundMethod,
+            refundAccountId: chosenAcc?.id,
+            restockInventory,
+            notes: notes || undefined
+          },
+          { id: user.uid, email: user.email || '' }
+        );
+      }
 
-        // 2. Writes
-        transaction.set(returnDocRef, {
-          ...newReturn,
-          id: returnDocRef.id
-        });
-
-        if (restockInventory) {
-          for (const it of returnItems) {
-            if (it.productId && it.condition !== 'damaged_scrap') {
-              const prod = productSnapshots[it.productId];
-              if (prod) {
-                const prodData = prod.data;
-                const multiplier = (it as any).unitMultiplier || (prodData as any).unitMultiplier || 1;
-                const baseQty = (it as any).baseQuantity !== undefined 
-                  ? Number((it as any).baseQuantity) 
-                  : Number((it.quantity * multiplier).toFixed(4));
-                const currentStock = prodData.stockLevel || 0;
-                const newStock = currentStock + baseQty;
-
-                transaction.update(prod.ref, {
-                  stockLevel: newStock,
-                  updatedAt: serverTimestamp()
-                });
-
-                await recordStockMovement(transaction, tenant.id, {
-                  productId: it.productId,
-                  type: 'return',
-                  quantity: baseQty,
-                  unitCost: it.costPrice || prodData.cost || 0,
-                  referenceId: returnDocRef.id,
-                  reason: `Sales Return: ${it.reason || 'Restock'}`,
-                  userId: user?.uid || 'system',
-                  previousStock: currentStock,
-                  newStock,
-                  skipProductStockUpdate: true
-                }, { ...prodData, stockLevel: newStock });
-              }
-            }
-          }
-        }
-      });
-
-      // Reset form
+      addToast(`Return ${returnNumber} recorded and posted to ledger.`, 'success');
       setModalOpen(false);
       setReturnItems([]);
       setCustomerId('');
       setCustomerName('');
       setInvoiceNumber('');
+      setRefundAccountId('');
       setNotes('');
-    } catch (err) {
-      console.error('Failed to process sales return:', err);
+    } catch (err: any) {
+      addToast(err?.message || 'Failed to process sales return.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -251,7 +247,7 @@ export default function SalesReturns() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setModalOpen(true)}
-            className="px-4 py-2 bg-text-main text-bg-main rounded-lg text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
+            className="px-4 py-2 bg-brand-primary text-white rounded-lg text-xs font-semibold transition-all flex items-center gap-2 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>New Item Return</span>
@@ -424,29 +420,50 @@ export default function SalesReturns() {
               {/* Customer & Invoice Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-text-main mb-1.5 block uppercase tracking-wider">
-                    Customer Name / Contact
+                  <label className="text-xs font-semibold text-text-main mb-1.5 block">
+                    Customer
                   </label>
-                  <input
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Walk-in or customer name..."
+                  <select
+                    value={customerId}
+                    onChange={(e) => {
+                      const cid = e.target.value;
+                      setCustomerId(cid);
+                      const c = contacts.find(ct => ct.id === cid);
+                      setCustomerName(c ? c.name : '');
+                    }}
                     className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main focus:border-brand-primary"
-                  />
+                  >
+                    <option value="">Walk-in Customer</option>
+                    {contacts.filter(c => c.type === 'customer').map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-text-main mb-1.5 block uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-text-main mb-1.5 block">
                     Original Invoice #
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={invoiceNumber}
-                    onChange={(e) => setInvoiceNumber(e.target.value)}
-                    placeholder="e.g. INV-2026-001"
+                    onChange={(e) => {
+                      const invNo = e.target.value;
+                      setInvoiceNumber(invNo);
+                      const matched = sales.find(s => s.invoiceNumber === invNo);
+                      if (matched) {
+                        if (matched.customerId) setCustomerId(matched.customerId);
+                        if (matched.customerName) setCustomerName(matched.customerName);
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs font-mono text-text-main focus:border-brand-primary"
-                  />
+                  >
+                    <option value="">Direct Return (No Invoice)</option>
+                    {sales.filter(s => !s.isVoided && !s.isDeleted).slice(0, 50).map(s => (
+                      <option key={s.id} value={s.invoiceNumber}>
+                        {s.invoiceNumber} — {s.customerName || 'Walk-in'} ({formatCurrency(s.totalAmount || 0, tenant?.currency || 'USD')})
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -557,22 +574,46 @@ export default function SalesReturns() {
               {/* Refund Method & Restock Options */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label className="text-xs font-bold text-text-main mb-1.5 block uppercase tracking-wider">
-                    Refund Payout Method
+                  <label className="text-xs font-semibold text-text-main mb-1.5 block">
+                    Refund Method
                   </label>
                   <select
                     value={refundMethod}
-                    onChange={(e) => setRefundMethod(e.target.value as any)}
+                    onChange={(e) => { setRefundMethod(e.target.value as any); setRefundAccountId(''); }}
                     className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main"
                   >
-                    <option value="cash">Cash Out of Register</option>
+                    <option value="cash">Cash Refund</option>
                     <option value="bank">Bank Transfer</option>
-                    <option value="store_credit">Store Credit Voucher</option>
+                    <option value="store_credit">Store Credit</option>
                     <option value="customer_balance">Deduct Customer Balance</option>
                   </select>
                 </div>
 
-                <div className="flex items-center gap-3 pt-6">
+                {(refundMethod === 'cash' || refundMethod === 'bank') && (() => {
+                  const list = refundMethod === 'cash' ? getCashAccounts(accounts) : getBankAccounts(accounts);
+                  const opts = list.length > 0 ? list : deduplicateAccounts(accounts).filter(isLiquidPaymentAccount);
+                  return (
+                    <div>
+                      <label className="text-xs font-semibold text-text-main mb-1.5 block">
+                        Refund Account
+                      </label>
+                      <select
+                        value={refundAccountId}
+                        onChange={(e) => setRefundAccountId(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-bg-alt/60 border border-border-subtle rounded-xl text-xs text-text-main"
+                      >
+                        <option value="">Default ({refundMethod === 'cash' ? 'Cash' : 'Bank'}) Account</option>
+                        {opts.map(a => (
+                          <option key={a.id} value={a.id} disabled={!hasFunds(a)}>
+                            [{a.code}] {a.name} ({formatCurrency(a.balance || 0, tenant?.currency || 'USD')})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })()}
+
+                <div className="flex items-center gap-3 pt-2 sm:col-span-2">
                   <input
                     type="checkbox"
                     id="restockCheck"
@@ -580,8 +621,8 @@ export default function SalesReturns() {
                     onChange={(e) => setRestockInventory(e.target.checked)}
                     className="w-4 h-4 rounded text-brand-primary"
                   />
-                  <label htmlFor="restockCheck" className="text-xs font-bold text-text-main cursor-pointer">
-                    Restock units into Inventory
+                  <label htmlFor="restockCheck" className="text-xs font-semibold text-text-main cursor-pointer">
+                    Restock returned units into Inventory
                   </label>
                 </div>
               </div>

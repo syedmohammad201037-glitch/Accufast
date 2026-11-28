@@ -310,7 +310,7 @@ export default function Warehouses() {
           </button>
           <button
             onClick={openCreateModal}
-            className="px-5 py-2.5 bg-brand-primary text-bg-main text-xs font-bold uppercase tracking-wider rounded-xl hover:opacity-90 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="px-5 py-2.5 bg-brand-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:opacity-90 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>New Warehouse</span>
@@ -406,90 +406,101 @@ export default function Warehouses() {
         )}
       </div>
 
-      {/* Warehouse Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredWarehouses.map((wh) => (
-          <div 
-            key={wh.id}
-            className="bg-bg-card border border-border-subtle rounded-2xl p-6 space-y-4 hover:border-brand-primary/50 transition-all shadow-xs flex flex-col justify-between"
-          >
-            <div>
-              {/* Header */}
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-sm uppercase text-text-main tracking-tight">{wh.name}</h3>
-                    {wh.isDefault && (
-                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary border border-brand-primary/20">
-                        Primary Default
+      {/* Warehouses List Table */}
+      <div className="bg-bg-card border border-border-subtle rounded-2xl overflow-hidden shadow-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <th className="py-3 px-4">Warehouse</th>
+                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Address</th>
+                <th className="py-3 px-4">Manager & Phone</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle/50 text-xs">
+              {filteredWarehouses.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-text-muted">
+                    <Building2 className="w-10 h-10 mx-auto mb-2 opacity-30" />
+                    <p className="text-xs font-medium">No warehouses found</p>
+                  </td>
+                </tr>
+              ) : (
+                filteredWarehouses.map((wh) => (
+                  <tr key={wh.id} className="hover:bg-bg-alt/40 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-2 rounded-lg bg-brand-primary/10 text-brand-primary shrink-0">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-semibold text-text-main">{wh.name}</span>
+                            {wh.isDefault && (
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary">
+                                Default
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-text-muted">{products.length} products tracked</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="text-[11px] font-mono font-semibold text-brand-primary bg-bg-alt px-2 py-0.5 rounded border border-border-subtle">
+                        {wh.code}
                       </span>
-                    )}
-                  </div>
-                  <span className="text-[10px] font-mono font-bold text-brand-primary bg-bg-alt px-2 py-0.5 rounded border border-border-subtle uppercase">
-                    CODE: {wh.code}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => openEditModal(wh)}
-                    className="p-1.5 rounded-lg text-text-muted hover:text-brand-primary hover:bg-bg-alt transition-colors"
-                    title="Edit Warehouse"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                  {!wh.isDefault && (
-                    <button
-                      onClick={() => handleDeleteWarehouse(wh)}
-                      className="p-1.5 rounded-lg text-text-muted hover:text-rose-600 hover:bg-bg-alt transition-colors"
-                      title="Delete Warehouse"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Details List */}
-              <div className="space-y-2 text-xs text-text-muted pt-2 border-t border-border-subtle/40">
-                <div className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-text-muted shrink-0 mt-0.5" />
-                  <span className="text-text-main font-medium">{wh.address || 'Address not specified'}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <User className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                  <span>Manager: <strong className="text-text-main">{wh.managerName || 'Operations Team'}</strong></span>
-                </div>
-                {wh.phone && (
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                    <span>Contact: <strong className="text-text-main">{wh.phone}</strong></span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Bottom Inventory Summary Badge */}
-            <div className="pt-4 border-t border-border-subtle flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Operational Node</span>
-              </div>
-              <div className="text-[11px] font-mono text-text-muted bg-bg-alt px-2.5 py-1 rounded-md border border-border-subtle">
-                {products.length} Products Assigned
-              </div>
-            </div>
-
-          </div>
-        ))}
-      </div>
-
-      {filteredWarehouses.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-20 text-text-muted bg-bg-card border border-border-subtle rounded-2xl">
-          <Building2 className="w-16 h-16 stroke-[1] mb-3 opacity-40 animate-pulse" />
-          <p className="text-xs font-bold uppercase tracking-wider">No Warehouses Found</p>
-
+                    </td>
+                    <td className="py-3.5 px-4 text-text-main max-w-[240px]">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <MapPin className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                        <span className="truncate">{wh.address || '—'}</span>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-text-main font-medium">{wh.managerName || 'Operations Team'}</span>
+                        {wh.phone && <span className="text-[11px] text-text-muted">{wh.phone}</span>}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold text-[11px]">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        Active
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="inline-flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(wh)}
+                          className="p-1.5 rounded-lg text-text-muted hover:text-brand-primary hover:bg-bg-alt transition-colors cursor-pointer"
+                          title="Edit Warehouse"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        {!wh.isDefault && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteWarehouse(wh)}
+                            className="p-1.5 rounded-lg text-text-muted hover:text-rose-600 hover:bg-bg-alt transition-colors cursor-pointer"
+                            title="Delete Warehouse"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
 
       {/* Add / Edit Warehouse Modal */}
       {isModalOpen && (

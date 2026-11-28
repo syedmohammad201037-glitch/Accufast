@@ -764,7 +764,7 @@ export default function SystemTranslatorModal({ isOpen, onClose }: SystemTransla
         {/* Footer */}
         <div className="p-4 border-t border-border-subtle bg-bg-alt/50 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 text-text-muted">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>Deterministic engine ready</span>
           </div>
           <button

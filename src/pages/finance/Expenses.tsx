@@ -583,27 +583,20 @@ export default function Expenses() {
           </div>
 
           {/* Multi-Chart Analytical Hub */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-            {/* Expense Trend Chart (Area) - Span 2 Columns */}
-            <div className="lg:col-span-2 bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm flex flex-col justify-between group hover:border-brand-primary/20 transition-all">
-              <div className="mb-4 space-y-1">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 bg-bg-card border border-border-subtle rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+              <div className="mb-3 space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-brand-rose animate-pulse" />
-                  <h3 className="text-xs font-bold tracking-wide text-text-main uppercase font-display">
-                    Expense Outflow Trend
-                  </h3>
+                  <span className="w-2 h-2 rounded-full bg-brand-rose" />
+                  <h3 className="text-xs font-semibold text-text-main">Expense Trend</h3>
                 </div>
-                <p className="text-[11px] text-text-muted">
-                  Daily timeline tracking your capital outflows
-                </p>
+                <p className="text-xs text-text-muted">Daily expenses</p>
               </div>
 
               <div className="h-[240px] w-full">
                 {chartData.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center text-center h-full p-4 bg-bg-alt/10 rounded-2xl border border-dashed border-border-subtle">
-                    <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider">No Data Available</p>
-                    <p className="text-[10px] text-text-muted/60 mt-1 max-w-xs">No transactions match your chosen filters.</p>
+                  <div className="flex flex-col items-center justify-center text-center h-full p-4 bg-bg-alt/20 rounded-xl border border-dashed border-border-subtle">
+                    <p className="text-xs font-medium text-text-muted">No matching records</p>
                   </div>
                 ) : (
                   <GradientAreaChart data={chartData} legend={false} fmt={(v) => formatCurrencyCompact(v, tenant?.currency || 'USD')} series={[{ key: 'amount', name: 'Spend', color: C.rose }]} />
@@ -611,18 +604,13 @@ export default function Expenses() {
               </div>
             </div>
 
-            {/* Category Allocation Chart (Bar Chart) - 1 Column */}
-            <div className="bg-bg-card border border-border-subtle rounded-3xl p-6 shadow-sm flex flex-col justify-between group hover:border-brand-primary/20 transition-all">
-              <div className="mb-4 space-y-1">
+            <div className="bg-bg-card border border-border-subtle rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+              <div className="mb-3 space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-brand-gold animate-pulse" />
-                  <h3 className="text-xs font-bold tracking-wide text-text-main uppercase font-display">
-                    Category Breakdown
-                  </h3>
+                  <span className="w-2 h-2 rounded-full bg-brand-gold" />
+                  <h3 className="text-xs font-semibold text-text-main">By Category</h3>
                 </div>
-                <p className="text-[11px] text-text-muted">
-                  Proportional share of your expenditures
-                </p>
+                <p className="text-xs text-text-muted">Top categories</p>
               </div>
 
               <div className="h-[240px] w-full">
@@ -639,52 +627,49 @@ export default function Expenses() {
           </div>
 
           {/* Core Custom Time Filter and Vast Parameter Section */}
-          <div className="bg-bg-card border border-border-subtle rounded-3xl p-6.5 space-y-5">
-            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-border-subtle/40 pb-4 font-mono">
+          <div className="bg-bg-card border border-border-subtle rounded-2xl p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-text-main" />
-                <span className="text-xs font-bold uppercase tracking-wider text-text-main">Vast Filtering Dashboard & Custom Time Period selectors</span>
+                <span className="text-xs font-semibold text-text-main">Filters</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
                   className={cn(
-                    "text-[10px] font-bold uppercase tracking-wide px-3.5 py-2.5 rounded-xl border transition-all flex items-center gap-1.5",
-                    showAdvancedFilters 
-                      ? "bg-text-main text-bg-main border-transparent" 
+                    "text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer",
+                    showAdvancedFilters
+                      ? "bg-brand-primary text-white border-brand-primary"
                       : "bg-bg-alt text-text-muted border-border-subtle hover:text-text-main"
                   )}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
-                  {showAdvancedFilters ? "Collapse parameters" : "Expand parameters"}
+                  {showAdvancedFilters ? "Less Filters" : "More Filters"}
                 </button>
                 <button
+                  type="button"
                   onClick={resetFilters}
-                  className="text-[10px] font-bold uppercase tracking-wide px-3.5 py-2.5 rounded-xl border border-border-subtle bg-bg-alt text-text-muted hover:text-text-main transition-all flex items-center gap-1.5"
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg border border-border-subtle bg-bg-alt text-text-muted hover:text-text-main transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  Reset variables
+                  Reset
                 </button>
               </div>
             </div>
 
-            {/* Symmetrical Selectors Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-
-              {/* VAST TIME PERIOD SELECTION SYSTEM */}
-              <div className="space-y-1.5">
-                <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Primary time period</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="space-y-1">
+                <span className="text-[11px] font-medium text-text-muted block">Period</span>
                 <div className="relative">
-                  <CalendarRange className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted opacity-40" />
+                  <CalendarRange className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                   <select
                     value={selectedPeriod}
-                    onChange={(e) => {
-                      setSelectedPeriod(e.target.value as TimePeriod);
-                    }}
-                    className="w-full bg-bg-alt border border-border-subtle rounded-xl py-3 pl-10 pr-4 text-[11px] font-bold text-text-main focus:outline-none cursor-pointer hover:border-text-main/20 transition-all italic"
+                    onChange={(e) => setSelectedPeriod(e.target.value as TimePeriod)}
+                    className="w-full bg-bg-alt border border-border-subtle rounded-xl py-2.5 pl-9 pr-3 text-xs font-medium text-text-main focus:outline-none cursor-pointer"
                   >
-                    <option value="all">All Available Records</option>
+                    <option value="all">All Records</option>
                     <option value="today">Today</option>
                     <option value="yesterday">Yesterday</option>
                     <option value="this-week">This Week</option>
@@ -697,85 +682,73 @@ export default function Expenses() {
                     <option value="last-quarter">Last Quarter</option>
                     <option value="this-year">This Year</option>
                     <option value="last-year">Last Year</option>
-                    <option value="custom">Custom Date Range...</option>
+                    <option value="custom">Custom Dates</option>
                   </select>
                 </div>
               </div>
 
-              {/* Dynamic Categories filter */}
-              <div className="space-y-1.5">
-                <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Category directive</span>
+              <div className="space-y-1">
+                <span className="text-[11px] font-medium text-text-muted block">Category</span>
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full bg-bg-alt border border-border-subtle rounded-xl py-3 px-4 text-[11px] font-bold text-text-main focus:outline-none cursor-pointer hover:border-text-main/20 transition-all italic"
+                  className="w-full bg-bg-alt border border-border-subtle rounded-xl py-2.5 px-3 text-xs font-medium text-text-main focus:outline-none cursor-pointer"
                 >
-                  <option value="all">All Category Classes</option>
+                  <option value="all">All Categories</option>
                   {expenseAccounts.map(a => (
                     <option key={a.id} value={a.id}>[{a.code}] {a.name}</option>
                   ))}
                 </select>
               </div>
 
-              {/* Dynamic Liquid Reserves account filter */}
-              <div className="space-y-1.5">
-                <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Liquidity node</span>
+              <div className="space-y-1">
+                <span className="text-[11px] font-medium text-text-muted block">Payment Account</span>
                 <select
                   value={paymentFilter}
                   onChange={(e) => setPaymentFilter(e.target.value)}
-                  className="w-full bg-bg-alt border border-border-subtle rounded-xl py-3 px-4 text-[11px] font-bold text-text-main focus:outline-none cursor-pointer hover:border-text-main/20 transition-all italic"
+                  className="w-full bg-bg-alt border border-border-subtle rounded-xl py-2.5 px-3 text-xs font-medium text-text-main focus:outline-none cursor-pointer"
                 >
-                  <option value="all">All Payment Sources</option>
+                  <option value="all">All Accounts</option>
                   {assetAccounts.map(a => (
                     <option key={a.id} value={a.id}>[{a.code}] {a.name}</option>
                   ))}
                 </select>
               </div>
 
-              {/* Search text match */}
-              <div className="space-y-1.5">
-                <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Search description</span>
+              <div className="space-y-1">
+                <span className="text-[11px] font-medium text-text-muted block">Search</span>
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted opacity-40" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                   <input
                     type="text"
                     placeholder="Search expenses..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-bg-alt border border-border-subtle rounded-xl py-3 pl-10 pr-4 text-[11px] font-bold text-text-main focus:outline-none placeholder:text-[10px] placeholder:font-normal placeholder:opacity-50"
+                    className="w-full bg-bg-alt border border-border-subtle rounded-xl py-2.5 pl-9 pr-3 text-xs text-text-main focus:outline-none"
                   />
                 </div>
               </div>
-
             </div>
 
-            {/* Custom Date Range Picker inputs (only when custom time period is checked) */}
             {selectedPeriod === 'custom' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-bg-alt/50 border border-border-subtle p-4 rounded-2xl animate-in slide-in-from-top-2 duration-200 font-mono">
-                <div className="space-y-1.5">
-                  <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Range start boundary</span>
-                  <div className="relative">
-                    <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted opacity-40" />
-                    <input
-                      type="date"
-                      value={customStartDate}
-                      onChange={(e) => setCustomStartDate(e.target.value)}
-                      className="w-full bg-bg-card border border-border-subtle rounded-xl py-2.5 pl-10 pr-4 text-xs font-bold text-text-main focus:outline-none cursor-pointer hover:border-text-main/20 transition-all italic"
-                    />
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-bg-alt/50 border border-border-subtle p-3.5 rounded-xl">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-medium text-text-muted block">From</span>
+                  <input
+                    type="date"
+                    value={customStartDate}
+                    onChange={(e) => setCustomStartDate(e.target.value)}
+                    className="w-full bg-bg-card border border-border-subtle rounded-lg py-2 px-3 text-xs text-text-main focus:outline-none"
+                  />
                 </div>
-
-                <div className="space-y-1.5">
-                  <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block pl-1">Range end boundary</span>
-                  <div className="relative">
-                    <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted opacity-40" />
-                    <input
-                      type="date"
-                      value={customEndDate}
-                      onChange={(e) => setCustomEndDate(e.target.value)}
-                      className="w-full bg-bg-card border border-border-subtle rounded-xl py-2.5 pl-10 pr-4 text-xs font-bold text-text-main focus:outline-none cursor-pointer hover:border-text-main/20 transition-all italic"
-                    />
-                  </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-medium text-text-muted block">To</span>
+                  <input
+                    type="date"
+                    value={customEndDate}
+                    onChange={(e) => setCustomEndDate(e.target.value)}
+                    className="w-full bg-bg-card border border-border-subtle rounded-lg py-2 px-3 text-xs text-text-main focus:outline-none"
+                  />
                 </div>
               </div>
             )}
@@ -877,71 +850,71 @@ export default function Expenses() {
 
           </div>
 
-          {/* LIST RESULTS */}
-          <div className="grid grid-cols-1 gap-5">
-            {filteredExpenses.map((exp, idx) => {
-              const category = accounts.find(a => a.id === exp.expenseAccountId);
-              return (
-                <div 
-                  key={exp.id || idx} 
-                  className="bg-bg-card border border-border-subtle rounded-[24px] p-6 hover:shadow-md transition-all group relative overflow-hidden"
-                >
-                  <div className="absolute top-0 left-0 w-1.5 h-full bg-text-main opacity-20" />
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                    <div className="flex items-start gap-4">
-
-                      {/* Expense item icon */}
-                      <div className="w-11 h-11 rounded-xl bg-bg-alt border border-border-subtle flex items-center justify-center text-text-muted group-hover:bg-text-main group-hover:text-bg-main transition-all shrink-0">
-                        <FileText className="w-5 h-5" />
-                      </div>
-
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[10px] font-mono font-bold text-text-muted opacity-55 uppercase tracking-wide">
-                            #{exp.id?.slice(-8).toUpperCase()}
-                          </span>
-                          <span className="text-[8px] font-bold text-text-muted uppercase tracking-widest px-2.5 py-0.5 rounded-md bg-bg-alt border border-border-subtle font-mono">
-                            Category: {category?.name || 'EXPENSE'}
-                          </span>
-                        </div>
-
-                        {/* Expense text with simple search string highlights */}
-                        <h3 className="text-lg font-bold text-text-main uppercase tracking-tight truncate max-w-[280px] sm:max-w-[420px]">
-                          {exp.description}
-                        </h3>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-6.5 border-t sm:border-t-0 border-border-subtle/40 pt-4 sm:pt-0">
-                      <div className="text-left sm:text-right font-mono">
-                        <p className="text-xl font-bold text-text-main tracking-tighter leading-none font-display">
-                          {formatCurrency(exp.amount, tenant?.currency || 'USD')}
-                        </p>
-                        <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mt-1.5 opacity-60">
-                          Posted: {format(toDate(exp.date), 'dd MMM yyyy')}
-                        </p>
-                      </div>
-
-                      {/* Delete action button */}
-                      <button 
-                        onClick={() => handleDelete(exp.id, exp.description)}
-                        className="p-3.5 rounded-xl bg-bg-alt/75 text-text-muted hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/20 transition-all border border-border-subtle shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Zero matching items placeholder */}
-            {filteredExpenses.length === 0 && (
-              <div className="bg-bg-card border border-dashed border-border-subtle/70 rounded-[32px] p-20 text-center flex flex-col items-center justify-center">
-                <Receipt className="w-12 h-12 text-text-muted opacity-25 mb-4" />
-                <p className="text-xs font-bold uppercase tracking-[0.4em] text-text-muted">Zero matching ledger entries found</p>
-
+          {/* Expenses List */}
+          <div className="bg-bg-card border border-border-subtle rounded-2xl overflow-hidden shadow-xs">
+            {filteredExpenses.length === 0 ? (
+              <div className="p-10 text-center flex flex-col items-center justify-center">
+                <Receipt className="w-10 h-10 text-text-muted opacity-30 mb-2" />
+                <p className="text-xs font-semibold text-text-muted">No matching expenses found</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-bg-alt/70 border-b border-border-subtle text-[11px] font-semibold text-text-muted">
+                      <th className="py-3 px-4">Description</th>
+                      <th className="py-3 px-4 hidden sm:table-cell">Category</th>
+                      <th className="py-3 px-4 hidden md:table-cell">Date</th>
+                      <th className="py-3 px-4 text-right">Amount</th>
+                      <th className="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle text-xs">
+                    {filteredExpenses.map((exp, idx) => {
+                      const category = accounts.find(a => a.id === exp.expenseAccountId);
+                      return (
+                        <tr key={exp.id || idx} className="hover:bg-bg-alt/40 transition-colors group">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-8 h-8 rounded-lg bg-bg-alt border border-border-subtle flex items-center justify-center text-text-muted group-hover:bg-brand-primary group-hover:text-white group-hover:border-brand-primary transition-colors shrink-0">
+                                <FileText className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-semibold text-text-main truncate max-w-[260px] sm:max-w-[360px]">
+                                  {exp.description}
+                                </p>
+                                <p className="text-[11px] text-text-muted sm:hidden">
+                                  {category?.name || 'Expense'} • {format(toDate(exp.date), 'dd MMM yyyy')}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 hidden sm:table-cell text-text-muted">
+                            <span className="px-2 py-0.5 rounded bg-bg-alt border border-border-subtle text-[11px]">
+                              {category?.name || 'Expense'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 hidden md:table-cell font-mono text-text-muted whitespace-nowrap">
+                            {format(toDate(exp.date), 'dd MMM yyyy')}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-semibold text-text-main whitespace-nowrap">
+                            {formatCurrency(exp.amount, tenant?.currency || 'USD')}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(exp.id, exp.description)}
+                              className="p-1.5 rounded-lg text-text-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              title="Delete Expense"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

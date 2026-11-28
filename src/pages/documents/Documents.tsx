@@ -183,69 +183,89 @@ export default function Documents() {
         </div>
       </div>
 
-      {/* Documents Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {filteredDocuments.length === 0 ? (
-          <div className="col-span-full bg-bg-card border border-border-subtle rounded-2xl p-12 text-center text-text-muted">
-            <FolderArchive className="w-10 h-10 mx-auto text-text-muted/40 mb-3" />
-            <p className="font-medium text-xs">No documents uploaded</p>
-
-          </div>
-        ) : (
-          filteredDocuments.map(doc => (
-            <div key={doc.id} className="bg-bg-card border border-border-subtle rounded-xl p-4 shadow-xs hover:border-brand-primary/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="p-2.5 bg-brand-primary/10 text-brand-primary rounded-xl">
-                    <FileText className="w-5 h-5" />
-                  </div>
-                  <span className="px-2 py-0.5 bg-bg-alt text-text-muted rounded text-[10px] font-semibold uppercase tracking-wider border border-border-subtle">
-                    {doc.category}
-                  </span>
-                </div>
-
-                <h3 className="font-semibold text-xs text-text-main mt-3 truncate" title={doc.title}>
-                  {doc.title}
-                </h3>
-                <p className="text-[11px] text-text-muted font-mono truncate mt-0.5">{doc.fileName}</p>
-
-                {doc.linkedEntityName && (
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-text-muted bg-bg-alt/60 px-2 py-1 rounded-lg">
-                    <Paperclip className="w-3 h-3 text-brand-primary" />
-                    <span className="truncate">{doc.linkedEntityName}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between">
-                <span className="text-[10px] text-text-muted">
-                  {doc.uploadedBy || 'System'}
-                </span>
-
-                <div className="flex items-center gap-1">
-                  {doc.fileUrl && doc.fileUrl !== '#' ? (
-                    <a
-                      href={doc.fileUrl}
-                      download={doc.fileName}
-                      className="p-1.5 hover:bg-bg-alt text-brand-primary rounded-lg transition-colors cursor-pointer"
-                      title="Download"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </a>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(doc.id)}
-                    className="p-1.5 hover:bg-bg-alt text-text-muted hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))
-        )}
+      {/* Documents List Table */}
+      <div className="bg-bg-card border border-border-subtle rounded-2xl overflow-hidden shadow-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <th className="py-3 px-4">Document</th>
+                <th className="py-3 px-4">Category</th>
+                <th className="py-3 px-4">Linked To</th>
+                <th className="py-3 px-4">Uploaded By</th>
+                <th className="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle/50 text-xs">
+              {filteredDocuments.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-12 text-center text-text-muted">
+                    <FolderArchive className="w-10 h-10 mx-auto text-text-muted/40 mb-2" />
+                    <p className="font-medium text-xs">No documents uploaded</p>
+                  </td>
+                </tr>
+              ) : (
+                filteredDocuments.map(doc => (
+                  <tr key={doc.id} className="hover:bg-bg-alt/40 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-2 bg-brand-primary/10 text-brand-primary rounded-lg shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-text-main truncate max-w-[260px]" title={doc.title}>
+                            {doc.title}
+                          </p>
+                          <p className="text-[11px] text-text-muted font-mono truncate max-w-[260px]">{doc.fileName}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="px-2 py-0.5 bg-bg-alt text-text-muted rounded text-[10px] font-semibold uppercase tracking-wider border border-border-subtle">
+                        {doc.category}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      {doc.linkedEntityName ? (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-text-main bg-bg-alt/60 px-2 py-0.5 rounded-md">
+                          <Paperclip className="w-3 h-3 text-brand-primary shrink-0" />
+                          <span className="truncate max-w-[180px]">{doc.linkedEntityName}</span>
+                        </span>
+                      ) : (
+                        <span className="text-text-muted">—</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 text-text-muted">
+                      {doc.uploadedBy || 'System'}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="inline-flex items-center justify-end gap-1">
+                        {doc.fileUrl && doc.fileUrl !== '#' ? (
+                          <a
+                            href={doc.fileUrl}
+                            download={doc.fileName}
+                            className="p-1.5 hover:bg-bg-alt text-brand-primary rounded-lg transition-colors cursor-pointer"
+                            title="Download"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </a>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(doc.id)}
+                          className="p-1.5 hover:bg-bg-alt text-text-muted hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Upload Modal */}

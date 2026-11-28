@@ -161,7 +161,7 @@ export default function AIAssistant() {
   const delThread = async (t: Thread) => { if (!memory) return; await memory.deleteThread(t.id); setThreads(await memory.listThreads()); if (t.id === threadId) newChat(); };
 
   if (!tenant || !user) return null;
-  const dot = (state: string) => state === 'ready' ? 'bg-[#3EB780]' : state === 'loading' ? 'bg-[#FFC107] animate-pulse' : state === 'error' ? 'bg-rose-500' : 'bg-slate-300';
+  const dot = (state: string) => state === 'ready' ? 'bg-[#3EB780]' : state === 'loading' ? 'bg-[#FFC107]' : state === 'error' ? 'bg-rose-500' : 'bg-slate-300';
   const pill = (label: string, state: string, pct?: number) => (
     <span className="inline-flex items-center gap-1.5 text-[12px] text-text-muted whitespace-nowrap">
       <span className={cn('w-2 h-2 rounded-full', dot(state))} />{label}{state === 'loading' ? ` ${pct ?? 0}%` : state === 'error' ? ' failed' : ''}

@@ -342,9 +342,9 @@ export default function Equity() {
           <button
             onClick={() => setActiveTab('contribution')}
             className={cn(
-              "px-5 py-2.5 rounded-xl text-[ 17px] font-medium        transition-all flex items-center gap-2  ",
+              "px-5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer",
               activeTab === 'contribution' 
-                ? "bg-brand-emerald text-bg-main shadow-lg" 
+                ? "bg-brand-emerald text-white shadow-sm" 
                 : "text-text-muted hover:text-text-main hover:bg-bg-card"
             )}
           >
@@ -354,9 +354,9 @@ export default function Equity() {
           <button
             onClick={() => setActiveTab('withdrawal')}
             className={cn(
-              "px-5 py-2.5 rounded-xl text-[ 17px] font-medium        transition-all flex items-center gap-2  ",
+              "px-5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer",
               activeTab === 'withdrawal' 
-                ? "bg-brand-rose text-bg-main shadow-lg" 
+                ? "bg-brand-rose text-white shadow-sm" 
                 : "text-text-muted hover:text-text-main hover:bg-bg-card"
             )}
           >
@@ -504,7 +504,7 @@ export default function Equity() {
                 <p className="text-xs font-medium tracking-widest text-text-muted">No Equity Ledger Transactions Active</p>
                 <button
                   onClick={() => setActiveTab('contribution')}
-                  className="mt-6 px-4 py-2 bg-brand-primary text-bg-main text-[ 17px] font-medium     tracking-widest rounded-xl hover:opacity-95 transition-all"
+                  className="mt-6 px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl hover:opacity-95 transition-all cursor-pointer"
                 >
                   Post First Capital Contribution
                 </button>
@@ -658,7 +658,7 @@ export default function Equity() {
               <button
                 type="submit"
                 disabled={isSubmitting || contribAmount <= 0}
-                className="w-full bg-brand-emerald text-bg-main font-medium     tracking-widest py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-xl shadow-brand-emerald/10 disabled:opacity-50   text-[11px]"
+                className="w-full bg-brand-emerald text-white font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-sm disabled:opacity-50 text-xs cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -821,7 +821,7 @@ export default function Equity() {
               <button
                 type="submit"
                 disabled={isSubmitting || drawAmount <= 0}
-                className="w-full bg-brand-rose text-bg-main font-medium     tracking-widest py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-xl shadow-brand-rose/10 disabled:opacity-50   text-[11px]"
+                className="w-full bg-brand-rose text-white font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-sm disabled:opacity-50 text-xs cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -890,13 +890,13 @@ export default function Equity() {
         </div>
       )}
 
-      {/* FOOTER METRICS AND SECURITY AUDIT */}
-      <footer className="mt-40 pt-10 border-t border-border-subtle/35 opacity-70 flex flex-col sm:flex-row justify-between items-center gap-6 text-[ 12px] font-medium     tracking-[0.6em]">
-        <div>Ledger Equity Stream Synchronized</div>
-        <div className="flex items-center gap-4  ">
-          <span>Module: Equity v1.0</span>
-          <div className="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-ping" />
-          <span>Status: Secure</span>
+      {/* FOOTER METRICS */}
+      <footer className="mt-12 pt-6 border-t border-border-subtle/50 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-text-muted">
+        <div>Equity ledger synced</div>
+        <div className="flex items-center gap-3">
+          <span>Equity</span>
+          <div className="w-1.5 h-1.5 rounded-full bg-brand-emerald" />
+          <span>Active</span>
         </div>
       </footer>
     </div>

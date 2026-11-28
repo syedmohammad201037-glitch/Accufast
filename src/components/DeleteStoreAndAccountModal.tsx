@@ -111,7 +111,7 @@ export default function DeleteStoreAndAccountModal({ isOpen, onClose, mode }: De
       <div className="bg-bg-card border border-rose-500/30 rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl space-y-6 relative overflow-hidden my-8">
         
         {/* Top Warning Banner */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 via-red-600 to-rose-500 animate-pulse" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 via-red-600 to-rose-500" />
 
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-4 pt-1">

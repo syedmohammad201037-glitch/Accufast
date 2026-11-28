@@ -1,25 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAccountingStore } from '../../store/useAccountingStore';
 import { useAuthStore } from '../../store/useAuthStore';
-import { useContactStore } from '../../store/useContactStore';
 import { useUIStore } from '../../store/useUIStore';
 import { postJournalEntry } from '../../lib/accounting-engine';
-import { formatCurrency, cn } from '../../lib/utils';
-import { Wallet, ArrowUpCircle, ArrowDownCircle, CheckCircle, Plus } from 'lucide-react';
+import { deduplicateAccounts, isLiquidPaymentAccount, getPaymentBlocker, hasFunds } from '../../lib/account-utils';
+import { cn } from '../../lib/utils';
+import { ArrowUpCircle, ArrowDownCircle, Plus } from 'lucide-react';
 
 interface CashTransactionsProps {
   defaultType?: 'receipt' | 'payment';
 }
 
 export default function CashTransactions({ defaultType = 'receipt' }: CashTransactionsProps) {
-  const { tenant } = useAuthStore();
+  const { tenant, user } = useAuthStore();
   const { accounts, subscribeAccounts } = useAccountingStore();
-  const { contacts, subscribeContacts } = useContactStore();
 
   const [type, setType] = useState<'receipt' | 'payment'>(defaultType);
   const [cashAccountId, setCashAccountId] = useState('');
   const [otherAccountId, setOtherAccountId] = useState('');
-  const [contactId, setContactId] = useState('');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [reference, setReference] = useState(`TX-${Date.now().toString().slice(-6)}`);
@@ -27,16 +25,26 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
 
   useEffect(() => {
     if (tenant?.id) {
-      subscribeAccounts(tenant.id);
-      subscribeContacts(tenant.id);
+      return subscribeAccounts(tenant.id);
     }
-  }, [tenant?.id, subscribeAccounts, subscribeContacts]);
+  }, [tenant?.id, subscribeAccounts]);
+
+  const liquidAccounts = useMemo(
+    () => deduplicateAccounts(accounts).filter(isLiquidPaymentAccount),
+    [accounts]
+  );
+
+  const allActiveAccounts = useMemo(
+    () => deduplicateAccounts(accounts),
+    [accounts]
+  );
 
   useEffect(() => {
-    // Auto-select first cash/bank account
-    const defaultAccount = accounts.find(a => a.name.toLowerCase().includes('cash') || a.code.startsWith('101'));
-    if (defaultAccount && !cashAccountId) setCashAccountId(defaultAccount.id);
-  }, [accounts, cashAccountId]);
+    if (liquidAccounts.length > 0 && !cashAccountId) {
+      const preferred = liquidAccounts.find(hasFunds) || liquidAccounts[0];
+      if (preferred) setCashAccountId(preferred.id);
+    }
+  }, [liquidAccounts, cashAccountId]);
 
   const { addToast } = useUIStore();
 
@@ -44,13 +52,26 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
     e.preventDefault();
     if (!tenant?.id || !cashAccountId || !otherAccountId || !amount) return;
 
+    if (cashAccountId === otherAccountId) {
+      addToast('Settlement account and target account must be different.', 'error');
+      return;
+    }
+
+    const selectedCashAcc = accounts.find(a => a.id === cashAccountId);
+    const blocker = getPaymentBlocker({
+      amount,
+      outgoing: type === 'payment',
+      account: selectedCashAcc
+    });
+    if (blocker) {
+      addToast(blocker, 'error');
+      return;
+    }
+
     setIsProcessing(true);
     const amt = parseFloat(amount);
 
-    // Receipt: Cash/Bank (Debit) & Revenue/Equity/Liability (Credit)
-    // Payment: Expense/Asset/Liability (Debit) & Cash/Bank (Credit)
-
-    const lines = type === 'receipt' 
+    const lines = type === 'receipt'
       ? [
           { accountId: cashAccountId, debit: amt, credit: 0 },
           { accountId: otherAccountId, debit: 0, credit: amt }
@@ -64,54 +85,50 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
       await postJournalEntry(tenant.id, {
         date: new Date(),
         reference,
-        description: `${type.toUpperCase()}: ${description}`,
+        description: `${type === 'receipt' ? 'Receipt' : 'Payment'}: ${description}`,
         lines
-      });
+      }, { id: user?.uid || 'system', email: user?.email || 'system', role: user?.role });
 
       setAmount('');
       setDescription('');
       setReference(`TX-${Date.now().toString().slice(-6)}`);
-      addToast(`${type.toUpperCase()} recorded successfully!`, 'success');
-    } catch (error) {
+      addToast(`${type === 'receipt' ? 'Receipt' : 'Payment'} recorded successfully.`, 'success');
+    } catch (error: any) {
       console.error(error);
-      addToast('Failed to record transaction', 'error');
+      addToast(error?.message || 'Failed to record transaction', 'error');
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const currencyLabel = tenant?.currency || 'USD';
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12 animate-in fade-in duration-300">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-bg-card p-6 rounded-3xl border border-border-subtle shadow-sm">
+    <div className="max-w-4xl mx-auto space-y-5 pb-12 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card p-5 rounded-2xl border border-border-subtle shadow-xs">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              Cash Vouchers
-            </span>
-            <span className="text-xs text-text-muted font-medium">• Direct Receipts & Payments</span>
-          </div>
-          <h1 className="text-2xl font-bold text-text-main tracking-tight uppercase font-display">
+          <span className="text-xs font-medium text-emerald-600">Cash Vouchers</span>
+          <h1 className="text-xl font-semibold text-text-main tracking-tight font-display">
             Cash Transactions
           </h1>
-
         </div>
 
-        <div className="flex bg-bg-alt p-1.5 rounded-xl gap-1 border border-border-subtle shrink-0">
-          <button 
+        <div className="flex bg-bg-alt p-1 rounded-xl gap-1 border border-border-subtle shrink-0">
+          <button
             type="button"
             onClick={() => setType('receipt')}
             className={cn(
-              "px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer",
+              "px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer",
               type === 'receipt' ? "bg-bg-card text-emerald-600 border border-border-subtle shadow-xs" : "text-text-muted hover:text-text-main"
             )}
           >
             Receipt In
           </button>
-          <button 
+          <button
             type="button"
             onClick={() => setType('payment')}
             className={cn(
-              "px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer",
+              "px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer",
               type === 'payment' ? "bg-bg-card text-rose-600 border border-border-subtle shadow-xs" : "text-text-muted hover:text-text-main"
             )}
           >
@@ -120,107 +137,114 @@ export default function CashTransactions({ defaultType = 'receipt' }: CashTransa
         </div>
       </div>
 
-      <div className="bg-bg-card border border-border-subtle rounded-3xl shadow-sm overflow-hidden p-6 md:p-8">
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Settlement Account</label>
-              <select 
-                className="w-full bg-bg-alt border-none rounded-2xl px-5 py-4 font-bold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-sm appearance-none cursor-pointer"
+      <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden p-5 sm:p-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-text-muted block">Cash / Bank Account</label>
+              <select
+                className="w-full bg-bg-alt border border-border-subtle rounded-xl px-4 py-3 font-medium text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-xs cursor-pointer"
                 value={cashAccountId}
                 onChange={e => setCashAccountId(e.target.value)}
                 required
               >
-                {accounts.filter(a => a.name.toLowerCase().includes('cash') || a.code.startsWith('101') || a.name.toLowerCase().includes('bank')).map(a => (
+                <option value="">Select account...</option>
+                {liquidAccounts.map(a => (
                   <option key={a.id} value={a.id}>{a.code} - {a.name}</option>
                 ))}
               </select>
             </div>
 
-            <div className="space-y-4">
-              <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Target Account</label>
-              <select 
-                className="w-full bg-bg-alt border-none rounded-2xl px-5 py-4 font-bold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-sm appearance-none cursor-pointer"
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-text-muted block">Target Account</label>
+              <select
+                className="w-full bg-bg-alt border border-border-subtle rounded-xl px-4 py-3 font-medium text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-xs cursor-pointer"
                 value={otherAccountId}
                 onChange={e => setOtherAccountId(e.target.value)}
                 required
               >
-                <option value="">Select Account...</option>
-                {accounts.map(a => (
+                <option value="">Select account...</option>
+                {allActiveAccounts.filter(a => a.id !== cashAccountId).map(a => (
                   <option key={a.id} value={a.id}>{a.code} - {a.name}</option>
                 ))}
               </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-             <div className="space-y-4">
-               <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Reference Signal</label>
-               <input 
-                 className="w-full bg-bg-alt border-none rounded-2xl px-5 py-4 font-bold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-sm"
-                 value={reference}
-                 onChange={e => setReference(e.target.value)}
-                 required
-               />
-             </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-text-muted block">Reference</label>
+              <input
+                className="w-full bg-bg-alt border border-border-subtle rounded-xl px-4 py-3 font-medium text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-xs"
+                value={reference}
+                onChange={e => setReference(e.target.value)}
+                required
+              />
+            </div>
 
-             <div className="space-y-4">
-               <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Amount</label>
-               <div className="relative">
-                 <span className="absolute left-5 top-1/2 -translate-y-1/2 font-bold text-text-muted opacity-40">PKR</span>
-                 <input 
-                   type="number"
-                   step="0.01"
-                   className="w-full bg-bg-alt border-none rounded-2xl pl-16 pr-5 py-4 font-bold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-lg tracking-tight"
-                   placeholder="0.00"
-                   value={amount}
-                   onChange={e => setAmount(e.target.value)}
-                   required
-                 />
-               </div>
-             </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-text-muted block">Amount ({currencyLabel})</label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-text-muted">{currencyLabel}</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  className="w-full bg-bg-alt border border-border-subtle rounded-xl pl-14 pr-4 py-3 font-semibold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-sm font-mono"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={e => setAmount(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-4">
-            <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Narrative / Description</label>
-            <textarea 
-              className="w-full bg-bg-alt border-none rounded-2xl px-5 py-4 font-bold text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-sm h-32"
-              placeholder="Record the purpose of this settlement..."
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-text-muted block">Description</label>
+            <textarea
+              className="w-full bg-bg-alt border border-border-subtle rounded-xl px-4 py-3 font-medium text-text-main focus:ring-2 focus:ring-brand-primary transition-all text-xs h-24 resize-none"
+              placeholder="Enter transaction details..."
               value={description}
               onChange={e => setDescription(e.target.value)}
               required
             />
           </div>
 
-          <button 
+          <button
             type="submit"
             disabled={isProcessing}
-            className={`w-full py-5 rounded-2xl font-bold uppercase tracking-widest text-white shadow-2xl transition-all flex items-center justify-center gap-3 ${type === 'receipt' ? 'bg-emerald-600 shadow-emerald-200/50 hover:bg-emerald-500' : 'bg-red-600 shadow-red-200/50 hover:bg-red-500'} disabled:opacity-50`}
+            className={cn(
+              "w-full py-3.5 rounded-xl font-semibold text-xs text-white transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50",
+              type === 'receipt' ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'
+            )}
           >
-            {type === 'receipt' ? <ArrowUpCircle className="w-5 h-5" /> : <ArrowDownCircle className="w-5 h-5" />}
-            {isProcessing ? 'SYNCHRONIZING...' : `EXECUTE ${type.toUpperCase()}`}
+            {type === 'receipt' ? <ArrowUpCircle className="w-4 h-4" /> : <ArrowDownCircle className="w-4 h-4" />}
+            {isProcessing ? 'Saving...' : type === 'receipt' ? 'Record Receipt' : 'Record Payment'}
           </button>
         </form>
       </div>
 
-      <div className="mt-8 grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
-          { label: 'Bank Interest', icon: Plus },
-          { label: 'Owner Capital', icon: Plus },
-          { label: 'Loan Repayment', icon: Plus }
+          { label: 'Bank Interest' },
+          { label: 'Owner Capital' },
+          { label: 'Loan Repayment' }
         ].map(sh => (
-          <button 
+          <button
             key={sh.label}
+            type="button"
             onClick={() => setDescription(sh.label)}
-            className="p-4 bg-bg-card border border-border-subtle rounded-2xl flex items-center gap-3 hover:border-brand-primary transition-all group shadow-sm"
+            className="p-3.5 bg-bg-card border border-border-subtle rounded-xl flex items-center gap-2.5 hover:border-brand-primary transition-all group shadow-xs cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-lg bg-bg-alt flex items-center justify-center group-hover:bg-brand-primary group-hover:text-(--on-primary) transition-all text-text-muted">
-              <sh.icon className="w-4 h-4" />
+            <div className="w-7 h-7 rounded-lg bg-bg-alt flex items-center justify-center group-hover:bg-brand-primary group-hover:text-white transition-all text-text-muted">
+              <Plus className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider group-hover:text-text-main">{sh.label}</span>
+            <span className="text-xs font-medium text-text-muted group-hover:text-text-main">{sh.label}</span>
           </button>
         ))}
       </div>
     </div>
   );
 }
+

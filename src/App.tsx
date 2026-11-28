@@ -275,13 +275,23 @@ function AuthGuard({ children, pageId, moduleId, requireGlobalAdmin }: AuthGuard
     );
   }
 
+  // 5b. Suspended Workspace Check
+  if (!isGlobalAdmin && (tenant as any)?.isSuspended === true) {
+    return (
+      <AccessDenied
+        pageId="tenant"
+        message="This business workspace has been suspended by the platform administrator."
+      />
+    );
+  }
+
   // 6. Role & Page Permission Enforcement
-  if (pageId && !hasPagePermission(user, pageId)) {
+  if (!isGlobalAdmin && pageId && !hasPagePermission(user, pageId)) {
     return <AccessDenied pageId={pageId} />;
   }
 
   // 7. Canonical Module Entitlement Enforcement (prevents URL-based circumvention)
-  if (moduleId && tenant) {
+  if (!isGlobalAdmin && moduleId && tenant) {
     if (!isModuleActive(tenant, moduleId)) {
       return <AccessDenied pageId={pageId || moduleId} isModuleDisabled={true} />;
     }

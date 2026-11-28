@@ -874,7 +874,7 @@ export default function Settings() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-medium text-text-muted">Real-time PDF Preview</span>
-                  <span className="inline-block w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                  <span className="inline-block w-2 h-2 bg-emerald-500 rounded-full" />
                 </div>
                 <hr className="border-border-subtle mb-6" />
 

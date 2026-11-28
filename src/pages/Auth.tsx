@@ -29,6 +29,7 @@ import { Link } from 'react-router-dom';
 import { AuthShell, AuthTitle, ErrorNote, Field, OrDivider, PrimaryBtn, SocialRow } from '../components/auth/AuthShell';
 import TwoStep from './auth/TwoStep';
 import { authErrorMessage, mfaResolverFrom, sendVerification } from '../lib/auth-flows';
+import { isMainAdminIdentity } from '../lib/admin-config';
 
 const googleProvider = new GoogleAuthProvider();
 const facebookProvider = new FacebookAuthProvider();
@@ -245,6 +246,10 @@ export default function Auth() {
       handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
     }
 
+    if (isMainAdminIdentity(user.email, user.emailVerified)) {
+      useAuthStore.getState().setAdminViewMode('global');
+    }
+
     // Re-initialize auth store
     init();
     navigate('/app');
@@ -269,6 +274,9 @@ export default function Auth() {
         }
         await finalizeUserCreation(user, username || user.displayName || 'New User');
       } else {
+        if (isMainAdminIdentity(user.email, user.emailVerified)) {
+          useAuthStore.getState().setAdminViewMode('global');
+        }
         init();
         navigate('/app');
       }
@@ -301,6 +309,9 @@ export default function Auth() {
     if (!snap.exists() || !snap.data()?.tenantId) {
       await finalizeUserCreation(cred.user, cred.user.displayName || (cred.user.email || 'user').split('@')[0]);
     } else {
+      if (isMainAdminIdentity(cred.user.email, cred.user.emailVerified)) {
+        useAuthStore.getState().setAdminViewMode('global');
+      }
       init();
       navigate('/app');
     }
@@ -343,8 +354,11 @@ export default function Auth() {
         if (!userSnap.exists() || !userSnap.data()?.tenantId) {
           await finalizeUserCreation(result.user, result.user.displayName || email.split('@')[0]);
         } else {
+          if (isMainAdminIdentity(result.user.email, result.user.emailVerified)) {
+            useAuthStore.getState().setAdminViewMode('global');
+          }
           init();
-          navigate('/');
+          navigate('/app');
         }
       }
     } catch (error: any) {

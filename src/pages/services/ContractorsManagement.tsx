@@ -20,6 +20,7 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUIStore } from '../../store/useUIStore';
 import { formatCurrency, generateSecureCode } from '../../lib/utils';
+import { recordContractorPurchaseBill } from '../../lib/accounting-engine';
 import { useNavigate } from 'react-router-dom';
 import UniversalDataImporterModal from '../../components/UniversalDataImporterModal';
 import { db } from '../../lib/firebase';
@@ -50,7 +51,7 @@ interface ContractorRecord {
 }
 
 export default function ContractorsManagement() {
-  const { tenant } = useAuthStore();
+  const { tenant, user } = useAuthStore();
   const { addToast } = useUIStore();
   const navigate = useNavigate();
 
@@ -153,37 +154,20 @@ export default function ContractorsManagement() {
   };
 
   const handleRecordBill = async (c: ContractorRecord) => {
-    if (!tenant?.id) return;
+    if (!tenant?.id || !user) return;
     try {
       const billNumber = generateSecureCode('BILL', 6);
-      const certAmount = c.certifiedWork > c.paidAmount ? (c.certifiedWork - c.paidAmount) : (c.contractValue > 0 ? c.contractValue * 0.2 : 5000);
-      const billRef = doc(collection(db, 'tenants', tenant.id, 'bills'));
-      await setDoc(billRef, {
-        id: billRef.id,
+      const certAmount = Number((c.certifiedWork > c.paidAmount ? (c.certifiedWork - c.paidAmount) : (c.contractValue > 0 ? c.contractValue * 0.2 : 5000)).toFixed(2));
+      await recordContractorPurchaseBill(tenant.id, {
+        contractorId: c.id,
+        contractorName: c.contractorName,
         billNumber,
-        vendorName: c.contractorName,
-        vendorId: c.id,
-        date: serverTimestamp(),
-        dueDate: new Date(Date.now() + 30 * 86400000).toISOString(),
-        items: [
-          {
-            description: `${c.trade} certified progress claim on ${c.activeProject}`,
-            quantity: 1,
-            unitPrice: certAmount,
-            total: certAmount
-          }
-        ],
-        subtotal: certAmount,
-        tax: 0,
-        total: certAmount,
-        amountPaid: 0,
-        balance: certAmount,
-        status: 'unpaid',
-        notes: `Subcontractor progress bill for ${c.contactPerson} (${c.trade})`,
-        createdAt: serverTimestamp()
-      });
+        description: `${c.trade} certified progress claim on ${c.activeProject}`,
+        amount: certAmount,
+        notes: `Subcontractor progress bill for ${c.contactPerson} (${c.trade})`
+      }, { id: user.uid, email: user.email || '' });
 
-      addToast?.(`AP Bill #${billNumber} generated for ${c.contractorName} ($${certAmount.toLocaleString()})!`, 'success');
+      addToast?.(`Bill #${billNumber} posted to Purchases & Ledger for ${c.contractorName}.`, 'success');
       navigate('/app/purchases/bills');
     } catch (err: any) {
       addToast?.(`Failed to create bill: ${err.message}`, 'error');

@@ -139,7 +139,7 @@ export default function SlideToPay({
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-12 z-0">
           <span className="text-[11px] font-bold uppercase tracking-wider text-text-main flex items-center gap-2">
             {isProcessing ? (
-              <span className="inline-flex items-center gap-1.5 animate-pulse text-brand-primary">
+              <span className="inline-flex items-center gap-1.5 text-brand-primary">
                 Processing Transaction...
               </span>
             ) : isSuccess ? (

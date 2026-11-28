@@ -90,7 +90,7 @@ export default function JournalEntries() {
           </button>
           <button 
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-2 bg-brand-primary text-bg-main px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all shadow-md cursor-pointer"
+            className="flex items-center gap-2 bg-brand-primary text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all shadow-md cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>New Journal Entry</span>
@@ -262,7 +262,7 @@ export default function JournalEntries() {
                   <div className="flex flex-col md:flex-row items-center justify-between gap-10">
                     <div className={cn(
                       "flex items-center gap-4 text-[11px] font-bold uppercase tracking-widest px-8 py-4 rounded-[24px] border shadow-sm transition-all",
-                      isBalanced ? "bg-brand-emerald/10 border-brand-emerald/30 text-brand-emerald" : "bg-brand-rose/10 border-brand-rose/30 text-brand-rose animate-pulse"
+                      isBalanced ? "bg-brand-emerald/10 border-brand-emerald/30 text-brand-emerald" : "bg-brand-rose/10 border-brand-rose/30 text-brand-rose"
                     )}>
                        <div className={cn("w-3 h-3 rounded-full shadow-[0_0_8px_currentColor]", isBalanced ? "bg-brand-emerald" : "bg-brand-rose")} />
                        {isBalanced ? "Equation Balanced: STABLE" : "Equation Inequality: UNSTABLE"}
@@ -327,7 +327,7 @@ export default function JournalEntries() {
                 )}
 
                 {entry.status === 'draft' && entry.approvalStatus === 'pending' && (
-                  <div className="flex items-center gap-3 px-5 py-2.5 bg-brand-accent/10 border border-brand-accent/30 rounded-2xl text-[10px] font-bold uppercase text-brand-accent tracking-widest shadow-sm animate-pulse">
+                  <div className="flex items-center gap-3 px-5 py-2.5 bg-brand-accent/10 border border-brand-accent/30 rounded-2xl text-[10px] font-bold uppercase text-brand-accent tracking-widest shadow-sm">
                     <Clock className="w-4 h-4" />
                     Pending_Sync
                   </div>
@@ -465,7 +465,7 @@ export default function JournalEntries() {
         ))}
         {entries.length === 0 && (
           <div className="flex flex-col items-center justify-center p-32 bg-bg-card border-4 border-dashed border-border-subtle rounded-[80px] shadow-inner">
-            <BookOpen className="w-24 h-24 text-text-muted/10 mb-8 stroke-[1] animate-pulse" />
+            <BookOpen className="w-24 h-24 text-text-muted/10 mb-8 stroke-[1]" />
             <div className="text-center">
                <p className="text-2xl font-bold text-text-muted uppercase tracking-widest opacity-20">Idle Ledger</p>
                <p className="text-[12px] font-bold text-text-muted uppercase tracking-widest mt-4 opacity-40">No mutations detected in active fiscal grid.</p>

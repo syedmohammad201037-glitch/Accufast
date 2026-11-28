@@ -4379,9 +4379,10 @@ export async function recordPropertyRentInvoice(
       revRef = res.ref;
     }
 
-    const invRef = doc(collection(db, `tenants/${tenantId}/invoices`));
+    const invRef = doc(collection(db, `tenants/${tenantId}/sales`));
     const invId = invRef.id;
     const invNumber = `RENT-${rentData.unitNumber}-${Date.now().toString().slice(-4)}`;
+    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
 
     transaction.set(invRef, {
       id: invId,
@@ -4394,19 +4395,29 @@ export async function recordPropertyRentInvoice(
         {
           name: `Monthly Rent: Unit ${rentData.unitNumber} (${rentData.propertyName})`,
           quantity: 1,
+          price: rentData.rentAmount,
           rate: rentData.rentAmount,
+          subtotal: rentData.rentAmount,
           amount: rentData.rentAmount
         }
       ],
       subtotal: rentData.rentAmount,
+      taxAmount: 0,
+      discountAmount: 0,
+      totalAmount: rentData.rentAmount,
       total: rentData.rentAmount,
+      totalPaid: 0,
+      amountPaid: 0,
       paidAmount: 0,
+      amountDue: rentData.rentAmount,
+      paymentMethod: 'credit',
+      paymentStatus: 'unpaid',
       status: 'pending',
+      journalEntryId: journalRef.id,
       sourceModule: 'realestate',
       createdAt: serverTimestamp()
     });
 
-    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
     const lines = [
       {
         accountId: arAcc.id,
@@ -4446,7 +4457,7 @@ export async function recordPropertyRentInvoice(
       updatedAt: serverTimestamp()
     });
 
-    const revInc = ['liability', 'equity', 'revenue'].includes(revAcc.type) ? rentData.rentAmount : -rentData.rentAmount;
+    const revInc = ['liability', 'equity', 'income', 'revenue'].includes(revAcc.type) ? rentData.rentAmount : -rentData.rentAmount;
     transaction.update(revRef, {
       balance: increment(Number(revInc.toFixed(2))),
       updatedAt: serverTimestamp()
@@ -4483,11 +4494,33 @@ export async function recordMembershipInvoice(
   return await runTransaction(db, async (transaction) => {
     await verifyPeriodLock(transaction, tenantId, new Date());
 
-    const { ref: paymentAccRef, data: paymentAcc } = await resolveAccountDoc(
-      transaction,
-      tenantId,
-      membershipData.accountId || (membershipData.paymentMethod === 'cash' ? '1010' : '1020')
-    );
+    let paymentAccRef: any = null;
+    let paymentAcc: any = null;
+    if (membershipData.accountId) {
+      const res = await resolveAccountDoc(transaction, tenantId, membershipData.accountId);
+      paymentAccRef = res.ref;
+      paymentAcc = res.data;
+    } else if (membershipData.paymentMethod === 'cash') {
+      try {
+        const res = await resolveAccountDoc(transaction, tenantId, '1001');
+        paymentAccRef = res.ref;
+        paymentAcc = res.data;
+      } catch {
+        const res = await resolveAccountDoc(transaction, tenantId, '1000');
+        paymentAccRef = res.ref;
+        paymentAcc = res.data;
+      }
+    } else {
+      try {
+        const res = await resolveAccountDoc(transaction, tenantId, '1010');
+        paymentAccRef = res.ref;
+        paymentAcc = res.data;
+      } catch {
+        const res = await resolveAccountDoc(transaction, tenantId, '1020');
+        paymentAccRef = res.ref;
+        paymentAcc = res.data;
+      }
+    }
 
     let revAcc: any = null;
     let revRef: any = null;
@@ -4501,9 +4534,10 @@ export async function recordMembershipInvoice(
       revRef = res.ref;
     }
 
-    const invRef = doc(collection(db, `tenants/${tenantId}/invoices`));
+    const invRef = doc(collection(db, `tenants/${tenantId}/sales`));
     const invId = invRef.id;
     const invNumber = `MEM-INV-${Date.now().toString().slice(-6)}`;
+    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
 
     transaction.set(invRef, {
       id: invId,
@@ -4514,26 +4548,35 @@ export async function recordMembershipInvoice(
       dueDate: serverTimestamp(),
       items: [
         {
-          name: `Gym Membership: ${membershipData.planName}`,
+          name: `Membership: ${membershipData.planName}`,
           quantity: 1,
+          price: membershipData.amount,
           rate: membershipData.amount,
+          subtotal: membershipData.amount,
           amount: membershipData.amount
         }
       ],
       subtotal: membershipData.amount,
+      taxAmount: 0,
+      discountAmount: 0,
+      totalAmount: membershipData.amount,
       total: membershipData.amount,
+      totalPaid: membershipData.amount,
+      amountPaid: membershipData.amount,
       paidAmount: membershipData.amount,
+      amountDue: 0,
       status: 'paid',
-      paymentMethod: membershipData.paymentMethod,
+      paymentStatus: 'paid',
+      paymentMethod: membershipData.paymentMethod === 'cash' ? 'cash' : 'bank',
+      journalEntryId: journalRef.id,
       sourceModule: 'memberships',
       createdAt: serverTimestamp()
     });
 
-    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
     const lines = [
       {
         accountId: paymentAcc.id,
-        accountCode: paymentAcc.code || '1010',
+        accountCode: paymentAcc.code || (membershipData.paymentMethod === 'cash' ? '1001' : '1010'),
         accountName: paymentAcc.name,
         debit: Number(membershipData.amount.toFixed(2)),
         credit: 0,
@@ -4570,7 +4613,7 @@ export async function recordMembershipInvoice(
       updatedAt: serverTimestamp()
     });
 
-    const revInc = ['liability', 'equity', 'revenue'].includes(revAcc.type) ? membershipData.amount : -membershipData.amount;
+    const revInc = ['liability', 'equity', 'income', 'revenue'].includes(revAcc.type) ? membershipData.amount : -membershipData.amount;
     transaction.update(revRef, {
       balance: increment(Number(revInc.toFixed(2))),
       updatedAt: serverTimestamp()
@@ -4583,6 +4626,662 @@ export async function recordMembershipInvoice(
     });
 
     return { invoiceId: invId, journalId: journalRef.id };
+  });
+}
+
+/**
+ * Atomic standalone Sales Return (when not tied to a single existing sale document, or direct walk-in return).
+ * Saves salesReturn, restocks inventory, posts balanced double-entry journal, updates GL & contact balances.
+ */
+export async function recordStandaloneSaleReturn(
+  tenantId: string,
+  data: {
+    returnNumber: string;
+    customerId?: string;
+    customerName?: string;
+    originalInvoiceNumber?: string;
+    items: Array<{
+      productId: string;
+      name: string;
+      sku?: string;
+      barcode?: string;
+      quantity: number;
+      unitPrice: number;
+      costPrice?: number;
+      subtotal: number;
+      reason?: string;
+      condition?: string;
+      unitMultiplier?: number;
+      baseQuantity?: number;
+    }>;
+    refundMethod: 'cash' | 'bank' | 'store_credit' | 'customer_balance';
+    refundAccountId?: string;
+    restockInventory: boolean;
+    notes?: string;
+  },
+  user: { id: string; email: string }
+) {
+  const totalRefundAmount = Number(
+    data.items.reduce((sum, it) => sum + Number(it.subtotal || it.quantity * it.unitPrice || 0), 0).toFixed(2)
+  );
+  if (totalRefundAmount <= 0) throw new Error('Return total must be greater than zero.');
+
+  return await runTransaction(db, async (transaction) => {
+    await verifyPeriodLock(transaction, tenantId, new Date());
+
+    const tenantSnap = await transaction.get(doc(db, `tenants/${tenantId}`));
+    const tenant = tenantSnap.data();
+
+    const salesAccRes = await resolveAccountDoc(transaction, tenantId, tenant?.posSalesAccountId || '4000');
+    const invAccRes = await resolveAccountDoc(transaction, tenantId, tenant?.posInventoryAccountId || '1200');
+    const cogsAccId = await resolveCogsAccountId(tenantId, tenant);
+    const cogsAccRes = await resolveAccountDoc(transaction, tenantId, cogsAccId);
+
+    let refundAccRes: { ref: any; data: Account };
+    if (data.refundMethod === 'cash') {
+      refundAccRes = await resolveAccountDoc(transaction, tenantId, data.refundAccountId || tenant?.posCashAccountId || '1001');
+      assertSufficientFunds(refundAccRes.data, totalRefundAmount);
+    } else if (data.refundMethod === 'bank') {
+      refundAccRes = await resolveAccountDoc(transaction, tenantId, data.refundAccountId || tenant?.posBankAccountId || '1010');
+      assertSufficientFunds(refundAccRes.data, totalRefundAmount);
+    } else {
+      refundAccRes = await resolveAccountDoc(transaction, tenantId, tenant?.posReceivableAccountId || '1100');
+    }
+
+    const productSnapshots: Record<string, { ref: any; data: Product }> = {};
+    if (data.restockInventory) {
+      for (const it of data.items) {
+        if (it.productId && it.condition !== 'damaged_scrap' && !productSnapshots[it.productId]) {
+          const prodRef = doc(db, `tenants/${tenantId}/products`, it.productId);
+          const prodSnap = await transaction.get(prodRef);
+          if (prodSnap.exists()) {
+            productSnapshots[it.productId] = { ref: prodRef, data: prodSnap.data() as Product };
+          }
+        }
+      }
+    }
+
+    let customerRef: any = null;
+    let customerSnap: any = null;
+    if (data.customerId && (data.refundMethod === 'customer_balance' || data.refundMethod === 'store_credit')) {
+      customerRef = doc(db, `tenants/${tenantId}/contacts`, data.customerId);
+      customerSnap = await transaction.get(customerRef);
+    }
+
+    const lines: JournalLine[] = [
+      {
+        accountId: salesAccRes.data.id,
+        debit: totalRefundAmount,
+        credit: 0,
+        description: `Sales Return Revenue Reversal (${data.returnNumber})`
+      },
+      {
+        accountId: refundAccRes.data.id,
+        debit: 0,
+        credit: totalRefundAmount,
+        description: `Sales Return Refund (${data.refundMethod.replace('_', ' ')})`
+      }
+    ];
+
+    let totalReturnedCogs = 0;
+    const returnDocRef = doc(collection(db, `tenants/${tenantId}/salesReturns`));
+
+    if (data.restockInventory) {
+      for (const it of data.items) {
+        if (it.productId && it.condition !== 'damaged_scrap' && productSnapshots[it.productId]) {
+          const prod = productSnapshots[it.productId];
+          const prodData = prod.data;
+          const multiplier = it.unitMultiplier || (prodData as any).unitMultiplier || 1;
+          const baseQty = it.baseQuantity !== undefined
+            ? Number(it.baseQuantity)
+            : Number((it.quantity * multiplier).toFixed(4));
+          const unitCost = Number(it.costPrice ?? prodData.cost ?? 0);
+          const currentStock = prodData.stockLevel || 0;
+          const newStock = currentStock + baseQty;
+
+          const currentTotalValue = currentStock * (prodData.cost || 0);
+          const newTotalValue = currentTotalValue + (baseQty * unitCost);
+          const updatedCost = newStock > 0 ? Number((newTotalValue / newStock).toFixed(4)) : unitCost;
+
+          totalReturnedCogs = Number((totalReturnedCogs + (baseQty * unitCost)).toFixed(2));
+
+          transaction.update(prod.ref, {
+            stockLevel: newStock,
+            cost: updatedCost,
+            updatedAt: serverTimestamp()
+          });
+
+          await recordStockMovement(transaction, tenantId, {
+            productId: it.productId,
+            type: 'return',
+            quantity: baseQty,
+            unitCost,
+            referenceId: returnDocRef.id,
+            reason: `Sales Return: ${it.reason || 'Restock'}`,
+            userId: user.id || 'system',
+            previousStock: currentStock,
+            newStock,
+            skipProductStockUpdate: true
+          }, { ...prodData, stockLevel: newStock, cost: updatedCost });
+        }
+      }
+
+      if (totalReturnedCogs > 0) {
+        lines.push({
+          accountId: invAccRes.data.id,
+          debit: totalReturnedCogs,
+          credit: 0,
+          description: `Inventory Restored (${data.returnNumber})`
+        });
+        lines.push({
+          accountId: cogsAccRes.data.id,
+          debit: 0,
+          credit: totalReturnedCogs,
+          description: `COGS Reversal (${data.returnNumber})`
+        });
+      }
+    }
+
+    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
+    transaction.set(journalRef, {
+      id: journalRef.id,
+      date: serverTimestamp(),
+      entryNumber: `JV-${data.returnNumber}`,
+      reference: data.originalInvoiceNumber || data.returnNumber,
+      description: `Sales Return - ${data.returnNumber} (${data.customerName || 'Walk-in Customer'})`,
+      lines,
+      status: 'posted',
+      approvalStatus: 'approved',
+      isAutoGenerated: true,
+      sourceModule: 'sales_returns',
+      sourceId: returnDocRef.id,
+      createdAt: serverTimestamp()
+    });
+
+    const accResMap: Record<string, { ref: any; data: Account }> = {
+      [salesAccRes.data.id]: salesAccRes,
+      [refundAccRes.data.id]: refundAccRes,
+      [invAccRes.data.id]: invAccRes,
+      [cogsAccRes.data.id]: cogsAccRes
+    };
+    const netDeltaByAcc: Record<string, number> = {};
+    for (const line of lines) {
+      const acc = accResMap[line.accountId];
+      if (!acc) continue;
+      const debitInc = ['asset', 'expense'].includes(acc.data.type);
+      const change = debitInc ? (line.debit - line.credit) : (line.credit - line.debit);
+      netDeltaByAcc[line.accountId] = Number(((netDeltaByAcc[line.accountId] || 0) + change).toFixed(2));
+    }
+    for (const [accId, delta] of Object.entries(netDeltaByAcc)) {
+      if (delta !== 0 && accResMap[accId]) {
+        transaction.update(accResMap[accId].ref, {
+          balance: increment(delta),
+          updatedAt: serverTimestamp()
+        });
+      }
+    }
+
+    if (customerSnap && customerSnap.exists()) {
+      transaction.update(customerRef, {
+        balance: increment(-totalRefundAmount),
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    transaction.set(returnDocRef, {
+      id: returnDocRef.id,
+      returnNumber: data.returnNumber,
+      date: new Date(),
+      customerId: data.customerId || null,
+      customerName: data.customerName || 'Walk-in Customer',
+      originalInvoiceNumber: data.originalInvoiceNumber || null,
+      items: data.items,
+      subtotal: totalRefundAmount,
+      taxAmount: 0,
+      totalRefundAmount,
+      refundMethod: data.refundMethod,
+      refundStatus: 'completed',
+      restockInventory: data.restockInventory,
+      journalEntryId: journalRef.id,
+      notes: data.notes || null,
+      createdBy: user.id,
+      createdAt: serverTimestamp()
+    });
+
+    await logAuditAction(transaction, tenantId, user, 'SALES_RETURN_RECORDED', {
+      returnNumber: data.returnNumber,
+      totalRefundAmount,
+      refundMethod: data.refundMethod
+    });
+
+    return { returnId: returnDocRef.id, journalId: journalRef.id };
+  });
+}
+
+/**
+ * Atomic standalone Purchase Return / Debit Note.
+ * Saves purchaseReturn, deducts stock, posts balanced double-entry journal, updates GL & supplier balances.
+ */
+export async function recordStandalonePurchaseReturn(
+  tenantId: string,
+  data: {
+    debitNoteNumber: string;
+    supplierId?: string;
+    supplierName?: string;
+    originalBillNumber?: string;
+    items: Array<{
+      productId: string;
+      name: string;
+      sku?: string;
+      barcode?: string;
+      quantity: number;
+      unitPrice: number;
+      costPrice?: number;
+      subtotal: number;
+      unitMultiplier?: number;
+      baseQuantity?: number;
+    }>;
+    refundMethod: 'cash' | 'bank' | 'vendor_credit' | 'payable_deduction';
+    refundAccountId?: string;
+    deductInventory: boolean;
+    notes?: string;
+  },
+  user: { id: string; email: string }
+) {
+  const totalReturnAmount = Number(
+    data.items.reduce((sum, it) => sum + Number(it.subtotal || it.quantity * it.unitPrice || 0), 0).toFixed(2)
+  );
+  if (totalReturnAmount <= 0) throw new Error('Debit note value must be greater than zero.');
+
+  return await runTransaction(db, async (transaction) => {
+    await verifyPeriodLock(transaction, tenantId, new Date());
+
+    const tenantSnap = await transaction.get(doc(db, `tenants/${tenantId}`));
+    const tenant = tenantSnap.data();
+
+    const invAccRes = await resolveAccountDoc(transaction, tenantId, tenant?.posInventoryAccountId || '1200');
+    let settleAccRes: { ref: any; data: Account };
+    if (data.refundMethod === 'cash') {
+      settleAccRes = await resolveAccountDoc(transaction, tenantId, data.refundAccountId || tenant?.posCashAccountId || '1001');
+    } else if (data.refundMethod === 'bank') {
+      settleAccRes = await resolveAccountDoc(transaction, tenantId, data.refundAccountId || tenant?.posBankAccountId || '1010');
+    } else {
+      settleAccRes = await resolveAccountDoc(transaction, tenantId, tenant?.posApAccountId || '2000');
+    }
+
+    const productSnapshots: Record<string, { ref: any; data: Product }> = {};
+    if (data.deductInventory) {
+      for (const it of data.items) {
+        if (it.productId && !productSnapshots[it.productId]) {
+          const prodRef = doc(db, `tenants/${tenantId}/products`, it.productId);
+          const prodSnap = await transaction.get(prodRef);
+          if (prodSnap.exists()) {
+            productSnapshots[it.productId] = { ref: prodRef, data: prodSnap.data() as Product };
+          }
+        }
+      }
+    }
+
+    let supplierRef: any = null;
+    let supplierSnap: any = null;
+    if (data.supplierId && (data.refundMethod === 'payable_deduction' || data.refundMethod === 'vendor_credit')) {
+      supplierRef = doc(db, `tenants/${tenantId}/contacts`, data.supplierId);
+      supplierSnap = await transaction.get(supplierRef);
+    }
+
+    const returnDocRef = doc(collection(db, `tenants/${tenantId}/purchaseReturns`));
+
+    if (data.deductInventory) {
+      for (const it of data.items) {
+        if (it.productId && productSnapshots[it.productId]) {
+          const prod = productSnapshots[it.productId];
+          const prodData = prod.data;
+          const multiplier = it.unitMultiplier || (prodData as any).unitMultiplier || 1;
+          const baseQty = it.baseQuantity !== undefined
+            ? Number(it.baseQuantity)
+            : Number((it.quantity * multiplier).toFixed(4));
+          const currentStock = prodData.stockLevel || 0;
+          const newStock = Math.max(0, currentStock - baseQty);
+          const itemCost = Number(it.costPrice ?? it.unitPrice ?? prodData.cost ?? 0);
+
+          const currentStockValue = currentStock * (prodData.cost || 0);
+          const reducedValue = Math.max(0, currentStockValue - (baseQty * itemCost));
+          const updatedCost = newStock > 0 ? Number((reducedValue / newStock).toFixed(4)) : (prodData.cost || 0);
+
+          transaction.update(prod.ref, {
+            stockLevel: newStock,
+            cost: updatedCost,
+            updatedAt: serverTimestamp()
+          });
+
+          await recordStockMovement(transaction, tenantId, {
+            productId: it.productId,
+            type: 'return',
+            quantity: -baseQty,
+            unitCost: itemCost,
+            referenceId: returnDocRef.id,
+            reason: `Purchase Return: Debit Note ${data.debitNoteNumber}`,
+            userId: user.id || 'system',
+            previousStock: currentStock,
+            newStock,
+            skipProductStockUpdate: true
+          }, { ...prodData, stockLevel: newStock, cost: updatedCost });
+        }
+      }
+    }
+
+    const lines: JournalLine[] = [
+      {
+        accountId: settleAccRes.data.id,
+        debit: totalReturnAmount,
+        credit: 0,
+        description: `Purchase Return Settlement (${data.refundMethod.replace('_', ' ')})`
+      },
+      {
+        accountId: invAccRes.data.id,
+        debit: 0,
+        credit: totalReturnAmount,
+        description: `Inventory Reduction (${data.debitNoteNumber})`
+      }
+    ];
+
+    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
+    transaction.set(journalRef, {
+      id: journalRef.id,
+      date: serverTimestamp(),
+      entryNumber: `JV-${data.debitNoteNumber}`,
+      reference: data.originalBillNumber || data.debitNoteNumber,
+      description: `Purchase Return - ${data.debitNoteNumber} (${data.supplierName || 'Vendor'})`,
+      lines,
+      status: 'posted',
+      approvalStatus: 'approved',
+      isAutoGenerated: true,
+      sourceModule: 'purchase_returns',
+      sourceId: returnDocRef.id,
+      createdAt: serverTimestamp()
+    });
+
+    const settleDebitInc = ['asset', 'expense'].includes(settleAccRes.data.type);
+    const settleChange = settleDebitInc ? totalReturnAmount : -totalReturnAmount;
+    transaction.update(settleAccRes.ref, {
+      balance: increment(Number(settleChange.toFixed(2))),
+      updatedAt: serverTimestamp()
+    });
+    transaction.update(invAccRes.ref, {
+      balance: increment(-totalReturnAmount),
+      updatedAt: serverTimestamp()
+    });
+
+    if (supplierSnap && supplierSnap.exists()) {
+      transaction.update(supplierRef, {
+        balance: increment(-totalReturnAmount),
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    transaction.set(returnDocRef, {
+      id: returnDocRef.id,
+      returnNumber: data.debitNoteNumber,
+      debitNoteNumber: data.debitNoteNumber,
+      date: new Date(),
+      supplierId: data.supplierId || null,
+      supplierName: data.supplierName || 'General Vendor',
+      originalBillNumber: data.originalBillNumber || null,
+      items: data.items,
+      subtotal: totalReturnAmount,
+      taxAmount: 0,
+      totalRefundAmount: totalReturnAmount,
+      refundMethod: data.refundMethod,
+      status: 'completed',
+      refundStatus: 'completed',
+      deductInventory: data.deductInventory,
+      journalEntryId: journalRef.id,
+      notes: data.notes || null,
+      createdBy: user.id,
+      createdAt: serverTimestamp()
+    });
+
+    await logAuditAction(transaction, tenantId, user, 'PURCHASE_RETURN_RECORDED', {
+      debitNoteNumber: data.debitNoteNumber,
+      totalReturnAmount,
+      refundMethod: data.refundMethod
+    });
+
+    return { returnId: returnDocRef.id, journalId: journalRef.id };
+  });
+}
+
+/**
+ * Records a billable Timesheet invoice into the unified `sales` collection + General Ledger.
+ */
+export async function recordServiceSaleInvoice(
+  tenantId: string,
+  data: {
+    timesheetId: string;
+    invoiceNumber: string;
+    clientName: string;
+    description: string;
+    hours: number;
+    hourlyRate: number;
+    amount: number;
+    notes?: string;
+  },
+  user: { id: string; email: string }
+) {
+  const totalAmount = Number(Number(data.amount || 0).toFixed(2));
+  if (totalAmount <= 0) throw new Error('Invoice amount must be greater than zero.');
+
+  return await runTransaction(db, async (transaction) => {
+    await verifyPeriodLock(transaction, tenantId, new Date());
+
+    const arRes = await resolveAccountDoc(transaction, tenantId, '1100');
+    let revRes: { ref: any; data: Account };
+    try {
+      revRes = await resolveAccountDoc(transaction, tenantId, '4100');
+    } catch {
+      revRes = await resolveAccountDoc(transaction, tenantId, '4000');
+    }
+
+    const tsRef = doc(db, `tenants/${tenantId}/timesheets`, data.timesheetId);
+    const saleRef = doc(collection(db, `tenants/${tenantId}/sales`));
+    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
+
+    const lines: JournalLine[] = [
+      {
+        accountId: arRes.data.id,
+        debit: totalAmount,
+        credit: 0,
+        description: `Accounts Receivable - ${data.clientName}`
+      },
+      {
+        accountId: revRes.data.id,
+        debit: 0,
+        credit: totalAmount,
+        description: `Service Income - ${data.description}`
+      }
+    ];
+
+    transaction.set(journalRef, {
+      id: journalRef.id,
+      date: serverTimestamp(),
+      entryNumber: `JV-${data.invoiceNumber}`,
+      reference: data.invoiceNumber,
+      description: `Service Invoice - ${data.clientName}`,
+      lines,
+      status: 'posted',
+      approvalStatus: 'approved',
+      isAutoGenerated: true,
+      sourceModule: 'timesheets',
+      sourceId: saleRef.id,
+      createdAt: serverTimestamp()
+    });
+
+    transaction.set(saleRef, {
+      id: saleRef.id,
+      invoiceNumber: data.invoiceNumber,
+      customerName: data.clientName,
+      date: serverTimestamp(),
+      dueDate: new Date(Date.now() + 14 * 86400000),
+      items: [
+        {
+          name: data.description,
+          quantity: data.hours,
+          price: data.hourlyRate,
+          rate: data.hourlyRate,
+          subtotal: totalAmount,
+          amount: totalAmount
+        }
+      ],
+      subtotal: totalAmount,
+      taxAmount: 0,
+      discountAmount: 0,
+      totalAmount,
+      total: totalAmount,
+      totalPaid: 0,
+      amountPaid: 0,
+      paidAmount: 0,
+      amountDue: totalAmount,
+      status: 'unpaid',
+      paymentStatus: 'unpaid',
+      paymentMethod: 'credit',
+      journalEntryId: journalRef.id,
+      notes: data.notes || '',
+      sourceModule: 'timesheets',
+      createdAt: serverTimestamp()
+    });
+
+    transaction.update(tsRef, {
+      status: 'Invoiced',
+      invoiceNumber: data.invoiceNumber,
+      saleId: saleRef.id,
+      updatedAt: serverTimestamp()
+    });
+
+    transaction.update(arRes.ref, { balance: increment(totalAmount), updatedAt: serverTimestamp() });
+    const revInc = ['liability', 'equity', 'income', 'revenue'].includes(revRes.data.type) ? totalAmount : -totalAmount;
+    transaction.update(revRes.ref, { balance: increment(revInc), updatedAt: serverTimestamp() });
+
+    await logAuditAction(transaction, tenantId, user, 'TIMESHEET_INVOICED', {
+      invoiceNumber: data.invoiceNumber,
+      clientName: data.clientName,
+      totalAmount
+    });
+
+    return { saleId: saleRef.id, journalId: journalRef.id };
+  });
+}
+
+/**
+ * Records a Subcontractor Progress Bill into the unified `purchases` collection + General Ledger.
+ */
+export async function recordContractorPurchaseBill(
+  tenantId: string,
+  data: {
+    contractorId: string;
+    contractorName: string;
+    billNumber: string;
+    description: string;
+    amount: number;
+    notes?: string;
+  },
+  user: { id: string; email: string }
+) {
+  const totalAmount = Number(Number(data.amount || 0).toFixed(2));
+  if (totalAmount <= 0) throw new Error('Bill amount must be greater than zero.');
+
+  return await runTransaction(db, async (transaction) => {
+    await verifyPeriodLock(transaction, tenantId, new Date());
+
+    const apRes = await resolveAccountDoc(transaction, tenantId, '2000');
+    let expRes: { ref: any; data: Account };
+    try {
+      expRes = await resolveAccountDoc(transaction, tenantId, '5500');
+    } catch {
+      try {
+        expRes = await resolveAccountDoc(transaction, tenantId, '5000');
+      } catch {
+        const expSnap = await getDocs(query(collection(db, `tenants/${tenantId}/accounts`), where('type', '==', 'expense'), limit(1)));
+        if (expSnap.empty) throw new Error('No Expense account found in Chart of Accounts.');
+        expRes = { ref: expSnap.docs[0].ref, data: { id: expSnap.docs[0].id, ...expSnap.docs[0].data() } as Account };
+      }
+    }
+
+    const purchaseRef = doc(collection(db, `tenants/${tenantId}/purchases`));
+    const journalRef = doc(collection(db, `tenants/${tenantId}/journalEntries`));
+
+    const lines: JournalLine[] = [
+      {
+        accountId: expRes.data.id,
+        debit: totalAmount,
+        credit: 0,
+        description: `Subcontractor Expense - ${data.contractorName}`
+      },
+      {
+        accountId: apRes.data.id,
+        debit: 0,
+        credit: totalAmount,
+        description: `Accounts Payable - ${data.contractorName}`
+      }
+    ];
+
+    transaction.set(journalRef, {
+      id: journalRef.id,
+      date: serverTimestamp(),
+      entryNumber: `JV-${data.billNumber}`,
+      reference: data.billNumber,
+      description: `Subcontractor Bill - ${data.contractorName}`,
+      lines,
+      status: 'posted',
+      approvalStatus: 'approved',
+      isAutoGenerated: true,
+      sourceModule: 'contractors',
+      sourceId: purchaseRef.id,
+      createdAt: serverTimestamp()
+    });
+
+    transaction.set(purchaseRef, {
+      id: purchaseRef.id,
+      billNumber: data.billNumber,
+      supplierName: data.contractorName,
+      supplierId: data.contractorId,
+      date: serverTimestamp(),
+      dueDate: new Date(Date.now() + 30 * 86400000),
+      items: [
+        {
+          productId: data.contractorId,
+          name: data.description,
+          quantity: 1,
+          cost: totalAmount
+        }
+      ],
+      subtotal: totalAmount,
+      taxAmount: 0,
+      totalAmount,
+      total: totalAmount,
+      totalPaid: 0,
+      amountPaid: 0,
+      amountDue: totalAmount,
+      status: 'unpaid',
+      paymentStatus: 'unpaid',
+      paymentMethod: 'credit',
+      journalEntryId: journalRef.id,
+      notes: data.notes || '',
+      sourceModule: 'contractors',
+      createdAt: serverTimestamp()
+    });
+
+    const expInc = ['asset', 'expense'].includes(expRes.data.type) ? totalAmount : -totalAmount;
+    transaction.update(expRes.ref, { balance: increment(expInc), updatedAt: serverTimestamp() });
+    const apInc = ['liability', 'equity', 'income', 'revenue'].includes(apRes.data.type) ? totalAmount : -totalAmount;
+    transaction.update(apRes.ref, { balance: increment(apInc), updatedAt: serverTimestamp() });
+
+    await logAuditAction(transaction, tenantId, user, 'CONTRACTOR_BILL_RECORDED', {
+      billNumber: data.billNumber,
+      contractorName: data.contractorName,
+      totalAmount
+    });
+
+    return { purchaseId: purchaseRef.id, journalId: journalRef.id };
   });
 }
 

@@ -31,6 +31,7 @@ import { cn, formatCurrency, toDate } from '../../lib/utils';
 import { exportToExcelXLSX, exportAccountingReportPDF } from '../../lib/export-utils';
 import { ChartCard, HorizontalBarChart, DoughnutChart, StackedBarChart, RadarChart, C } from '../../components/charts';
 import { recordPayrollRun } from '../../lib/accounting-engine';
+import { deduplicateAccounts, isLiquidPaymentAccount, getPaymentBlocker, hasFunds } from '../../lib/account-utils';
 
 import ScrollArrows from '../../components/ScrollArrows';
 export default function Payroll() {
@@ -50,6 +51,7 @@ export default function Payroll() {
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedPayslip, setSelectedPayslip] = useState<{ employee: Employee; payroll: PayrollRun; item: any } | null>(null);
+  const [selectedPayAccountId, setSelectedPayAccountId] = useState('');
 
   // Form states for employee
   const [empName, setEmpName] = useState('');
@@ -292,14 +294,25 @@ export default function Payroll() {
       return;
     }
 
-    const cashBankAcc = accounts.find(a => a.type === 'asset' && (a.code === '1010' || a.code === '1000' || a.name.toLowerCase().includes('bank') || a.name.toLowerCase().includes('cash')));
+    const liquidAccounts = deduplicateAccounts(accounts).filter(isLiquidPaymentAccount);
+    const cashBankAcc =
+      (selectedPayAccountId && liquidAccounts.find(a => a.id === selectedPayAccountId)) ||
+      liquidAccounts.find(hasFunds) ||
+      liquidAccounts[0];
+
     if (!cashBankAcc) {
       addToast?.('Please ensure you have a Bank or Cash account in Chart of Accounts.', 'error');
       return;
     }
 
-    if (cashBankAcc && (cashBankAcc.balance || 0) < (run.totalNetPayable || 0)) {
-      addToast?.(`Cannot pay payroll: Not enough funds in "${cashBankAcc.name}". Required: ${formatCurrency(run.totalNetPayable || 0, tenant?.currency || 'USD')}, Available: ${formatCurrency(cashBankAcc.balance || 0, tenant?.currency || 'USD')}`, 'error');
+    const blocker = getPaymentBlocker({
+      amount: run.totalNetPayable || 0,
+      account: cashBankAcc,
+      outgoing: true,
+      format: (n) => formatCurrency(n, tenant?.currency || 'USD')
+    });
+    if (blocker) {
+      addToast?.(blocker, 'error');
       return;
     }
 
@@ -590,69 +603,71 @@ export default function Payroll() {
           </div>
 
           <div className="bg-bg-card border border-border-subtle rounded-xl shadow-xs overflow-hidden">
-            <table className="w-full text-left text-xs text-text-main">
-              <thead className="bg-bg-alt/60 text-text-muted text-[11px] uppercase tracking-wider font-semibold border-b border-border-subtle">
-                <tr>
-                  <th className="px-4 py-3">Employee</th>
-                  <th className="px-4 py-3">Designation</th>
-                  <th className="px-4 py-3 text-center">Status On {selectedDate}</th>
-                  <th className="px-4 py-3 text-right">Quick Mark</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle">
-                {employees.filter(e => e.status === 'active').map(emp => {
-                  const record = attendance.find(a => a.employeeId === emp.id && a.date === selectedDate);
-                  const currentStatus = record?.status || 'unmarked';
+            <ScrollArrows variant="strip">
+              <table className="w-full text-left text-xs text-text-main">
+                <thead className="bg-bg-alt/60 text-text-muted text-[11px] uppercase tracking-wider font-semibold border-b border-border-subtle">
+                  <tr>
+                    <th className="px-4 py-3">Employee</th>
+                    <th className="px-4 py-3">Designation</th>
+                    <th className="px-4 py-3 text-center">Status On {selectedDate}</th>
+                    <th className="px-4 py-3 text-right">Quick Mark</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {employees.filter(e => e.status === 'active').map(emp => {
+                    const record = attendance.find(a => a.employeeId === emp.id && a.date === selectedDate);
+                    const currentStatus = record?.status || 'unmarked';
 
-                  return (
-                    <tr key={emp.id} className="hover:bg-bg-alt/40 transition-colors">
-                      <td className="px-4 py-3">
-                        <div className="font-semibold">{emp.name}</div>
-                        <div className="text-[11px] text-text-muted">{emp.employeeCode}</div>
-                      </td>
-                      <td className="px-4 py-3 text-text-muted">{emp.designation}</td>
-                      <td className="px-4 py-3 text-center">
-                        <span className={cn(
-                          "px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider",
-                          currentStatus === 'present' ? "bg-emerald-500/10 text-emerald-700 border border-emerald-500/20" :
-                          currentStatus === 'absent' ? "bg-rose-500/10 text-rose-700 border border-rose-500/20" :
-                          currentStatus === 'leave' ? "bg-amber-500/10 text-amber-700 border border-amber-500/20" :
-                          currentStatus === 'half_day' ? "bg-blue-500/10 text-blue-700 border border-blue-500/20" :
-                          "bg-neutral-100 text-neutral-600"
-                        )}>
-                          {currentStatus}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleMarkAttendance(emp.id, 'present')}
-                            className="px-2.5 py-1 text-[11px] font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer"
-                          >
-                            Present
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleMarkAttendance(emp.id, 'absent')}
-                            className="px-2.5 py-1 text-[11px] font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer"
-                          >
-                            Absent
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleMarkAttendance(emp.id, 'leave')}
-                            className="px-2.5 py-1 text-[11px] font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors cursor-pointer"
-                          >
-                            Leave
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    return (
+                      <tr key={emp.id} className="hover:bg-bg-alt/40 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="font-semibold">{emp.name}</div>
+                          <div className="text-[11px] text-text-muted">{emp.employeeCode}</div>
+                        </td>
+                        <td className="px-4 py-3 text-text-muted">{emp.designation}</td>
+                        <td className="px-4 py-3 text-center">
+                          <span className={cn(
+                            "px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider",
+                            currentStatus === 'present' ? "bg-emerald-500/10 text-emerald-700 border border-emerald-500/20" :
+                            currentStatus === 'absent' ? "bg-rose-500/10 text-rose-700 border border-rose-500/20" :
+                            currentStatus === 'leave' ? "bg-amber-500/10 text-amber-700 border border-amber-500/20" :
+                            currentStatus === 'half_day' ? "bg-blue-500/10 text-blue-700 border border-blue-500/20" :
+                            "bg-neutral-100 text-neutral-600"
+                          )}>
+                            {currentStatus}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleMarkAttendance(emp.id, 'present')}
+                              className="px-2.5 py-1 text-[11px] font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer"
+                            >
+                              Present
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMarkAttendance(emp.id, 'absent')}
+                              className="px-2.5 py-1 text-[11px] font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer"
+                            >
+                              Absent
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMarkAttendance(emp.id, 'leave')}
+                              className="px-2.5 py-1 text-[11px] font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors cursor-pointer"
+                            >
+                              Leave
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </ScrollArrows>
           </div>
         </div>
       )}
@@ -660,9 +675,25 @@ export default function Payroll() {
       {/* Tab 3: Payroll Processing Runs */}
       {activeTab === 'payroll' && (
         <div className="space-y-4">
+          <div className="bg-bg-card border border-border-subtle p-4 rounded-xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-text-main">Payment Account</span>
+            <select
+              value={selectedPayAccountId}
+              onChange={(e) => setSelectedPayAccountId(e.target.value)}
+              className="bg-bg-alt border border-border-subtle px-3 py-2 rounded-lg text-xs font-semibold text-text-main focus:outline-none focus:border-brand-primary sm:min-w-[260px]"
+            >
+              <option value="">Auto (First Funded Cash / Bank)</option>
+              {deduplicateAccounts(accounts).filter(isLiquidPaymentAccount).map(a => (
+                <option key={a.id} value={a.id} disabled={!hasFunds(a)}>
+                  [{a.code}] {a.name} ({formatCurrency(a.balance || 0, tenant?.currency || 'USD')})
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="bg-bg-card border border-border-subtle rounded-xl shadow-xs overflow-hidden">
-            <table className="w-full text-left text-xs text-text-main">
+            <ScrollArrows variant="strip">
+              <table className="w-full text-left text-xs text-text-main">
               <thead className="bg-bg-alt/60 text-text-muted text-[11px] uppercase tracking-wider font-semibold border-b border-border-subtle">
                 <tr>
                   <th className="px-4 py-3">Payroll #</th>
@@ -731,6 +762,7 @@ export default function Payroll() {
                 )}
               </tbody>
             </table>
+            </ScrollArrows>
           </div>
         </div>
       )}

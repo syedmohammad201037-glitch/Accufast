@@ -312,13 +312,17 @@ export default function WholesaleHub() {
   return (
     <div className="space-y-6 animate-fade-in p-2 sm:p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bg-card border border-border-subtle p-6 rounded-3xl shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-card border border-border-subtle p-4 rounded-2xl shadow-xs">
+        <div>
+          <h2 className="text-base font-semibold text-text-main">Wholesale &amp; Distribution</h2>
+          <p className="text-xs text-text-muted">Track dispatches, inward goods, and sales reps.</p>
+        </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === 'dispatch' && (
             <button
               onClick={() => setIsNewDispatchModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               New Dispatch Run
@@ -328,17 +332,17 @@ export default function WholesaleHub() {
           {activeTab === 'grn' && (
             <button
               onClick={() => setIsNewGRNModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Record Inward GRN
+              Record GRN
             </button>
           )}
 
           {activeTab === 'reps' && (
             <button
               onClick={() => setIsNewRepModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold shadow-xs hover:bg-brand-primary/90 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Sales Rep
@@ -350,35 +354,35 @@ export default function WholesaleHub() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">In-Transit Shipments</span>
-          <p className="text-xl font-bold text-blue-600 mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">In-Transit Shipments</span>
+          <p className="text-xl font-bold text-blue-600 mt-1">
             {dispatchOrders.filter(d => d.dispatchStatus === 'in_transit' || d.dispatchStatus === 'loaded').length}
           </p>
-          <span className="text-[11px] text-text-muted">Active On Road</span>
+          <span className="text-[11px] text-text-muted">On road</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Delivered Loads Today</span>
-          <p className="text-xl font-bold text-emerald-600 mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Delivered Loads</span>
+          <p className="text-xl font-bold text-emerald-600 mt-1">
             {dispatchOrders.filter(d => d.dispatchStatus === 'delivered').length}
           </p>
-          <span className="text-[11px] text-emerald-600 font-semibold">100% Verified</span>
+          <span className="text-[11px] text-emerald-600 font-medium">Completed</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Inward GRN Receipts</span>
-          <p className="text-xl font-bold text-text-main mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Inward GRNs</span>
+          <p className="text-xl font-bold text-text-main mt-1">
             {grnList.length}
           </p>
-          <span className="text-[11px] text-text-muted">PO Quality Checked</span>
+          <span className="text-[11px] text-text-muted">Quality checked</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-bg-card border border-border-subtle shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Active Sales Reps</span>
-          <p className="text-xl font-bold text-brand-primary mt-1 font-display">
+          <span className="text-xs font-medium text-text-muted">Sales Reps</span>
+          <p className="text-xl font-bold text-brand-primary mt-1">
             {salesReps.length}
           </p>
-          <span className="text-[11px] text-text-muted">Territory Routes</span>
+          <span className="text-[11px] text-text-muted">Active routes</span>
         </div>
       </div>
 
@@ -386,235 +390,237 @@ export default function WholesaleHub() {
       <div className="flex items-center gap-2 border-b border-border-subtle pb-3 overflow-x-auto scrollbar-none">
         <button
           onClick={() => setActiveTab('dispatch')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'dispatch'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <Truck className="w-4 h-4" />
-          Dispatch &amp; Delivery Runs ({dispatchOrders.length})
+          Dispatch Runs ({dispatchOrders.length})
         </button>
 
         <button
           onClick={() => setActiveTab('grn')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'grn'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <ClipboardCheck className="w-4 h-4" />
-          Goods Received Notes (GRN) ({grnList.length})
+          Goods Received ({grnList.length})
         </button>
 
         <button
           onClick={() => setActiveTab('reps')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'reps'
               ? 'bg-brand-primary text-white shadow-xs'
               : 'bg-bg-alt text-text-muted hover:text-text-main'
           }`}
         >
           <Users className="w-4 h-4" />
-          Sales Reps &amp; Routes ({salesReps.length})
+          Sales Reps ({salesReps.length})
         </button>
       </div>
 
-      {/* TAB 1: DISPATCH & DELIVERY RUNS */}
+      {/* TAB 1: DISPATCH & DELIVERY RUNS (LIST) */}
       {activeTab === 'dispatch' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {dispatchOrders.length === 0 ? (
-              <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
-                <Truck className="w-10 h-10 text-text-muted mx-auto" />
-                <h4 className="text-sm font-bold text-text-main">No Delivery Dispatch Runs</h4>
-
-                <button
-                  onClick={() => setIsNewDispatchModalOpen(true)}
-                  className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs hover:bg-brand-primary/90 cursor-pointer"
-                >
-                  Create First Dispatch Run
-                </button>
-              </div>
-            ) : (
-              dispatchOrders.map((d) => (
-                <div key={d.id} className="p-5 rounded-3xl bg-bg-card border border-border-subtle space-y-4 shadow-xs">
-                  <div className="flex items-start justify-between border-b border-border-subtle pb-3">
-                    <div>
-                      <span className="text-xs font-mono font-bold text-brand-primary">{d.orderNumber}</span>
-                      <h3 className="text-sm font-bold text-text-main font-display mt-0.5">{d.customerName}</h3>
-                      <p className="text-[11px] text-text-muted flex items-center gap-1 mt-1">
-                        <MapPin className="w-3 h-3 text-rose-500 shrink-0" /> {d.destinationAddress}
-                      </p>
-                    </div>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      d.dispatchStatus === 'delivered'
-                        ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
-                        : d.dispatchStatus === 'in_transit'
-                        ? 'bg-blue-500/10 text-blue-600 border border-blue-500/20'
-                        : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
-                    }`}>
-                      {d.dispatchStatus.replace('_', ' ')}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-[10px] text-text-muted uppercase">Driver &amp; Vehicle</span>
-                      <p className="font-semibold text-text-main">{d.assignedDriver}</p>
-                      <span className="text-[10px] text-text-muted font-mono">{d.vehicleNumber}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-text-muted uppercase">Cargo Volume</span>
-                      <p className="font-semibold text-text-main">{d.totalCartons} Master Cartons</p>
-                      <span className="text-[10px] font-mono text-emerald-600 font-bold">{formatCurrency(d.totalValue, tenant?.currency)}</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-border-subtle flex items-center justify-between">
-                    <span className="text-[11px] text-text-muted">Route: <strong>{d.routeZone}</strong></span>
-                    <div className="flex items-center gap-1.5">
-                      {d.dispatchStatus === 'planned' && (
-                        <button
-                          onClick={() => handleUpdateDispatchStatus(d.id, 'in_transit')}
-                          className="px-3 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold cursor-pointer hover:bg-blue-700"
-                        >
-                          Dispatch Cargo
-                        </button>
-                      )}
-                      {d.dispatchStatus === 'in_transit' && (
-                        <button
-                          onClick={() => handleUpdateDispatchStatus(d.id, 'delivered')}
-                          className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer hover:bg-emerald-700"
-                        >
-                          Confirm Delivery
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+          {dispatchOrders.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <Truck className="w-9 h-9 text-text-muted mx-auto" />
+              <h4 className="text-sm font-semibold text-text-main">No Dispatch Runs</h4>
+              <button
+                onClick={() => setIsNewDispatchModalOpen(true)}
+                className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs hover:bg-brand-primary/90 cursor-pointer"
+              >
+                Create Dispatch Run
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Order #</th>
+                    <th className="py-3 px-4">Customer &amp; Destination</th>
+                    <th className="py-3 px-4">Driver / Vehicle</th>
+                    <th className="py-3 px-4">Route</th>
+                    <th className="py-3 px-4 text-right">Cargo &amp; Value</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {dispatchOrders.map((d) => (
+                    <tr key={d.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-brand-primary whitespace-nowrap">{d.orderNumber}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-text-main">{d.customerName}</div>
+                        <div className="text-[11px] text-text-muted flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3 text-rose-500 shrink-0" /> {d.destinationAddress}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-text-main">{d.assignedDriver}</div>
+                        <div className="text-[11px] text-text-muted font-mono">{d.vehicleNumber}</div>
+                      </td>
+                      <td className="py-3 px-4 text-text-muted">{d.routeZone}</td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="font-mono font-semibold text-emerald-600">{formatCurrency(d.totalValue, tenant?.currency)}</div>
+                        <div className="text-[11px] text-text-muted">{d.totalCartons} Cartons</div>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                          d.dispatchStatus === 'delivered'
+                            ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                            : d.dispatchStatus === 'in_transit'
+                            ? 'bg-blue-500/10 text-blue-600 border border-blue-500/20'
+                            : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
+                        }`}>
+                          {d.dispatchStatus.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {d.dispatchStatus === 'planned' && (
+                          <button
+                            onClick={() => handleUpdateDispatchStatus(d.id, 'in_transit')}
+                            className="px-3 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold cursor-pointer hover:bg-blue-700"
+                          >
+                            Dispatch
+                          </button>
+                        )}
+                        {d.dispatchStatus === 'in_transit' && (
+                          <button
+                            onClick={() => handleUpdateDispatchStatus(d.id, 'delivered')}
+                            className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer hover:bg-emerald-700"
+                          >
+                            Mark Delivered
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
       {/* TAB 2: GOODS RECEIVED NOTES (GRN) */}
       {activeTab === 'grn' && (
-        <div className="space-y-4">
-          <div className="space-y-3">
-            {grnList.length === 0 ? (
-              <div className="p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
-                <ClipboardCheck className="w-10 h-10 text-text-muted mx-auto" />
-                <h4 className="text-sm font-bold text-text-main">No Inward Goods Received Notes</h4>
-
-                <button
-                  onClick={() => setIsNewGRNModalOpen(true)}
-                  className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
-                >
-                  Record First Inward GRN
-                </button>
-              </div>
-            ) : (
-              grnList.map((g) => (
-                <div key={g.id} className="p-5 rounded-2xl bg-bg-card border border-border-subtle space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-brand-primary">{g.grnNumber}</span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          g.inspectionStatus === 'Accepted'
-                            ? 'bg-emerald-500/10 text-emerald-600'
-                            : 'bg-amber-500/10 text-amber-600'
-                        }`}>
-                          {g.inspectionStatus}
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-text-main mt-0.5">Supplier: {g.vendorName}</h4>
-                      <p className="text-[11px] text-text-muted">PO Ref: {g.poReference} • Warehouse Bin: {g.warehouseLocation}</p>
+        <div className="space-y-3">
+          {grnList.length === 0 ? (
+            <div className="p-10 text-center bg-bg-card border border-border-subtle rounded-2xl space-y-3">
+              <ClipboardCheck className="w-9 h-9 text-text-muted mx-auto" />
+              <h4 className="text-sm font-semibold text-text-main">No Goods Received Notes</h4>
+              <button
+                onClick={() => setIsNewGRNModalOpen(true)}
+                className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
+              >
+                Record GRN
+              </button>
+            </div>
+          ) : (
+            grnList.map((g) => (
+              <div key={g.id} className="p-4 rounded-2xl bg-bg-card border border-border-subtle space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-brand-primary">{g.grnNumber}</span>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
+                        g.inspectionStatus === 'Accepted'
+                          ? 'bg-emerald-500/10 text-emerald-600'
+                          : 'bg-amber-500/10 text-amber-600'
+                      }`}>
+                        {g.inspectionStatus}
+                      </span>
                     </div>
-                    <div className="text-right">
-                      <span className="text-xs text-text-muted">Inspector: <strong>{g.inspectorName}</strong></span>
-                      <span className="text-[10px] text-text-muted block mt-0.5">{g.receivedDate}</span>
-                    </div>
+                    <h4 className="text-sm font-semibold text-text-main mt-0.5">Supplier: {g.vendorName}</h4>
+                    <p className="text-[11px] text-text-muted">PO Ref: {g.poReference} • Bin: {g.warehouseLocation}</p>
                   </div>
-
-                  <div className="space-y-1.5">
-                    {g.items.map((item, iIdx) => (
-                      <div key={iIdx} className="p-2.5 rounded-xl bg-bg-alt/60 border border-border-subtle/60 flex items-center justify-between text-xs">
-                        <div>
-                          <span className="font-bold text-text-main">{item.itemName}</span>
-                          {item.rejectReason && (
-                            <span className="text-[10px] text-rose-500 block">Reject Reason: {item.rejectReason}</span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-3 font-mono">
-                          <span>Ordered: <strong>{item.orderedQty}</strong></span>
-                          <span className="text-emerald-600 font-bold">Received: {item.receivedQty}</span>
-                          {item.rejectedQty > 0 && (
-                            <span className="text-rose-500 font-bold">Rejected: {item.rejectedQty}</span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                  <div className="text-right">
+                    <span className="text-xs text-text-muted">Inspector: <strong>{g.inspectorName}</strong></span>
+                    <span className="text-[10px] text-text-muted block mt-0.5">{g.receivedDate}</span>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+
+                <div className="space-y-1.5">
+                  {g.items.map((item, iIdx) => (
+                    <div key={iIdx} className="p-2.5 rounded-xl bg-bg-alt/60 border border-border-subtle/60 flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-semibold text-text-main">{item.itemName}</span>
+                        {item.rejectReason && (
+                          <span className="text-[10px] text-rose-500 block">Note: {item.rejectReason}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 font-mono">
+                        <span>Ordered: <strong>{item.orderedQty}</strong></span>
+                        <span className="text-emerald-600 font-semibold">Received: {item.receivedQty}</span>
+                        {item.rejectedQty > 0 && (
+                          <span className="text-rose-500 font-semibold">Rejected: {item.rejectedQty}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       )}
 
-      {/* TAB 3: SALES REPS & ROUTES */}
+      {/* TAB 3: SALES REPS & ROUTES (LIST) */}
       {activeTab === 'reps' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {salesReps.length === 0 ? (
-              <div className="col-span-full p-12 text-center bg-bg-card border border-border-subtle rounded-3xl space-y-3">
-                <Users className="w-10 h-10 text-text-muted mx-auto" />
-                <h4 className="text-sm font-bold text-text-main">No Sales Representatives Configured</h4>
-
-                <button
-                  onClick={() => setIsNewRepModalOpen(true)}
-                  className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
-                >
-                  Add First Sales Rep
-                </button>
-              </div>
-            ) : (
-              salesReps.map((r) => (
-                <div key={r.id} className="p-5 rounded-3xl bg-bg-card border border-border-subtle space-y-3 shadow-xs">
-                  <div className="flex items-start justify-between border-b border-border-subtle pb-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-text-main font-display">{r.name}</h3>
-                      <p className="text-[11px] text-text-muted">{r.phone}</p>
-                    </div>
-                    <span className="px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary text-[10px] font-bold font-mono">
-                      {r.commissionRate}% Comm
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5 text-xs">
-                    <div className="flex justify-between text-text-muted">
-                      <span>Assigned Route:</span>
-                      <strong className="text-text-main">{r.territoryRoute}</strong>
-                    </div>
-                    <div className="flex justify-between text-text-muted">
-                      <span>Booked Orders:</span>
-                      <strong className="text-text-main font-mono">{r.totalBookedOrders}</strong>
-                    </div>
-                    <div className="flex justify-between text-text-muted">
-                      <span>Commission Accrued:</span>
-                      <strong className="text-emerald-600 font-mono font-bold">
+        <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+          {salesReps.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <Users className="w-9 h-9 text-text-muted mx-auto" />
+              <h4 className="text-sm font-semibold text-text-main">No Sales Representatives</h4>
+              <button
+                onClick={() => setIsNewRepModalOpen(true)}
+                className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
+              >
+                Add Sales Rep
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-bg-alt/40 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <th className="py-3 px-4">Representative</th>
+                    <th className="py-3 px-4">Phone</th>
+                    <th className="py-3 px-4">Assigned Route</th>
+                    <th className="py-3 px-4 text-right">Commission</th>
+                    <th className="py-3 px-4 text-right">Booked Orders</th>
+                    <th className="py-3 px-4 text-right">Earned</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-xs">
+                  {salesReps.map((r) => (
+                    <tr key={r.id} className="hover:bg-bg-alt/30 transition-colors">
+                      <td className="py-3 px-4 font-semibold text-text-main">{r.name}</td>
+                      <td className="py-3 px-4 text-text-muted font-mono">{r.phone}</td>
+                      <td className="py-3 px-4 text-text-main">{r.territoryRoute}</td>
+                      <td className="py-3 px-4 text-right font-mono">
+                        <span className="px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary text-[11px] font-semibold">
+                          {r.commissionRate}%
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-text-main">{r.totalBookedOrders}</td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-600">
                         {formatCurrency(r.commissionEarned, tenant?.currency)}
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

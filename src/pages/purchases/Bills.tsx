@@ -11,10 +11,10 @@ import { handleFirestoreError, OperationType } from '../../lib/firestore-errors'
 import { recordPurchase, rebuildAccountBalances, recordPayment, voidPurchase } from '../../lib/accounting-engine';
 import { Truck, Plus, Search, Trash2, CheckCircle, Package, History, FileText, UserPlus, X, Coins, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { cn, formatCurrency, generateSecureCode, localDateStr } from '../../lib/utils';
+import { cn, formatCurrency, generateSecureCode, localDateStr, parseLocalDate } from '../../lib/utils';
 import { toDate } from '../../lib/utils';
 import { ChartCard, ComboChart, DoughnutChart, HorizontalBarChart, CumulativeChart, monthlySeries, sumBy, C } from '../../components/charts';
-import { deduplicateAccounts, isLiquidPaymentAccount, getPaymentBlocker, hasFunds } from '../../lib/account-utils';
+import { deduplicateAccounts, isLiquidPaymentAccount, isBankAccount, getPaymentBlocker, hasFunds } from '../../lib/account-utils';
 import { fetchExchangeRate } from '../../lib/currency-service';
 
 import ScrollArrows from '../../components/ScrollArrows';
@@ -240,13 +240,20 @@ export default function Bills() {
       }
 
       const selectedAcc = accounts.find(a => a.id === paymentAccountId);
-      const isCreditPurchase = selectedAcc?.code === '2000';
+      const isCreditPurchase = selectedAcc?.code === '2000' || (selectedAcc?.type === 'liability' && selectedAcc?.name?.toLowerCase().includes('payable'));
 
-      // Check sufficient funds for immediate cash/bank purchases
-      if (!isCreditPurchase && selectedAcc && selectedAcc.type === 'asset' && (selectedAcc.balance || 0) < total) {
-        addToast(`Cannot complete purchase: Not enough money in "${selectedAcc.name}". Available: ${formatCurrency(selectedAcc.balance || 0, tenant?.currency || 'USD')}`, "error");
-        setIsProcessing(false);
-        return;
+      if (!isCreditPurchase) {
+        const blocker = getPaymentBlocker({
+          amount: total,
+          account: selectedAcc,
+          outgoing: true,
+          format: (n) => formatCurrency(n, tenant?.currency || 'USD')
+        });
+        if (blocker) {
+          addToast(blocker, "error");
+          setIsProcessing(false);
+          return;
+        }
       }
 
       // 2. Perform recordPurchase transaction with real product IDs
@@ -257,7 +264,7 @@ export default function Bills() {
         tax: taxAmount,
         items: finalItems,
         billNumber,
-        method: isCreditPurchase ? 'credit' : 'cash',
+        method: isCreditPurchase ? 'credit' : (selectedAcc && isBankAccount(selectedAcc) ? 'bank' : 'cash'),
         currency: billCurrency,
         exchangeRate: 1.0,
         accounts: {
@@ -382,7 +389,7 @@ export default function Bills() {
         amount: payAmount,
         paymentAccountId: modalPaymentAccountId,
         receivablePayableAccountId: apAccount.id,
-        date: new Date(paymentDate),
+        date: parseLocalDate(paymentDate),
         memo: paymentMemo || `Paid supplier bill ${selectedPaymentBill.billNumber}`,
         paymentExchangeRate: payRate
       }, { id: user.uid, email: user.email });
@@ -444,8 +451,8 @@ export default function Bills() {
           <button
             onClick={() => setActiveTab('record')}
             className={cn(
-              "px-5 py-2.5 text-xs font-semibold   rounded-lg transition-all cursor-pointer",
-              activeTab === 'record' ? "bg-brand-primary text-text-contrast shadow-sm" : "text-text-muted hover:text-text-main"
+              "px-5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer",
+              activeTab === 'record' ? "bg-brand-primary text-white shadow-sm" : "text-text-muted hover:text-text-main"
             )}
           >
             Record Bill
@@ -453,8 +460,8 @@ export default function Bills() {
           <button
             onClick={() => setActiveTab('history')}
             className={cn(
-              "px-5 py-2.5 text-xs font-semibold   rounded-lg transition-all flex items-center gap-2 cursor-pointer",
-              activeTab === 'history' ? "bg-brand-primary text-text-contrast shadow-sm" : "text-text-muted hover:text-text-main"
+              "px-5 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 cursor-pointer",
+              activeTab === 'history' ? "bg-brand-primary text-white shadow-sm" : "text-text-muted hover:text-text-main"
             )}
           >
             <History className="w-3.5 h-3.5" />
@@ -613,35 +620,41 @@ export default function Bills() {
 
                    <button
                      type="submit"
-                     className="w-full bg-brand-primary text-bg-main font-semibold py-3.5 rounded-xl hover:bg-brand-accent transition-all text-xs"
+                     className="w-full bg-brand-primary text-white font-semibold py-3 rounded-xl hover:opacity-90 transition-all text-xs cursor-pointer"
                    >
                      Add New Product to Bill
                    </button>
                  </form>
                ) : (
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                 <div className="border border-border-subtle rounded-xl divide-y divide-border-subtle max-h-[340px] overflow-y-auto bg-bg-card">
                    {products
                      .filter(product => product.name.toLowerCase().includes(productSearch.trim().toLowerCase()))
                      .map(product => (
                      <button
+                       type="button"
                        key={product.id}
                        onClick={() => addToCart(product)}
-                       className="flex items-center justify-between p-5 rounded-2xl border border-border-subtle bg-bg-alt/50 hover:bg-bg-alt hover:border-brand-primary transition-all text-left group/product relative overflow-hidden"
+                       className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-bg-alt/60 transition-colors text-left group/product cursor-pointer"
                      >
-                       <div className="flex items-center gap-4 relative z-10">
-                         <div className="w-10 h-10 rounded-xl bg-bg-card border border-border-subtle flex items-center justify-center group-hover/product:bg-brand-primary transition-all shadow-sm group-hover/product:">
-                           <Package className="w-5 h-5 text-text-muted group-hover/product:text-white transition-colors" />
+                       <div className="flex items-center gap-3 min-w-0">
+                         <div className="w-8 h-8 rounded-lg bg-bg-alt border border-border-subtle flex items-center justify-center group-hover/product:bg-brand-primary transition-colors shrink-0">
+                           <Package className="w-4 h-4 text-text-muted group-hover/product:text-white transition-colors" />
                          </div>
-                         <div>
-                           <p className="zb-body font-semibold">{product.name}</p>
-                           <p className="text-[10px] text-text-muted font-mono font-semibold mt-0.5 opacity-60">STOCK LEVEL: {product.stockLevel}</p>
+                         <div className="min-w-0">
+                           <p className="text-xs font-semibold text-text-main truncate">{product.name}</p>
+                           <p className="text-[10px] text-text-muted font-mono">Stock: {product.stockLevel || 0}</p>
                          </div>
                        </div>
-                       <Plus className="w-4 h-4 text-text-muted group-hover/product:text-brand-primary transition-all group-hover/product:rotate-90" />
+                       <div className="flex items-center gap-2.5 shrink-0">
+                         <span className="text-xs font-mono text-text-muted">{formatCurrency(product.cost || 0, tenant?.currency || 'USD')}</span>
+                         <span className="w-6 h-6 rounded-md bg-brand-primary/10 text-brand-primary group-hover/product:bg-brand-primary group-hover/product:text-white flex items-center justify-center transition-colors">
+                           <Plus className="w-3.5 h-3.5" />
+                         </span>
+                       </div>
                      </button>
                    ))}
                    {products.filter(product => product.name.toLowerCase().includes(productSearch.trim().toLowerCase())).length === 0 && (
-                     <div className="sm:col-span-2 py-12 text-center text-text-muted font-semibold text-xs opacity-40">
+                     <div className="py-10 text-center text-text-muted font-semibold text-xs">
                        No products match your search
                      </div>
                    )}
@@ -713,12 +726,12 @@ export default function Bills() {
             </div>
           </div>
 
-          <div className="space-y-8">
-            <div className="bg-brand-primary text-bg-main p-10 rounded-2xl shadow-sm relative overflow-hidden ">
-              <div className="absolute top-0 right-0 p-8 opacity-10">
-                 <Truck className="w-40 h-40 text-bg-main" />
+          <div className="space-y-6">
+            <div className="bg-brand-primary text-white p-6 rounded-2xl shadow-sm relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-6 opacity-10">
+                 <Truck className="w-32 h-32 text-white" />
               </div>
-              <h2 className="text-xs font-medium tracking-[0.4em] text-bg-main opacity-40 mb-10 relative z-10">Supplier Bills</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-6 relative z-10">Supplier Bill</h2>
 
               <div className="space-y-6 relative z-10">
                 <div>
@@ -800,13 +813,13 @@ export default function Bills() {
                     </div>
                   ) : (
                     <select
-                      className="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-sm font-semibold focus:outline-none appearance-none cursor-pointer shadow-inner"
+                      className="w-full bg-white/15 border border-white/25 rounded-xl px-4 py-3 text-sm font-semibold text-white focus:outline-none appearance-none cursor-pointer"
                       value={supplierId}
                       onChange={e => setSupplierId(e.target.value)}
                     >
-                      <option value="" disabled className="bg-brand-primary">Select Supplier</option>
+                      <option value="" disabled className="bg-bg-card text-text-main">Select Supplier</option>
                       {suppliers.map(s => (
-                        <option key={s.id} value={s.id} className="bg-brand-primary">{s.name}</option>
+                        <option key={s.id} value={s.id} className="bg-bg-card text-text-main">{s.name}</option>
                       ))}
                     </select>
                   )}
@@ -879,15 +892,22 @@ export default function Bills() {
                 )}
 
                 <div>
-                  <label className="text-xs font-medium opacity-60 block mb-2 pl-1">Settlement Account</label>
+                  <label className="text-xs font-medium text-white/80 block mb-2 pl-1">Payment / Credit Account *</label>
                   <select
-                    className="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-sm font-semibold focus:outline-none appearance-none cursor-pointer shadow-inner"
+                    className="w-full bg-white/15 border border-white/25 rounded-xl px-4 py-3 text-sm font-semibold text-white focus:outline-none appearance-none cursor-pointer"
                     value={paymentAccountId}
                     onChange={e => setPaymentAccountId(e.target.value)}
                   >
-                    <option value="" disabled className="bg-brand-primary">Liquidity Node</option>
+                    <option value="" disabled className="bg-bg-card text-text-main">Select Payment or Payable Account</option>
+                    {deduplicateAccounts(accounts).filter(a => a.code === '2000' || (a.type === 'liability' && a.name.toLowerCase().includes('payable'))).map(a => (
+                      <option key={a.id} value={a.id} className="bg-bg-card text-text-main">
+                        [{a.code}] {a.name} (Credit / Unpaid Bill)
+                      </option>
+                    ))}
                     {deduplicateAccounts(accounts).filter(isLiquidPaymentAccount).map(a => (
-                      <option key={a.id} value={a.id} className="bg-brand-primary">[{a.code}] {a.name}</option>
+                      <option key={a.id} value={a.id} className="bg-bg-card text-text-main">
+                        [{a.code}] {a.name} ({formatCurrency(a.balance || 0, tenant?.currency || 'USD')})
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -987,115 +1007,111 @@ export default function Bills() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-          {purchases.map(bill => {
-            const supplier = contacts.find(c => c.id === bill.supplierId);
-            return (
-              <div key={bill.id} className="bg-bg-card border border-border-subtle rounded-2xl p-8 hover:shadow-sm hover: transition-all group relative overflow-hidden ">
-                 <div className="absolute top-0 left-0 w-2 h-full bg-brand-emerald opacity-20" />
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-                  <div className="flex items-start gap-6">
-                    <div className="w-14 h-14 rounded-2xl bg-brand-emerald/10 text-brand-emerald flex items-center justify-center shrink-0 border border-border-subtle shadow-sm">
-                      <FileText className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="text-[11px] font-mono font-semibold tracking-[0.2em] text-text-muted opacity-40">#{bill.billNumber}</span>
-                        <span className="text-xs font-medium px-3 py-1 rounded-full border border-brand-emerald/20 text-brand-emerald bg-brand-emerald/5 ">
-                          Posted
-                        </span>
-                      </div>
-                      <h3 className="text-xl font-semibold text-text-main tracking-tight">{supplier?.name || 'Unknown Supplier'}</h3>
-                      <div className="text-[11px] text-text-muted mt-1.5 font-semibold space-y-1.5 text-left">
-                        <div>
-                          {bill.items?.length || 0} Resource Items • {' '}
-                          <span className="text-text-main font-mono font-semibold">{formatCurrency(bill.totalAmount, tenant?.currency || 'PKR')}</span>
-                        </div>
-
-                        {/* Payment & Credit Status indicators */}
-                        <div className="flex flex-wrap gap-2 items-center pt-1">
-                          <span className={cn(
-                            "inline-flex items-center px-2.5 py-0.5 rounded text-[8px] font-semibold   border",
-                            bill.paymentStatus === 'paid' ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-amber-50 text-amber-600 border-amber-100"
-                          )}>
-                            {bill.paymentStatus?.toUpperCase() || 'PAID'} • {bill.paymentMethod?.toUpperCase()}
-                          </span>
-
-                          {bill.paymentStatus !== 'paid' && (
-                            <span className="text-[10px] font-mono text-text-muted">
-                              Paid:{' '}
-                              <>
-                                <span className="text-text-main">{formatCurrency(bill.totalPaid || 0, tenant?.currency || 'PKR')}</span> / Due:{' '}
-                                <span className="text-amber-600">{formatCurrency(bill.totalAmount - (bill.totalPaid || 0), tenant?.currency || 'PKR')}</span>
-                              </>
+          <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+            {purchases.length === 0 ? (
+              <div className="p-10 text-center">
+                <Truck className="text-text-muted opacity-30 w-8 h-8 mx-auto mb-3" />
+                <h3 className="text-base font-semibold text-text-main mb-1">No Bills Found</h3>
+                <p className="text-text-muted text-xs max-w-xs mx-auto mb-5">No supplier bills have been recorded yet.</p>
+                <button
+                  onClick={() => setActiveTab('record')}
+                  className="bg-brand-primary text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm hover:opacity-90 transition-all cursor-pointer"
+                >
+                  Record First Bill
+                </button>
+              </div>
+            ) : (
+              <ScrollArrows variant="strip">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-bg-alt/60 border-b border-border-subtle text-[11px] uppercase tracking-wider text-text-muted font-semibold">
+                    <tr>
+                      <th className="px-4 py-3">Bill #</th>
+                      <th className="px-4 py-3">Supplier</th>
+                      <th className="px-4 py-3">Items</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Total</th>
+                      <th className="px-4 py-3 text-right">Paid</th>
+                      <th className="px-4 py-3 text-right">Due</th>
+                      <th className="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle">
+                    {purchases.map(bill => {
+                      const supplier = contacts.find(c => c.id === bill.supplierId);
+                      const paidAmt = bill.totalPaid ?? bill.amountPaid ?? 0;
+                      const dueAmt = Math.max(0, (bill.totalAmount || 0) - paidAmt);
+                      const status = bill.isVoided ? 'voided' : (bill.paymentStatus || (dueAmt <= 0 ? 'paid' : 'unpaid'));
+                      return (
+                        <tr key={bill.id} className="hover:bg-bg-alt/40 transition-colors">
+                          <td className="px-4 py-3 font-mono font-semibold text-text-main">#{bill.billNumber}</td>
+                          <td className="px-4 py-3 font-semibold text-text-main">{bill.supplierName || supplier?.name || 'Unknown Supplier'}</td>
+                          <td className="px-4 py-3 text-text-muted">{bill.items?.length || 0} items</td>
+                          <td className="px-4 py-3">
+                            <span className={cn(
+                              "inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border capitalize",
+                              status === 'voided'
+                                ? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                                : status === 'paid'
+                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                                : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                            )}>
+                              {status} · {bill.paymentMethod || 'cash'}
                             </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    {bill.paymentStatus !== 'paid' && (
-                      <button
-                        onClick={async () => {
-                          setSelectedPaymentBill(bill);
-                          const remaining = Number((bill.totalAmount - (bill.totalPaid || 0)).toFixed(2));
-                          setPaymentAmountInput(remaining.toString());
-                          setPaymentExchangeRateInput('1.0');
-                          setPaymentAccountMethod('cash');
-                          setPaymentMemo(`Paid supplier bill ${bill.billNumber}`);
-
-                          const defaultAsset = accounts.find(isLiquidPaymentAccount);
-                          if (defaultAsset) {
-                            setModalPaymentAccountId(defaultAsset.id);
-                          }
-
-                          // No forex exchange rate fetching needed for single currency system
-                        }}
-                        className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-sm "
-                        title="Record Bill Payment"
-                      >
-                        <Coins className="w-4 h-4" />
-                        Record Payment
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleVoidBill(bill.id, bill.billNumber)}
-                      disabled={bill.isVoided}
-                      className={cn(
-                        "p-3 rounded-xl transition-all border cursor-pointer",
-                        bill.isVoided 
-                          ? "opacity-30 cursor-not-allowed bg-bg-alt text-text-muted border-border-subtle" 
-                          : "bg-bg-alt text-text-muted hover:text-brand-rose hover:bg-brand-rose/10 border-border-subtle"
-                      )}
-                      title={bill.isVoided ? "Bill Voided" : "Void Bill"}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-
-          {purchases.length === 0 && (
-            <div className="bg-bg-card border-2 border-dashed border-border-subtle rounded-2xl p-24 text-center">
-              <div className="w-20 h-20 bg-bg-alt rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner border border-border-subtle">
-                <Truck className="text-text-muted opacity-20 w-10 h-10" />
-              </div>
-              <h3 className="text-xl font-semibold text-text-main mb-2 tracking-tight">No Bills Found</h3>
-              <p className="text-text-muted text-sm max-w-xs mx-auto mb-10 leading-relaxed">No supplier bills have been recorded yet.</p>
-              <button
-                onClick={() => setActiveTab('record')}
-                className="bg-brand-primary text-bg-main px-10 py-4 rounded-2xl text-xs font-medium shadow-sm hover:scale-105 transition-all"
-              >
-                Record First Bill
-              </button>
-            </div>
-          )}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono font-semibold text-text-main">
+                            {formatCurrency(bill.totalAmount || 0, tenant?.currency || 'PKR')}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-emerald-600">
+                            {formatCurrency(paidAmt, tenant?.currency || 'PKR')}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono font-semibold text-amber-600">
+                            {formatCurrency(dueAmt, tenant?.currency || 'PKR')}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              {!bill.isVoided && status !== 'paid' && dueAmt > 0 && (
+                                <button
+                                  onClick={() => {
+                                    setSelectedPaymentBill(bill);
+                                    const remaining = Number(dueAmt.toFixed(2));
+                                    setPaymentAmountInput(remaining.toString());
+                                    setPaymentExchangeRateInput('1.0');
+                                    setPaymentAccountMethod('cash');
+                                    setPaymentMemo(`Paid supplier bill ${bill.billNumber}`);
+                                    const defaultAsset = deduplicateAccounts(accounts).find(a => isLiquidPaymentAccount(a) && hasFunds(a)) || deduplicateAccounts(accounts).find(isLiquidPaymentAccount);
+                                    setModalPaymentAccountId(defaultAsset?.id || '');
+                                  }}
+                                  className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-semibold transition-all inline-flex items-center gap-1 cursor-pointer"
+                                  title="Record Bill Payment"
+                                >
+                                  <Coins className="w-3.5 h-3.5" />
+                                  Pay
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleVoidBill(bill.id, bill.billNumber)}
+                                disabled={bill.isVoided}
+                                className={cn(
+                                  "p-1.5 rounded-lg transition-all border cursor-pointer",
+                                  bill.isVoided
+                                    ? "opacity-30 cursor-not-allowed bg-bg-alt text-text-muted border-border-subtle"
+                                    : "bg-bg-alt text-text-muted hover:text-brand-rose hover:bg-brand-rose/10 border-border-subtle"
+                                )}
+                                title={bill.isVoided ? "Bill Voided" : "Void Bill"}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </ScrollArrows>
+            )}
+          </div>
         </div>
-      </div>
       )}
 
       {/* Record Vendor Payment Modal */}

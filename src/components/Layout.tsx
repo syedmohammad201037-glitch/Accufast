@@ -380,7 +380,12 @@ export default function Layout() {
     return false;
   });
 
-  const needsSetup = Boolean(tenant && tenant.setupCompleted === false && !wizardDismissed);
+  const needsSetup = Boolean(
+    tenant &&
+    tenant.setupCompleted === false &&
+    !wizardDismissed &&
+    !(isGlobalAdmin && adminViewMode === 'global')
+  );
   const isWizardOpen = (!wizardDismissed && needsSetup) || showSetupWizardManually;
 
   const handleDismissWizard = async () => {
@@ -454,11 +459,11 @@ export default function Layout() {
 
   let baseNavItems = [...currentNavItems];
   if (isGlobalAdmin) {
-    baseNavItems.push({ id: 'global-admin', path: '/app/global-admin', label: 'Global Admin', icon: ShieldCheck });
+    baseNavItems.push({ id: 'global-admin', path: '/app/global-admin', label: 'Whole-App Admin', icon: ShieldCheck });
   }
 
   if (isGlobalAdmin && adminViewMode === 'global') {
-    baseNavItems = [{ id: 'global-admin', path: '/app/global-admin', label: 'Global Admin', icon: ShieldCheck }];
+    baseNavItems = [{ id: 'global-admin', path: '/app/global-admin', label: 'Whole-App Admin', icon: ShieldCheck }];
   }
 
   const filteredNavItems = baseNavItems.map(item => {
@@ -872,6 +877,41 @@ export default function Layout() {
 
           {/* Right: Minimal Quick Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
+            {isGlobalAdmin && (
+              <div className="hidden sm:flex items-center bg-bg-alt p-0.5 rounded-xl border border-border-subtle shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminViewMode('global');
+                    navigate('/app/global-admin');
+                  }}
+                  className={cn(
+                    "px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer",
+                    adminViewMode === 'global'
+                      ? "bg-brand-primary text-white shadow-xs"
+                      : "text-text-muted hover:text-text-main"
+                  )}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Admin</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminViewMode('ledger');
+                    navigate('/app');
+                  }}
+                  className={cn(
+                    "px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer",
+                    adminViewMode === 'ledger'
+                      ? "bg-bg-card text-brand-primary shadow-xs"
+                      : "text-text-muted hover:text-text-main"
+                  )}
+                >
+                  Store
+                </button>
+              </div>
+            )}
             
             {/* Lock screen */}
             <button
@@ -1106,7 +1146,7 @@ export default function Layout() {
                         <div className="mt-2 flex items-center justify-between bg-bg-alt px-2 py-1 rounded-lg border border-border-subtle">
                           <span className="text-[10px] font-bold text-brand-primary uppercase tracking-wider truncate">{tenant?.name || 'V-Space'}</span>
                           <span className="flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             <span className="text-[9px] font-semibold text-emerald-600 uppercase">{t('common.active', 'Active')}</span>
                           </span>
                         </div>
@@ -1269,10 +1309,7 @@ export default function Layout() {
             >
               <div className="flex items-center justify-between pb-2.5 border-b border-border-subtle/40 mb-3">
                 <span className="text-[12px] font-bold uppercase tracking-wider text-text-muted">Users Connected</span>
-                <span className="flex h-2 w-2 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
+                <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </div>
               <div className="space-y-3">
                 {activeUsers.map(u => (
@@ -1501,13 +1538,16 @@ export default function Layout() {
 
             {filteredNavItems.map((item: any) => {
               if (item.path) {
+                const isNavActive =
+                  location.pathname === item.path ||
+                  (item.id === 'global-admin' && location.pathname === '/app' && adminViewMode === 'global');
                 return (
                   <SideRow
                     key={item.id || item.label}
                     to={item.path}
                     label={item.label}
                     icon={item.icon}
-                    active={location.pathname === item.path}
+                    active={isNavActive}
                     expanded={isSidebarExpanded}
                     starred={starredPaths.includes(item.path)}
                     onStar={(e) => toggleStar(item.path, e)}

@@ -366,10 +366,7 @@ export default function Dashboard() {
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5 text-xs text-text-muted">
             <div className="flex items-center gap-1.5">
-              <span className="relative flex w-1.5 h-1.5">
-                <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-500 opacity-75 animate-ping" />
-                <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-emerald-500" />
-              </span>
+              <span className="inline-flex rounded-full w-1.5 h-1.5 bg-emerald-500" />
               <span className="font-medium text-text-main">{t('dashboard.live_realtime', 'Realtime Ledger')}</span>
             </div>
             <span aria-hidden="true" className="text-border-subtle">·</span>

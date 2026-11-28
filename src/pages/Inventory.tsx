@@ -907,7 +907,7 @@ export default function Inventory() {
                             <span className={cn(
                               "font-semibold font-mono text-sm tracking-tight px-3 py-1.5 rounded-xl transition-all text-center",
                               product.stockLevel <= (product.minStock || 5) 
-                                 ? "text-brand-rose bg-brand-rose/10 border border-brand-rose animate-pulse" 
+                                 ? "text-brand-rose bg-brand-rose/10 border border-brand-rose" 
                                  : "text-brand-primary bg-brand-primary/5 border border-brand-primary"
                             )}>
                               {formatDetailedStock(product)}
@@ -933,7 +933,7 @@ export default function Inventory() {
                                 </button>
                                 <button 
                                   onClick={() => handleDelete(product.id, product.name)}
-                                  className="p-1.5 bg-bg-card hover:opacity-90 text-text-muted hover:text-white rounded-lg border border-border-subtle hover:border-rose-600 transition-all cursor-pointer shadow-2xs"
+                                  className="p-1.5 bg-bg-card hover:bg-rose-600 text-text-muted hover:text-white rounded-lg border border-border-subtle hover:border-rose-600 transition-all cursor-pointer shadow-2xs"
                                   title="Delete Product"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -954,7 +954,7 @@ export default function Inventory() {
               <div className="p-4 border-t border-border-subtle/50 flex flex-col items-center justify-center gap-2 bg-bg-card/50 text-xs font-semibold text-text-muted">
                 {displayLimit < filtered.length ? (
                   <div ref={inventorySentinelRef} className="flex items-center gap-2 py-2">
-                    <div className="w-2.5 h-2.5 rounded-full bg-brand-primary animate-ping" />
+                    <div className="w-2 h-2 rounded-full bg-brand-primary" />
                     <span>Scrolling down loads more products... ({paginatedProducts.length} of {filtered.length} loaded)</span>
                   </div>
                 ) : (

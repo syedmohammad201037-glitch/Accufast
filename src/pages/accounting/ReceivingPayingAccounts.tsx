@@ -32,7 +32,8 @@ import type { Contact } from '../../types';
 import { db } from '../../lib/firebase';
 import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { handleFirestoreError, OperationType } from '../../lib/firestore-errors';
-import { postJournalEntry } from '../../lib/accounting-engine';
+import { recordContactPayment } from '../../lib/accounting-engine';
+import { deduplicateAccounts, isLiquidPaymentAccount, getPaymentBlocker, hasFunds } from '../../lib/account-utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 
@@ -132,14 +133,14 @@ export default function ReceivingPayingAccounts() {
 
   // Cash / Bank Payment Accounts
   const liquidAccounts = useMemo(() => {
-    return accounts.filter(a => !a.isDeleted && (a.type === AccountType.ASSET || a.code.startsWith('10')));
+    return deduplicateAccounts(accounts).filter(isLiquidPaymentAccount);
   }, [accounts]);
 
   // Set default payment account
   useEffect(() => {
     if (liquidAccounts.length > 0 && !paymentAccountId) {
-      const defaultAcc = liquidAccounts.find(a => a.name.toLowerCase().includes('cash') || a.code.startsWith('1010')) || liquidAccounts[0];
-      setPaymentAccountId(defaultAcc.id);
+      const defaultAcc = liquidAccounts.find(hasFunds) || liquidAccounts[0];
+      if (defaultAcc) setPaymentAccountId(defaultAcc.id);
     }
   }, [liquidAccounts, paymentAccountId]);
 
@@ -251,8 +252,10 @@ export default function ReceivingPayingAccounts() {
   const handleOpenTransact = (c: Contact, type: 'receive' | 'pay') => {
     setTransactModal({ isOpen: true, type, contact: c });
     setPaymentAmount('');
-    setPaymentRef(`REC-${Date.now().toString().slice(-6)}`);
+    setPaymentRef(`${type === 'receive' ? 'REC' : 'PAY'}-${Date.now().toString().slice(-6)}`);
     setPaymentDesc(`${type === 'receive' ? 'Payment received from' : 'Payment made to'} ${c.name}`);
+    const preferred = type === 'pay' ? (liquidAccounts.find(hasFunds) || liquidAccounts[0]) : liquidAccounts[0];
+    if (preferred) setPaymentAccountId(preferred.id);
   };
 
   // Submit Receive or Pay Transaction
@@ -260,56 +263,47 @@ export default function ReceivingPayingAccounts() {
     e.preventDefault();
     if (!tenant?.id || !transactModal.contact || !paymentAmount) return;
 
+    const isReceive = transactModal.type === 'receive';
+    const selectedAcc = accounts.find(a => a.id === paymentAccountId);
+    const blocker = getPaymentBlocker({
+      amount: paymentAmount,
+      outgoing: !isReceive,
+      account: selectedAcc
+    });
+    if (blocker) {
+      addToast(blocker, 'error');
+      return;
+    }
+
     const amt = parseFloat(paymentAmount);
-    if (isNaN(amt) || amt <= 0) {
-      addToast('Please enter a valid amount', 'error');
+    const arApAccount = isReceive
+      ? accounts.find(a => a.code === '1100' || a.code === '1200' || a.name.toLowerCase().includes('receivable'))
+      : accounts.find(a => a.code === '2000' || a.name.toLowerCase().includes('payable'));
+
+    if (!arApAccount) {
+      addToast(`Missing ${isReceive ? 'Accounts Receivable' : 'Accounts Payable'} ledger account`, 'error');
       return;
     }
 
     setIsSubmitting(true);
     try {
       const contact = transactModal.contact;
-      const isReceive = transactModal.type === 'receive';
-
-      // Update contact balance under standardized sign convention:
-      // Customer positive = owes us. When they pay us, balance decreases by amt.
-      // Supplier positive = we owe them. When we pay them, balance decreases by amt.
-      const newBalance = Number(((contact.balance || 0) - amt).toFixed(2));
-
-      await updateDoc(doc(db, `tenants/${tenant.id}/contacts`, contact.id), {
-        balance: newBalance,
-        updatedAt: serverTimestamp()
-      });
-
-      // Post Journal Entry if payment account selected
-      if (paymentAccountId) {
-        const cashAcc = accounts.find(a => a.id === paymentAccountId);
-        const arAcc = accounts.find(a => a.code === '1100' || a.name.toLowerCase().includes('receivable')) || liquidAccounts[0];
-        const apAcc = accounts.find(a => a.code === '2000' || (a.name.toLowerCase().includes('payable') && !a.name.toLowerCase().includes('tax') && !a.name.toLowerCase().includes('loan'))) || liquidAccounts[0];
-
-        const partyAccId = isReceive ? (arAcc?.id || paymentAccountId) : (apAcc?.id || paymentAccountId);
-
-        const lines = isReceive ? [
-          { accountId: paymentAccountId, debit: amt, credit: 0, description: paymentDesc },
-          { accountId: partyAccId, debit: 0, credit: amt, description: paymentDesc }
-        ] : [
-          { accountId: partyAccId, debit: amt, credit: 0, description: paymentDesc },
-          { accountId: paymentAccountId, debit: 0, credit: amt, description: paymentDesc }
-        ];
-
-        await postJournalEntry(tenant.id, {
-          date: new Date(),
-          reference: paymentRef || `TX-${Date.now().toString().slice(-6)}`,
-          description: paymentDesc,
-          lines
-        }, { id: user?.uid || 'system', email: user?.email || 'system' });
-      }
+      await recordContactPayment(tenant.id, {
+        type: isReceive ? 'receipt' : 'payment',
+        contactId: contact.id,
+        amount: amt,
+        paymentAccountId,
+        arApAccountId: arApAccount.id,
+        date: new Date(),
+        reference: paymentRef || `TX-${Date.now().toString().slice(-6)}`,
+        description: paymentDesc || `${isReceive ? 'Receipt from' : 'Payment to'} ${contact.name}`
+      }, { id: user?.uid || 'system', email: user?.email || 'system' });
 
       addToast(`${isReceive ? 'Receipt' : 'Payment'} of ${formatCurrency(amt, tenant?.currency)} recorded for ${contact.name}`, 'success');
       setTransactModal({ isOpen: false, type: 'receive', contact: null });
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      addToast('Failed to record transaction', 'error');
+      addToast(err?.message || 'Failed to record transaction', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -441,9 +435,9 @@ export default function ReceivingPayingAccounts() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer",
+                "px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer",
                 activeTab === tab.id
-                  ? "bg-brand-primary text-bg-main shadow-md"
+                  ? "bg-brand-primary text-white shadow-xs"
                   : "bg-bg-alt text-text-muted hover:text-text-main hover:bg-bg-card"
               )}
             >
@@ -452,21 +446,21 @@ export default function ReceivingPayingAccounts() {
           ))}
         </ScrollArrows>
 
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1 md:w-64">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px] md:w-64">
             <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search party, code, or phone..."
+              placeholder="Search party, phone, or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-bg-alt border border-border-subtle rounded-xl pl-9 pr-4 py-2 text-xs font-bold text-text-main focus:outline-none focus:border-brand-primary"
+              className="w-full bg-bg-alt border border-border-subtle rounded-xl pl-9 pr-4 py-2 text-xs font-medium text-text-main focus:outline-none focus:border-brand-primary"
             />
           </div>
 
           <Link
             to="/app/accounting/receivables"
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white border border-emerald-500/20 text-emerald-600 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white border border-emerald-500/20 text-emerald-600 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
           >
             <ArrowDownLeft className="w-3.5 h-3.5" />
             AR Center
@@ -474,7 +468,7 @@ export default function ReceivingPayingAccounts() {
 
           <Link
             to="/app/accounting/payables"
-            className="flex items-center gap-1.5 px-3 py-2 bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-2 bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
             AP Center
@@ -482,144 +476,114 @@ export default function ReceivingPayingAccounts() {
 
           <button
             onClick={handleOpenAdd}
-            className="flex items-center gap-2 px-5 py-2.5 bg-brand-primary text-bg-main rounded-xl text-xs font-bold uppercase tracking-wider hover:opacity-90 shadow-md transition-all cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand-primary text-white rounded-xl text-xs font-semibold hover:opacity-90 shadow-xs transition-all cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            Add Party Account
+            Add Party
           </button>
         </div>
       </div>
 
-      {/* Grid of Accounts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredContacts.map(c => {
-          const isReceivable = c.balance > 0;
-          const isPayable = c.balance < 0;
-          const isZero = c.balance === 0;
-
-          return (
-            <div
-              key={c.id}
-              className="bg-bg-card border border-border-subtle hover:border-brand-primary/40 rounded-3xl p-6 shadow-sm transition-all flex flex-col justify-between group relative"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className={cn(
-                    "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border font-mono",
-                    c.type === 'customer' 
-                      ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" 
-                      : c.type === 'supplier' 
-                      ? "bg-rose-500/10 text-rose-600 border-rose-500/20" 
-                      : "bg-purple-500/10 text-purple-600 border-purple-500/20"
-                  )}>
-                    {c.type === 'customer' ? 'Receiving Party' : c.type === 'supplier' ? 'Paying Party' : 'Other Party Account'}
-                  </span>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => handleOpenEdit(c)}
-                      className="p-1.5 bg-bg-alt hover:bg-brand-primary hover:text-bg-main text-text-muted rounded-lg transition-all cursor-pointer"
-                      title="Edit Account Details"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteContact(c)}
-                      className="p-1.5 bg-bg-alt hover:bg-rose-500 hover:text-white text-text-muted rounded-lg transition-all cursor-pointer"
-                      title="Archive Account"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <h3 className="text-lg font-bold text-text-main tracking-tight uppercase mb-1">
-                  {c.name}
-                </h3>
-                {c.companyName && (
-                  <p className="text-xs text-text-muted font-medium mb-3">{c.companyName}</p>
-                )}
-
-                <div className="space-y-1.5 text-xs text-text-muted mb-6">
-                  {c.phone && (
-                    <div className="flex items-center gap-2 font-mono">
-                      <Phone className="w-3.5 h-3.5 text-brand-primary shrink-0" />
-                      <span>{c.phone}</span>
-                    </div>
-                  )}
-                  {c.email && (
-                    <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-brand-primary shrink-0" />
-                      <span className="truncate">{c.email}</span>
-                    </div>
-                  )}
-                  {c.address && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-brand-primary shrink-0" />
-                      <span className="truncate">{c.address}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Balance Box & Action Buttons */}
-              <div className="pt-4 border-t border-border-subtle/60">
-                <div className="flex items-end justify-between mb-4">
-                  <div>
-                    <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                      {c.type === 'supplier' || isPayable ? 'Amount Payable / Owed' : c.type === 'customer' || isReceivable ? 'Amount to Receive / Balance' : 'Account Balance'}
-                    </span>
-                    <span className={cn(
-                      "text-xl font-mono font-normal",
-                      isReceivable ? "text-emerald-600" : isPayable ? "text-rose-600" : "text-text-main"
-                    )}>
-                      {formatCurrency(Math.abs(c.balance), tenant?.currency)}
-                    </span>
-                  </div>
-
-                  {c.creditLimit && c.creditLimit > 0 ? (
-                    <div className="text-right">
-                      <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block">Credit Limit</span>
-                      <span className="text-xs font-mono font-bold text-text-main">{formatCurrency(c.creditLimit, tenant?.currency)}</span>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => handleOpenTransact(c, 'receive')}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white border border-emerald-500/20 text-emerald-600 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
-                  >
-                    <ArrowDownLeft className="w-3.5 h-3.5" /> Receive
-                  </button>
-
-                  <button
-                    onClick={() => handleOpenTransact(c, 'pay')}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
-                  >
-                    <ArrowUpRight className="w-3.5 h-3.5" /> Pay
-                  </button>
-                </div>
-
-                <div className="mt-2 text-center">
-                  <Link
-                    to={`/app/contacts/${c.id}/statement`}
-                    className="text-[10px] font-bold text-brand-primary hover:underline uppercase tracking-wider inline-flex items-center gap-1"
-                  >
-                    <FileText className="w-3 h-3" /> View Full Account Statement →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {filteredContacts.length === 0 && (
-          <div className="col-span-full bg-bg-card border border-border-subtle rounded-3xl p-12 text-center space-y-3">
-            <Users className="w-10 h-10 text-text-muted mx-auto opacity-40" />
-            <p className="text-sm font-bold text-text-main uppercase">No Party Accounts Found</p>
-
+      {/* Party Accounts List */}
+      <div className="bg-bg-card border border-border-subtle rounded-2xl shadow-xs overflow-hidden">
+        {filteredContacts.length === 0 ? (
+          <div className="p-10 text-center space-y-2">
+            <Users className="w-8 h-8 text-text-muted mx-auto opacity-40" />
+            <p className="text-sm font-semibold text-text-main">No party accounts found</p>
           </div>
+        ) : (
+          <ScrollArrows variant="strip">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-bg-alt/60 border-b border-border-subtle text-[11px] font-semibold text-text-muted">
+                  <th className="py-3 px-4">Party</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Contact</th>
+                  <th className="py-3 px-4 text-right">Balance</th>
+                  <th className="py-3 px-4 text-right">Credit Limit</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle/50">
+                {filteredContacts.map(c => {
+                  const isReceivable = c.balance > 0;
+                  const isPayable = c.balance < 0;
+                  return (
+                    <tr key={c.id} className="hover:bg-bg-alt/40 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-text-main">{c.name}</div>
+                        {c.companyName && <div className="text-[11px] text-text-muted">{c.companyName}</div>}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={cn(
+                          "px-2.5 py-0.5 rounded-md text-[10px] font-semibold border",
+                          c.type === 'customer'
+                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                            : c.type === 'supplier'
+                            ? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                            : "bg-purple-500/10 text-purple-600 border-purple-500/20"
+                        )}>
+                          {c.type === 'customer' ? 'Receiving' : c.type === 'supplier' ? 'Paying' : 'Other'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-text-muted">
+                        <div>{c.phone || c.email || '—'}</div>
+                        {c.address && <div className="text-[11px] truncate max-w-[180px]">{c.address}</div>}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold">
+                        <span className={cn(isReceivable ? "text-emerald-600" : isPayable ? "text-rose-600" : "text-text-main")}>
+                          {formatCurrency(Math.abs(c.balance), tenant?.currency)}
+                        </span>
+                        <span className="block text-[10px] font-sans font-normal text-text-muted">
+                          {c.type === 'supplier' || isPayable ? 'Payable' : c.type === 'customer' || isReceivable ? 'Receivable' : 'Settled'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono text-text-muted">
+                        {c.creditLimit && c.creditLimit > 0 ? formatCurrency(c.creditLimit, tenant?.currency) : '—'}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => handleOpenTransact(c, 'receive')}
+                            className="px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white border border-emerald-500/20 text-emerald-600 rounded-lg text-[11px] font-semibold transition-all cursor-pointer"
+                          >
+                            Receive
+                          </button>
+                          <button
+                            onClick={() => handleOpenTransact(c, 'pay')}
+                            className="px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 rounded-lg text-[11px] font-semibold transition-all cursor-pointer"
+                          >
+                            Pay
+                          </button>
+                          <Link
+                            to={`/app/contacts/${c.id}/statement`}
+                            className="p-1.5 bg-bg-alt hover:bg-brand-primary hover:text-white text-text-muted rounded-lg transition-all"
+                            title="Statement"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                          </Link>
+                          <button
+                            onClick={() => handleOpenEdit(c)}
+                            className="p-1.5 bg-bg-alt hover:bg-brand-primary hover:text-white text-text-muted rounded-lg transition-all cursor-pointer"
+                            title="Edit"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteContact(c)}
+                            className="p-1.5 bg-bg-alt hover:bg-rose-500 hover:text-white text-text-muted rounded-lg transition-all cursor-pointer"
+                            title="Archive"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ScrollArrows>
         )}
       </div>
 
@@ -767,7 +731,7 @@ export default function ReceivingPayingAccounts() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex-1 py-3 bg-brand-primary text-bg-main hover:opacity-90 text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="flex-1 py-3 bg-brand-primary text-white hover:opacity-90 text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? 'Saving...' : editingContact ? 'Save Changes' : 'Register Party'}
                   </button>

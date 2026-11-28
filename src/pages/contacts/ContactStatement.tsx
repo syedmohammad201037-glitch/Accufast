@@ -146,7 +146,7 @@ export default function ContactStatement() {
           </div>
           <div className="space-y-3">
              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 rounded-full bg-brand-primary animate-pulse" />
+                <div className="w-2 h-2 rounded-full bg-brand-primary" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-primary">Account Status: Active</span>
              </div>
              <h1 className="text-5xl font-bold text-text-main tracking-tighter uppercase italic drop-shadow-sm leading-none">
@@ -159,10 +159,10 @@ export default function ContactStatement() {
         </div>
 
         <div className="flex gap-4 print:hidden">
-          <button onClick={() => window.print()} className="w-14 h-14 bg-bg-alt rounded-[20px] flex items-center justify-center hover:bg-brand-primary hover:text-bg-main border-2 border-border-subtle transition-all shadow-xl active:scale-95">
-            <Printer className="w-6 h-6" />
+          <button onClick={() => window.print()} className="w-12 h-12 bg-bg-alt rounded-2xl flex items-center justify-center hover:bg-brand-primary hover:text-white border border-border-subtle transition-all shadow-sm active:scale-95 cursor-pointer">
+            <Printer className="w-5 h-5" />
           </button>
-          <button className="bg-text-main text-bg-card px-10 py-5 rounded-[24px] font-bold uppercase tracking-[0.2em] italic text-[11px] flex items-center gap-4 hover:bg-brand-primary hover:text-bg-main hover:shadow-brand-primary/40 transition-all shadow-2xl active:scale-95 group">
+          <button className="bg-text-main text-bg-card px-6 py-3 rounded-2xl font-semibold text-xs flex items-center gap-2 hover:bg-brand-primary hover:text-white transition-all shadow-sm active:scale-95 group cursor-pointer">
             <Download className="w-5 h-5 group-hover:translate-y-1 transition-transform" />
             Export Statement
           </button>
@@ -281,7 +281,7 @@ export default function ContactStatement() {
                 <tr>
                   <td colSpan={6} className="py-40 text-center">
                      <div className="flex flex-col items-center gap-8 opacity-20">
-                        <Database className="w-16 h-16 text-brand-primary animate-pulse" />
+                        <Database className="w-14 h-14 text-brand-primary" />
                         <div className="space-y-2">
                           <p className="text-2xl font-bold text-text-muted uppercase tracking-[0.2em] italic">No Transactions</p>
                           <p className="text-[10px] font-bold text-text-muted uppercase tracking-[0.1em] italic">No transaction history found for this contact.</p>

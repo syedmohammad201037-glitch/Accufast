@@ -267,7 +267,7 @@ export default function RecurringInvoices() {
 
       // Use recordSale from accounting engine
       await recordSale(tenant.id, {
-        method: temp.paymentMethod === 'credit' ? 'credit' : 'cash',
+        method: temp.paymentMethod === 'credit' ? 'credit' : (temp.paymentMethod === 'bank' ? 'bank' : 'cash'),
         total: temp.totalAmount,
         subtotal: temp.subtotal,
         tax: temp.taxAmount,
@@ -554,7 +554,7 @@ export default function RecurringInvoices() {
                     className="px-3 py-1.5 bg-bg-main border border-border-subtle rounded-xl text-xs text-text-main focus:outline-none focus:border-brand-primary w-full sm:w-48 font-sans"
                   />
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[220px] overflow-y-auto pr-1">
+                <div className="border border-border-subtle rounded-xl divide-y divide-border-subtle max-h-[220px] overflow-y-auto bg-bg-main">
                   {products
                     .filter(p => !p.isDeleted && p.name.toLowerCase().includes(productSearch.toLowerCase()))
                     .map(prod => (
@@ -562,23 +562,23 @@ export default function RecurringInvoices() {
                         key={prod.id}
                         type="button"
                         onClick={() => handleAddItem(prod.id)}
-                        className="bg-bg-main hover:bg-hover-soft border border-border-subtle rounded-xl p-3 text-left transition-all active:scale-95 text-xs group flex flex-col justify-between cursor-pointer"
+                        className="w-full hover:bg-hover-soft px-3.5 py-2.5 text-left transition-colors text-xs group flex items-center justify-between gap-3 cursor-pointer"
                       >
-                        <span className="font-bold text-text-main truncate w-full group-hover:text-brand-primary">
+                        <span className="font-semibold text-text-main truncate group-hover:text-brand-primary">
                           {prod.name}
                         </span>
-                        <div className="flex justify-between items-center w-full mt-2">
-                          <span className="text-[10px] text-text-muted font-mono">
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="text-xs text-text-muted font-mono">
                             {formatCurrency(prod.price)}
                           </span>
-                          <span className="text-[9px] bg-brand-primary/10 text-brand-primary font-mono px-1.5 py-0.5 rounded uppercase">
+                          <span className="text-[11px] bg-brand-primary/10 text-brand-primary font-semibold px-2 py-0.5 rounded">
                             + Add
                           </span>
                         </div>
                       </button>
                     ))}
                   {products.filter(p => !p.isDeleted && p.name.toLowerCase().includes(productSearch.toLowerCase())).length === 0 && (
-                    <div className="col-span-full py-4 text-center text-xs text-text-muted italic">
+                    <div className="py-4 text-center text-xs text-text-muted">
                       No products found matching "{productSearch}"
                     </div>
                   )}
