@@ -17,8 +17,19 @@ export default defineConfig(({mode}) => {
         'firebase/firestore': path.resolve(__dirname, './src/lib/firestore-proxy.ts'),
       },
     },
-    optimizeDeps: { exclude: ['@huggingface/transformers'] },
-    worker: { format: 'es' },
+    build: {
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom', 'zustand'],
+            'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+            'vendor-charts': ['recharts', 'lucide-react', 'motion'],
+            'vendor-export': ['exceljs', 'jspdf', 'jspdf-autotable', 'jszip', 'papaparse'],
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.

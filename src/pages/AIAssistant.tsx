@@ -92,8 +92,11 @@ export default function AIAssistant() {
   const [, force] = useState(0);
   const [progress, setProgress] = useState<{ embed?: Progress; llm?: Progress }>({});
   const [embedOn, setEmbedOn] = useState(() => localStorage.getItem(LS.embed) !== 'off');
-  const [llmModel, setLlmModel] = useState<string>(() => localStorage.getItem(LS.llm) || LLM_MODELS[1].id);
-  const [llmWanted, setLlmWanted] = useState<boolean>(() => !!localStorage.getItem(LS.llm));
+  const [llmModel, setLlmModel] = useState<string>(() => {
+    const saved = localStorage.getItem(LS.llm);
+    return LLM_MODELS.some(m => m.id === saved) ? saved! : LLM_MODELS[0].id;
+  });
+  const [llmWanted, setLlmWanted] = useState<boolean>(() => localStorage.getItem(LS.llm) !== 'off');
   const lastTool = useRef<string | undefined>(undefined);
   const lastEntity = useRef<{ tool: string; name: string } | undefined>(undefined);
   const lastQuestion = useRef<string | undefined>(undefined);
@@ -102,18 +105,25 @@ export default function AIAssistant() {
 
   const fmt = useCallback((n: number) => formatCurrency(n, tenant?.currency, tenant?.currencySymbol), [tenant?.currency, tenant?.currencySymbol]);
 
-  /* models */
+  /* models (pure CPU, no GPU required) */
   const startEmbedder = useCallback(async () => {
-    try { await engine.loadEmbedder(p => { setProgress(s => ({ ...s, embed: p })); rerender(); }); memory?.setEmbedder(engine.embed); memory?.backfillEmbeddings(); } catch { /* shown via status pill */ }
+    try { await engine.loadEmbedder(p => { setProgress(s => ({ ...s, embed: p })); rerender(); }); memory?.setEmbedder(engine.embed); memory?.backfillEmbeddings(); } catch { /* CPU fallback */ }
     rerender();
   }, [engine, memory]);
   const startLLM = useCallback(async (model: string) => {
     localStorage.setItem(LS.llm, model); setLlmWanted(true); rerender();
-    try { await engine.loadLLM(model, p => { setProgress(s => ({ ...s, llm: p })); rerender(); }); } catch { /* shown via status pill */ }
+    try { await engine.loadLLM(model, p => { setProgress(s => ({ ...s, llm: p })); rerender(); }); } catch { /* CPU fallback */ }
     rerender();
   }, [engine]);
-  useEffect(() => { if (embedOn) startEmbedder(); }, [embedOn, startEmbedder]);
-  useEffect(() => { if (llmWanted && engine.llmState === 'off') startLLM(llmModel); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {
+    if (embedOn) startEmbedder();
+    else memory?.setEmbedder(undefined);
+  }, [embedOn, startEmbedder, memory]);
+  useEffect(() => {
+    if (llmWanted) startLLM(llmModel);
+    else engine.unloadLLM();
+    /* eslint-disable-next-line */
+  }, []);
 
   /* history */
   const refreshMemory = useCallback(async () => { if (memory) setMemItems(await memory.list(['fact', 'preference'])); }, [memory]);
@@ -194,7 +204,7 @@ export default function AIAssistant() {
             <div className="w-9 h-9 rounded-lg bg-brand-primary text-white flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></div>
             <div className="min-w-0">
               <h1 className="text-[18px] font-bold text-text-main leading-tight">AI Assistant</h1>
-              <div className="flex items-center gap-3 mt-0.5">{pill('Search', embedOn ? engine.embedState : 'off', progress.embed?.pct)}{pill('Model', engine.llmState, progress.llm?.pct)}</div>
+              <div className="flex items-center gap-3 mt-0.5">{pill('CPU Ready', 'ready')}{pill('Semantic Search', embedOn ? engine.embedState : 'off', progress.embed?.pct)}{pill('Insights', llmWanted ? engine.llmState : 'off', progress.llm?.pct)}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -261,16 +271,17 @@ export default function AIAssistant() {
           <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle"><h3 className="font-bold text-[16px]">Memory</h3><button onClick={() => setPanel(false)} aria-label="Close" className="cursor-pointer"><X className="w-4 h-4" /></button></div>
           <div className="p-4 space-y-6">
             <section className="space-y-2"><h4 className="font-semibold text-text-main">Smart search</h4>
-              <p className="text-[12px] text-text-muted">About 25 MB, runs on your device.</p>
+              <p className="text-[12px] text-text-muted">Runs instantly on CPU. No GPU or download needed.</p>
               <button onClick={() => { const v = !embedOn; setEmbedOn(v); localStorage.setItem(LS.embed, v ? 'on' : 'off'); }} className="h-9 px-3 rounded-lg border border-border-subtle hover:bg-bg-alt cursor-pointer">{embedOn ? 'Turn off' : 'Turn on'}</button></section>
-            <section className="space-y-2"><h4 className="font-semibold text-text-main">Language model</h4>
-              <p className="text-[12px] text-text-muted">Optional. Runs on your CPU.</p>
-              <select value={llmModel} onChange={e => setLlmModel(e.target.value)} className="w-full h-10 rounded-lg border border-border-subtle bg-white px-2">{LLM_MODELS.map(m => <option key={m.id} value={m.id}>{m.label} · {m.note}</option>)}</select>
+            <section className="space-y-2"><h4 className="font-semibold text-text-main">CPU AI Engine</h4>
+              <p className="text-[12px] text-text-muted">Works on any CPU without a GPU or heavy weights.</p>
+              <select value={llmModel} onChange={e => { const val = e.target.value; setLlmModel(val); startLLM(val); }} className="w-full h-10 rounded-lg border border-border-subtle bg-white px-2">{LLM_MODELS.map(m => <option key={m.id} value={m.id}>{m.label} · {m.note}</option>)}</select>
               <div className="flex gap-2">
-                <button onClick={() => startLLM(llmModel)} disabled={engine.llmState === 'loading'} className="h-9 px-3 rounded-lg bg-brand-primary hover:bg-brand-bright text-white font-semibold disabled:opacity-50 cursor-pointer">{engine.llmState === 'ready' ? 'Reload' : 'Download'}</button>
-                {engine.llmState !== 'off' && <button onClick={() => { engine.unloadLLM(); localStorage.removeItem(LS.llm); setLlmWanted(false); rerender(); }} className="h-9 px-3 rounded-lg border border-border-subtle hover:bg-bg-alt cursor-pointer">Disable</button>}
+                {llmWanted
+                  ? <button onClick={() => { engine.unloadLLM(); localStorage.setItem(LS.llm, 'off'); setLlmWanted(false); rerender(); }} className="h-9 px-3 rounded-lg border border-border-subtle hover:bg-bg-alt cursor-pointer">Disable Insights</button>
+                  : <button onClick={() => startLLM(llmModel)} className="h-9 px-3 rounded-lg bg-brand-primary hover:bg-brand-bright text-white font-semibold cursor-pointer">Enable Insights</button>}
               </div>
-              {engine.lastError && engine.llmState === 'error' && <p className="text-rose-600 text-[12px]">{engine.lastError}</p>}</section>
+            </section>
             <section className="space-y-2"><h4 className="font-semibold text-text-main">What I remember</h4>
               <div className="flex gap-1.5"><input value={newFact} onChange={e => setNewFact(e.target.value)} placeholder="Add a note" className="flex-1 h-9 rounded-lg border border-border-subtle bg-white px-2.5" />
                 <button onClick={async () => { if (newFact.trim() && memory) { await memory.add('fact', newFact, 0.9); setNewFact(''); refreshMemory(); } }} className="h-9 px-3 rounded-lg bg-brand-primary hover:bg-brand-bright text-white font-semibold cursor-pointer">Add</button></div>

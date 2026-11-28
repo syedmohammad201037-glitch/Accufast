@@ -2,11 +2,11 @@ import { initializeApp, getApps, cert, applicationDefault, type App } from 'fire
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import firebaseConfigJson from '../firebase-applet-config.json';
 
 // Local, git-ignored key file (server/secrets/service-account.json)
-const LOCAL_KEY_PATH = fileURLToPath(new URL('./secrets/service-account.json', import.meta.url));
+const LOCAL_KEY_PATH = path.resolve(process.cwd(), 'server', 'secrets', 'service-account.json');
 
 /**
  * Firebase Admin SDK bootstrap (server only).
